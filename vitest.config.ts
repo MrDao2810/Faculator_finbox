@@ -9,6 +9,12 @@ export default defineConfig({
   },
   test: {
     /*
+     * 15 giây thay vì 5 (30/11/2026, lỗi K2 của báo cáo kiểm tra): vài ca quét cả 111 công thức
+     * (`huong-dan.test.ts`, `PortfolioScreen.test.tsx`) chạm trần 5 giây khi máy đang bận build hay
+     * chạy song song, làm `npm run check` đỏ oan dù logic đúng.
+     */
+    testTimeout: 15_000,
+    /*
      * Mặc định vẫn là Node: phần lớn test của dự án là hàm thuần ở tầng Domain và
      * Application, chạy Node nhanh hơn hẳn và không cần DOM giả.
      *

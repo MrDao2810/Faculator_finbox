@@ -385,8 +385,8 @@ export const HOI_DAP_VALUATION_DCF: Readonly<Record<string, ReadonlyArray<CauHoi
       },
       tuSoan: true,
       traLoi: {
-        vi: 'Đó là số bạn nhập, lấy từ một mô hình định giá như Gordon, DDM hai giai đoạn hay Giá trị nội tại từ FCFF: nhập 60.651,46 ₫ từ Giá trị nội tại từ FCFF với thị giá 72.700 ₫ thì biên an toàn ra âm 19,87%. Ở chế độ Nâng cao, ô này có thể lấy sẵn kết quả của Mô hình Gordon (DDM một giai đoạn) và vẫn sửa đè được. Ô bằng 0 thì màn báo chia cho 0.',
-        en: 'It is a number you enter, taken from a valuation model such as Gordon, the two-stage DDM or Intrinsic value from FCFF: entering 60,651.46 ₫ from Intrinsic value from FCFF against a 72,700 ₫ market price gives a margin of safety of minus 19.87%. In Advanced mode this field can take the result of the Gordon growth model (single-stage DDM), and you can still overwrite it. If the field is 0 the screen reports a divide-by-zero.',
+        vi: 'Đó là số bạn nhập, lấy từ một mô hình định giá như Gordon, DDM hai giai đoạn hay Giá trị nội tại từ FCFF: nhập 61.396,04 ₫ từ Giá trị nội tại từ FCFF với thị giá 72.700 ₫ thì biên an toàn ra âm 18,41%. Ở chế độ Nâng cao, ô này có thể lấy sẵn kết quả của Mô hình Gordon (DDM một giai đoạn) và vẫn sửa đè được. Ô bằng 0 thì màn báo chia cho 0.',
+        en: 'It is a number you enter, taken from a valuation model such as Gordon, the two-stage DDM or Intrinsic value from FCFF: entering 61,396.04 ₫ from Intrinsic value from FCFF against a 72,700 ₫ market price gives a margin of safety of minus 18.41%. In Advanced mode this field can take the result of the Gordon growth model (single-stage DDM), and you can still overwrite it. If the field is 0 the screen reports a divide-by-zero.',
       },
     },
   ],
@@ -416,8 +416,8 @@ export const HOI_DAP_VALUATION_DCF: Readonly<Record<string, ReadonlyArray<CauHoi
       },
       tuSoan: true,
       traLoi: {
-        vi: 'Không nhất thiết. Khi vay ròng mới lớn hơn lãi vay sau thuế, FCFE vượt FCFF: ví dụ FPT năm 2025 có FCFF 5.168,34 tỷ ₫ nhưng FCFE 10.777,2 tỷ ₫ nhờ vay ròng thêm 6.256,7 tỷ ₫. Phần vượt là tiền đi vay chứ không do kinh doanh làm ra; đặt vay ròng bằng 0 thì chỉ còn 4.520,5 tỷ ₫.',
-        en: "Not necessarily. When net borrowing exceeds after-tax interest, FCFE is larger than FCFF: FPT's 2025 example has an FCFF of 5,168.34 billion ₫ but an FCFE of 10,777.2 billion ₫ thanks to 6,256.7 billion ₫ of net borrowing. The excess is borrowed money, not cash the business earned; with net borrowing at 0 only 4,520.5 billion ₫ would remain.",
+        vi: 'Không nhất thiết. Khi vay ròng mới lớn hơn lãi vay sau thuế, FCFE vượt FCFF: ví dụ FPT năm 2025 có FCFF 5.239,7 tỷ ₫ nhưng FCFE 10.848,56 tỷ ₫ nhờ vay ròng thêm 6.256,7 tỷ ₫. Phần vượt là tiền đi vay chứ không do kinh doanh làm ra; đặt vay ròng bằng 0 thì chỉ còn 4.591,86 tỷ ₫.',
+        en: "Not necessarily. When net borrowing exceeds after-tax interest, FCFE is larger than FCFF: FPT's 2025 example has an FCFF of 5,239.7 billion ₫ but an FCFE of 10,848.56 billion ₫ thanks to 6,256.7 billion ₫ of net borrowing. The excess is borrowed money, not cash the business earned; with net borrowing at 0 only 4,591.86 billion ₫ would remain.",
       },
     },
     {

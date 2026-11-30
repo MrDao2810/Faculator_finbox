@@ -114,6 +114,33 @@ const WHAT_VOLUME: Bilingual = {
 };
 
 /**
+ * Phiên thiếu hoặc hỏng số liệu nằm trong `min` phiên gần nhất thì báo lỗi, KHÔNG lặng lẽ loại
+ * (30/11/2026, lỗi T8 của báo cáo kiểm tra; cùng cách với Beta ngày 29/10/2026).
+ *
+ * Loại âm thầm làm cửa sổ trượt về quá khứ: phiên cuối mới chỉ có giá đóng cửa thì %K, ATR, VWAP
+ * và tỷ lệ khối lượng tả phiên TRƯỚC nó mà không một cảnh báo nào. Phiên hỏng nằm xa hơn cửa sổ
+ * (khởi động của ATR…) vẫn được bỏ qua như cũ, vì nó không đổi kết quả đang tính.
+ */
+function phienHongTrongCuaSo(
+  ctx: CalcContext,
+  min: number,
+  dungDuoc: (bar: SeriesRow) => boolean,
+): CalcWarning | null {
+  const hong = (ctx.bars ?? []).slice(-min).filter((bar) => !dungDuoc(bar)).length;
+  if (hong === 0) return null;
+  return meaningless(
+    {
+      vi: `Trong ${String(min)} phiên gần nhất có ${String(hong)} phiên thiếu hoặc sai số liệu, nên kết quả sẽ tả một phiên cũ hơn phiên cuối.`,
+      en: `${String(hong)} of the last ${String(min)} sessions have missing or invalid figures, so the result would describe an older session than the last one.`,
+    },
+    {
+      vi: 'Điền hoặc xoá phiên hỏng ở màn Bảng dữ liệu rồi tính lại.',
+      en: 'Fill in or delete the faulty session on the Data table screen, then recalculate.',
+    },
+  );
+}
+
+/**
  * Đòi tối thiểu `min` phiên có đủ giá cao – thấp – đóng cửa.
  *
  * Phiên có giá cao nhỏ hơn giá thấp bị loại hẳn: đó là dòng mâu thuẫn, tính dao động thực
@@ -123,6 +150,13 @@ const WHAT_VOLUME: Bilingual = {
 function requireOhlc(ctx: CalcContext, min: number): OhlcBar[] | CalcWarning {
   const bars = requireBars(ctx, min, WHAT_OHLC);
   if (!Array.isArray(bars)) return bars;
+  const hong = phienHongTrongCuaSo(
+    ctx,
+    min,
+    (b) =>
+      isUsableNumber(b.high) && isUsableNumber(b.low) && isUsableNumber(b.close) && b.high >= b.low,
+  );
+  if (hong !== null) return hong;
 
   const usable: OhlcBar[] = [];
   for (const bar of bars) {
@@ -139,6 +173,12 @@ function requireOhlc(ctx: CalcContext, min: number): OhlcBar[] | CalcWarning {
 function requireVolumeBars(ctx: CalcContext, min: number): VolumeBar[] | CalcWarning {
   const bars = requireBars(ctx, min, WHAT_VOLUME);
   if (!Array.isArray(bars)) return bars;
+  const hong = phienHongTrongCuaSo(
+    ctx,
+    min,
+    (b) => isUsableNumber(b.close) && isUsableNumber(b.volume) && b.volume >= 0,
+  );
+  if (hong !== null) return hong;
 
   const usable: VolumeBar[] = [];
   for (const bar of bars) {

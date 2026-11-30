@@ -280,8 +280,8 @@ function confidenceVar(): VariableSpec {
     defaultValue: 95,
     level: 'basic',
     description: {
-      vi: 'Phân vị lấy ở mức (100% − độ tin cậy) của chuỗi lợi suất, nội suy tuyến tính giữa hai quan sát liền kề. Chọn 99% thì con số khắt khe hơn hẳn 95%.',
-      en: 'The percentile is taken at (100% − confidence level) of the returns series, linearly interpolated between two adjacent observations. Choosing 99% gives a noticeably stricter figure than 95%.',
+      vi: 'Phân vị lấy ở mức (100% − độ tin cậy) của chuỗi lợi suất, nội suy tuyến tính giữa hai quan sát liền kề, nên số phiên lỗ nặng hơn ngưỡng có thể lệch nhẹ so với đúng 5% hay 1%. Chọn 99% thì con số khắt khe hơn hẳn 95%.',
+      en: 'The percentile is taken at (100% − confidence level) of the returns series, linearly interpolated between two adjacent observations, so the count of sessions with a bigger loss than the threshold can differ slightly from exactly 5% or 1%. Choosing 99% gives a noticeably stricter figure than 95%.',
     },
     options: [
       { value: 95, label: { vi: '95%', en: '95%' } },

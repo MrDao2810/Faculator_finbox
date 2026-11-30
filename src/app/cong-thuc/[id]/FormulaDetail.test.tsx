@@ -1682,7 +1682,7 @@ describe('WF-03 — nối ba bottom sheet của gói 2.5', () => {
 
     // Công thức CÓ khai biểu đồ nhưng chưa nạp chuỗi giá: màn chưa vẽ gì, nên không kèm.
     render(<Man spec={specOf('sma-n-phien')} />);
-    expect((await screen.findByRole('status')).textContent).toContain('phiên giá');
+    expect((await screen.findByRole('status')).textContent).toContain('chuỗi giá');
     await userEvent.click(screen.getByRole('button', { name: 'Export' }));
     await waitFor(() => {
       expect(xuatPdf).toHaveBeenCalledTimes(2);
@@ -2090,7 +2090,7 @@ describe('WF-03 — khối biểu đồ (FR-07, FR-08)', () => {
 
     expect(screen.queryByRole('figure')).toBeNull();
     const waiting = await screen.findByRole('status');
-    expect(waiting.textContent).toContain('phiên giá');
+    expect(waiting.textContent).toContain('chuỗi giá');
 
     await napMa();
     expect(screen.queryByRole('figure')).toBeNull();

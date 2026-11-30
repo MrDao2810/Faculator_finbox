@@ -293,7 +293,21 @@ export function HoldingsSummary({
 
       <div className={styles.more} id={SUMMARY_MORE_ID}>
         <div className={styles.rows}>
-          <Row label={t('portfolio.totalCost')} output={totalCost} suffix="" />
+          {/*
+            Danh mục trống: Tổng giá trị và Vốn đã bỏ ra cùng một nguyên nhân, nên câu lý do chỉ in MỘT lần,
+            dưới số lớn (30/11/2026, G4 báo cáo kiểm tra, chủ dự án chốt). Ô vẫn là "_ _". Chỉ ẩn khi hai câu
+            GIỐNG HỆT: giá lỗi mà vốn vẫn tính được thì hai lý do khác nhau và cả hai cùng in.
+          */}
+          <Row
+            label={t('portfolio.totalCost')}
+            output={totalCost}
+            suffix=""
+            showReason={
+              totalCost.warning === undefined ||
+              totalValue.warning === undefined ||
+              totalCost.warning.message.vi !== totalValue.warning.message.vi
+            }
+          />
           {advanced && (
             <>
               <Row

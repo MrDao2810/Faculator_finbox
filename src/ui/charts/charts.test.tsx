@@ -942,13 +942,15 @@ describe('Biểu đồ độ nhạy — FR-06 ở tầng vẽ', () => {
     expect(screen.getByRole('table').textContent).not.toContain('0 lần');
   });
 
-  it('EPS = 0 mà trục X là giá thì mọi mức đều lỗi — nói ĐÚNG câu khối Kết quả, không vẽ khung rỗng', () => {
+  // ĐẢO 30/11/2026 (G3): câu chia cho 0 đã ở khối Kết quả; khối Biểu đồ trỏ lên đó thay vì lặp lại.
+  it('EPS = 0 mà trục X là giá thì mọi mức đều lỗi — trỏ lên khối Kết quả, không lặp câu, không vẽ khung rỗng', () => {
     const { container } = draw('pe', { eps: 0 });
 
     expect(screen.queryByRole('figure')).toBeNull();
     // `path[data-points]` là thẻ của ĐƯỜNG QUÉT; `path` trần cũng khớp biểu tượng InlineWarning.
     expect(container.querySelector('path[data-points]')).toBeNull();
-    expect(screen.getByRole('status').textContent).toContain('EPS');
+    expect(screen.getByRole('status').textContent).toContain('kết quả bên trên chưa tính ra số');
+    expect(screen.getByRole('status').textContent).not.toContain('EPS');
   });
 
   it('không lọt NaN, Infinity hay undefined ra màn', () => {
@@ -977,7 +979,7 @@ describe('Biểu đồ độ nhạy — FR-06 ở tầng vẽ', () => {
     expect(screen.queryByRole('table')).toBeNull();
 
     const warning = screen.getByRole('status').textContent ?? '';
-    expect(warning).toMatch(/Cần ít nhất \d+ phiên giá\./);
+    expect(warning).toContain('Chưa có chuỗi giá đủ phiên nên chưa vẽ được theo từng phiên.');
     /*
      * Ca ĐẢO NGƯỢC (05/11/2026): câu chỉ đường "Thêm phiên giá (nút Nạp mẫu hoặc Sử dụng dữ liệu
      * mẫu)…" và vế "hiện mới có N" bị chủ dự án bỏ; nút Nạp mẫu vẫn nằm ở khối Số liệu. Câu ấy quay
@@ -1043,7 +1045,9 @@ describe('Biểu đồ độ nhạy — FR-06 ở tầng vẽ', () => {
     const formula = moduleOf('phan-tram-b-bollinger');
     veVoi('phan-tram-b-bollinger', { ...defaultInputs(formula.spec), period: 26 }, ctxNgan(10));
 
-    expect(screen.getByRole('status').textContent ?? '').toContain('Cần ít nhất 26 phiên');
+    expect(screen.getByRole('status').textContent ?? '').toContain(
+      'Chưa có chuỗi giá đủ phiên nên chưa vẽ được theo từng phiên.',
+    );
     expect(screen.queryByRole('figure')).toBeNull();
     expect(screen.queryByRole('combobox')).toBeNull();
   });
@@ -1059,7 +1063,9 @@ describe('Biểu đồ độ nhạy — FR-06 ở tầng vẽ', () => {
 
     expect(screen.queryByRole('figure')).toBeNull();
     expect(screen.queryByRole('combobox')).toBeNull();
-    expect(screen.getByRole('status').textContent ?? '').toContain('Cần ít nhất 75 phiên');
+    expect(screen.getByRole('status').textContent ?? '').toContain(
+      'Chưa có chuỗi giá đủ phiên nên chưa vẽ được theo từng phiên.',
+    );
   });
 
   /*
@@ -1078,7 +1084,9 @@ describe('Biểu đồ độ nhạy — FR-06 ở tầng vẽ', () => {
 
     expect(screen.queryByRole('figure')).toBeNull();
     expect(screen.queryByRole('combobox')).toBeNull();
-    expect(screen.getByRole('status').textContent ?? '').toContain('Cần ít nhất 75 phiên');
+    expect(screen.getByRole('status').textContent ?? '').toContain(
+      'Chưa có chuỗi giá đủ phiên nên chưa vẽ được theo từng phiên.',
+    );
   });
 
   /*

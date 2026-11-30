@@ -74,6 +74,11 @@
 .text {
   margin: 0;
   max-width: var(--content-max);
+  /*
+   * Không để dòng cuối chỉ còn một từ ("tư." mồ côi ở 390px, G5 báo cáo kiểm tra 30/11/2026).
+   * `pretty` chỉ đổi chỗ ngắt dòng; trình duyệt cũ không hiểu thì bỏ qua và chữ vẫn đọc được.
+   */
+  text-wrap: pretty;
 }
 
 /*

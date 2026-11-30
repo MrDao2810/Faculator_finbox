@@ -82,7 +82,8 @@ hẳn chuẩn.
 ## Nhỏ, chưa sửa
 
 - Mã cảnh báo sai nguyên nhân ở 5 chặn không chạm tới được từ giao diện: `loi-suat-nam-hoa`,
-  `tong-loi-suat-tai-dau-tu`, `irr-nien-kim`, `cagr`, `don-bay-tong-hop`.
+  `tong-loi-suat-tai-dau-tu`, `irr-nien-kim`, `cagr`, `don-bay-tong-hop`. **Đã sửa 30/11/2026** theo luật chủ dự án chốt:
+  DIVIDE_BY_ZERO chỉ khi chia thật cho 0, số kỳ/số năm ≤ 0 mà không chia thì MEANINGLESS (`ma-canh-bao-t12.test.ts`).
 - Câu cảnh báo của `ty-le-chi-tra-co-tuc` khi lỗ mà không trả cổ tức vẫn nói cổ tức "lấy từ tiền tích luỹ".
 - Tên tiếng Anh của `bien-do-dao-dong-lon-nhat` ("Peak-to-trough") và `loi-suat-quy-nam-theo-ngay`
   ("holding period return", trong khi công thức không gồm cổ tức).

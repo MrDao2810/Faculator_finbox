@@ -1233,8 +1233,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       {
         kyHieu: 'EBIT',
         moTa: {
-          vi: 'là lợi nhuận trước lãi vay và thuế của FPT năm 2025: 13.848,8 tỷ ₫',
-          en: "is FPT's earnings before interest and tax in 2025: 13848.8 billion ₫",
+          vi: 'là lợi nhuận trước lãi vay và thuế của FPT năm 2025: 10.988,5 tỷ ₫',
+          en: "is FPT's earnings before interest and tax in 2025: 10988.5 billion ₫",
         },
       },
       {
@@ -1261,14 +1261,14 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       {
         kyHieu: '\\Delta NWC',
         moTa: {
-          vi: 'là phần vốn lưu động ròng FPT tăng thêm trong năm 2025: 3.608,7 tỷ ₫',
-          en: "is the increase in FPT's net working capital during 2025: 3608.7 billion ₫",
+          vi: 'là phần vốn lưu động ròng FPT tăng thêm trong năm 2025: 1.249,1 tỷ ₫',
+          en: "is the increase in FPT's net working capital during 2025: 1249.1 billion ₫",
         },
       },
     ],
     thaySo: {
-      vi: '13.848,8 × (1 − 20 ÷ 100) + 2.795,9 − 5.097,9 − 3.608,7',
-      en: '13848.8 × (1 − 20 ÷ 100) + 2795.9 − 5097.9 − 3608.7',
+      vi: '10.988,5 × (1 − 20 ÷ 100) + 2.795,9 − 5.097,9 − 1.249,1',
+      en: '10988.5 × (1 − 20 ÷ 100) + 2795.9 − 5097.9 − 1249.1',
     },
     nguon: [
       {
@@ -1289,8 +1289,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       {
         kyHieu: 'FCFF',
         moTa: {
-          vi: 'là dòng tiền tự do của doanh nghiệp FPT năm 2025, lấy từ công thức FCFF: 5.168,34 tỷ ₫',
-          en: "is FPT's free cash flow to the firm in 2025, taken from the FCFF formula: 5168.34 billion ₫",
+          vi: 'là dòng tiền tự do của doanh nghiệp FPT năm 2025, lấy từ công thức FCFF: 5.239,7 tỷ ₫',
+          en: "is FPT's free cash flow to the firm in 2025, taken from the FCFF formula: 5239.7 billion ₫",
         },
       },
       {
@@ -1316,8 +1316,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       },
     ],
     thaySo: {
-      vi: '5.168,34 − 809,8 × (1 − 20 ÷ 100) + 6.256,7',
-      en: '5168.34 − 809.8 × (1 − 20 ÷ 100) + 6256.7',
+      vi: '5.239,7 − 809,8 × (1 − 20 ÷ 100) + 6.256,7',
+      en: '5239.7 − 809.8 × (1 − 20 ÷ 100) + 6256.7',
     },
     nguon: [
       {
@@ -1338,8 +1338,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       {
         kyHieu: 'FCFF',
         moTa: {
-          vi: 'là dòng tiền tự do của doanh nghiệp FPT, lấy từ công thức FCFF: 5.168,34 tỷ ₫',
-          en: "is FPT's free cash flow to the firm, taken from the FCFF formula: 5168.34 billion ₫",
+          vi: 'là dòng tiền tự do của doanh nghiệp FPT, lấy từ công thức FCFF: 5.239,7 tỷ ₫',
+          en: "is FPT's free cash flow to the firm, taken from the FCFF formula: 5239.7 billion ₫",
         },
       },
       {
@@ -1393,8 +1393,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       },
     ],
     thaySo: {
-      vi: '(5.168,34 × (1 + 5 ÷ 100) ÷ ((10,87 − 5) ÷ 100) − (17.444 − 9.065,5 − 19.906,1)) ÷ 1.714,33 × 1.000',
-      en: '(5168.34 × (1 + 5 ÷ 100) ÷ ((10.87 − 5) ÷ 100) − (17444 − 9065.5 − 19906.1)) ÷ 1714.33 × 1000',
+      vi: '(5.239,7 × (1 + 5 ÷ 100) ÷ ((10,87 − 5) ÷ 100) − (17.444 − 9.065,5 − 19.906,1)) ÷ 1.714,33 × 1.000',
+      en: '(5239.7 × (1 + 5 ÷ 100) ÷ ((10.87 − 5) ÷ 100) − (17444 − 9065.5 − 19906.1)) ÷ 1714.33 × 1000',
     },
     nguon: [
       {
@@ -1513,8 +1513,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       {
         kyHieu: 'V',
         moTa: {
-          vi: 'là giá trị nội tại một cổ phiếu FPT ước tính bằng mô hình DCF: 60.651,46 ₫',
-          en: 'is the intrinsic value of one FPT share estimated with the DCF model: 60651.46 ₫',
+          vi: 'là giá trị nội tại một cổ phiếu FPT ước tính bằng mô hình DCF: 61.396,04 ₫',
+          en: 'is the intrinsic value of one FPT share estimated with the DCF model: 61396.04 ₫',
         },
       },
       {
@@ -1526,8 +1526,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       },
     ],
     thaySo: {
-      vi: '(60.651,46 − 72.700) ÷ 60.651,46 × 100',
-      en: '(60651.46 − 72700) ÷ 60651.46 × 100',
+      vi: '(61.396,04 − 72.700) ÷ 61.396,04 × 100',
+      en: '(61396.04 − 72700) ÷ 61396.04 × 100',
     },
     nguon: [
       {
@@ -1751,8 +1751,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       {
         kyHieu: 'M',
         moTa: {
-          vi: 'là thời gian nắm giữ từ 24/07 đến 11/09/2026: 2 tháng',
-          en: 'is the holding period from 2026-07-24 to 2026-09-11: 2 months',
+          vi: 'là thời gian nắm giữ từ 24/07 đến 11/09/2026: 49 ngày, quy ra 1,61 tháng',
+          en: 'is the holding period from 2026-07-24 to 2026-09-11: 49 days, converted to 1.61 months',
         },
       },
       {
@@ -1764,8 +1764,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       },
     ],
     thaySo: {
-      vi: '1.000 × 2 × 0,27',
-      en: '1000 × 2 × 0.27',
+      vi: '1.000 × 1,61 × 0,27',
+      en: '1000 × 1.61 × 0.27',
     },
     nguon: [
       {
@@ -1807,8 +1807,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       {
         kyHieu: 'F_{lk}',
         moTa: {
-          vi: 'là phí lưu ký của 1.000 cổ phiếu trong 2 tháng nắm giữ: 540 ₫',
-          en: 'is the custody fee on 1000 shares over the 2 months held: 540 ₫',
+          vi: 'là phí lưu ký của 1.000 cổ phiếu trong 1,61 tháng nắm giữ: 434,7 ₫',
+          en: 'is the custody fee on 1000 shares over the 1.61 months held: 434.7 ₫',
         },
       },
       {
@@ -1827,8 +1827,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       },
     ],
     thaySo: {
-      vi: '(1.000 × 62.900 + 94.350 + 540) ÷ (1.000 × (1 − 0,15 ÷ 100 − 0,1 ÷ 100))',
-      en: '(1000 × 62900 + 94350 + 540) ÷ (1000 × (1 − 0.15 ÷ 100 − 0.1 ÷ 100))',
+      vi: '(1.000 × 62.900 + 94.350 + 434,7) ÷ (1.000 × (1 − 0,15 ÷ 100 − 0,1 ÷ 100))',
+      en: '(1000 × 62900 + 94350 + 434.7) ÷ (1000 × (1 − 0.15 ÷ 100 − 0.1 ÷ 100))',
     },
     nguon: [
       {
@@ -1912,14 +1912,14 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       {
         kyHieu: 'F_{lk}',
         moTa: {
-          vi: 'là phí lưu ký của 1.000 cổ phiếu trong 2 tháng nắm giữ: 540 ₫',
-          en: 'is the custody fee on 1000 shares over the 2 months held: 540 ₫',
+          vi: 'là phí lưu ký của 1.000 cổ phiếu trong 1,61 tháng nắm giữ: 434,7 ₫',
+          en: 'is the custody fee on 1000 shares over the 1.61 months held: 434.7 ₫',
         },
       },
     ],
     thaySo: {
-      vi: '1.000 × (72.700 − 62.900) − (94.350 + 109.050 + 72.700 + 540)',
-      en: '1000 × (72700 − 62900) − (94350 + 109050 + 72700 + 540)',
+      vi: '1.000 × (72.700 − 62.900) − (94.350 + 109.050 + 72.700 + 434,7)',
+      en: '1000 × (72700 − 62900) − (94350 + 109050 + 72700 + 434.7)',
     },
     nguon: [
       {
@@ -1968,8 +1968,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       {
         kyHieu: 'L_{rong}',
         moTa: {
-          vi: 'là lãi sau khi bán ở 72.700 ₫ rồi trừ phí mua, phí bán, thuế bán và phí lưu ký: 9.523.360 ₫',
-          en: 'is the profit from selling at 72700 ₫ less the buy fee, sell fee, transfer tax and custody fee: 9523360 ₫',
+          vi: 'là lãi sau khi bán ở 72.700 ₫ rồi trừ phí mua, phí bán, thuế bán và phí lưu ký: 9.523.465,3 ₫',
+          en: 'is the profit from selling at 72700 ₫ less the buy fee, sell fee, transfer tax and custody fee: 9523465.3 ₫',
         },
       },
       {
@@ -1996,14 +1996,14 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       {
         kyHieu: 'F_{lk}',
         moTa: {
-          vi: 'là phí lưu ký 1.000 CP trong 2 tháng nắm giữ: 540 ₫',
-          en: 'is the custody fee on 1000 shares over the 2 months held: 540 ₫',
+          vi: 'là phí lưu ký 1.000 CP trong 1,61 tháng nắm giữ: 434,7 ₫',
+          en: 'is the custody fee on 1000 shares over the 1.61 months held: 434.7 ₫',
         },
       },
     ],
     thaySo: {
-      vi: '9.523.360 ÷ (1.000 × 62.900 + 94.350 + 540) × 100',
-      en: '9523360 ÷ (1000 × 62900 + 94350 + 540) × 100',
+      vi: '9.523.465,3 ÷ (1.000 × 62.900 + 94.350 + 434,7) × 100',
+      en: '9523465.3 ÷ (1000 × 62900 + 94350 + 434.7) × 100',
     },
     nguon: [
       {

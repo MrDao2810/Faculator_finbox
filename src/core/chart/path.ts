@@ -64,6 +64,31 @@ export function linePath(
 }
 
 /**
+ * Toạ độ các điểm vẽ được mà CẢ HAI bên đều không vẽ được, tức điểm `linePath()` chỉ có `M` mà
+ * không có `L` nào, nên nét đường không hiện gì ở đó.
+ *
+ * 30/11/2026 (G11 báo cáo kiểm tra): `gui-quay-vong` theo trục Tổng thời gian chỉ tính được ở bội số
+ * của kỳ hạn ngắn, nên dạng Đường toàn gạch chéo, không một nét. Nơi gọi vẽ một chấm ở mỗi điểm này.
+ */
+export function lonePoints(
+  points: ReadonlyArray<ChartPoint>,
+  sx: (value: number) => number,
+  sy: (value: number) => number,
+): ReadonlyArray<{ x: number; y: number }> {
+  const ok = points.map((point) => {
+    if (!drawable(point)) return null;
+    const x = sx(point.x);
+    const y = sy(point.y);
+    return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+  });
+  const out: Array<{ x: number; y: number }> = [];
+  ok.forEach((p, i) => {
+    if (p !== null && (ok[i - 1] ?? null) === null && (ok[i + 1] ?? null) === null) out.push(p);
+  });
+  return out;
+}
+
+/**
  * Chuỗi `d` của dạng BẬC THANG: mỗi mức giữ nguyên theo chiều ngang tới mức kế tiếp rồi mới nhảy.
  *
  * Cùng luật ngắt với `linePath`: điểm không tính được cắt bậc, không bắc cầu qua. Mức cuối của mỗi

@@ -10,8 +10,8 @@
 
 import { fail, ok } from '../calc-output';
 import type { FormulaModule } from '../calc/types';
-import { xirr, xirrDiem, xirrNotConverged } from '../xirr';
-import { atField, divideByZero } from '../warnings';
+import { xirr, xirrDiem, xirrNghiemKhac, xirrNotConverged } from '../xirr';
+import { atField, divideByZero, meaningless } from '../warnings';
 import { SOURCE_CFA, numberVar } from './shared';
 
 /*
@@ -512,7 +512,29 @@ export const CAGR: FormulaModule = {
         ),
       };
     }
-    if (years <= 0) {
+    /*
+     * Số năm ÂM: không có phép chia cho 0 (1 ÷ t vẫn tính được), mô hình chỉ vô nghĩa — MEANINGLESS
+     * (30/11/2026, T12 báo cáo kiểm tra). Ô không nhận số âm, nên nhánh này chỉ tới khi số đi vòng qua
+     * miền nhập. Số năm BẰNG 0 vẫn là chia cho 0 thật (1 ÷ 0) ở nhánh ngay dưới.
+     */
+    if (years < 0) {
+      return {
+        value: null,
+        unit: '%',
+        warning: atField(
+          meaningless(
+            {
+              vi: 'Số năm âm thì không có tốc độ tăng trưởng kép để tính.',
+              en: 'A negative number of years has no compound growth rate to calculate.',
+            },
+            { vi: 'Nhập số năm lớn hơn 0.', en: 'Enter a number of years greater than 0.' },
+          ),
+          'years',
+          { vi: 'Số năm lớn hơn 0.', en: 'Number of years must be greater than 0.' },
+        ),
+      };
+    }
+    if (years === 0) {
       return {
         value: null,
         unit: '%',
@@ -919,6 +941,12 @@ export const XIRR: FormulaModule = {
       extras[`cf${i + 1}`] = d.amount;
       extras[`d${i + 1}`] = d.days;
     });
+    /*
+     * Nghiệm thứ hai (T1, 30/11/2026): dòng tiền đổi dấu nhiều lần có thể có hai suất sinh lợi.
+     * `x2` (dạng tỷ lệ, như `x`) chỉ có mặt khi thật sự có; màn in một câu cảnh báo, không đổi số chính.
+     */
+    const khac = xirrNghiemKhac(flows, rate);
+    if (khac[0] !== undefined) extras['x2'] = khac[0];
     return ok(rate * 100, unit, { extras });
   },
 };

@@ -117,6 +117,22 @@ export function sweepDomain(
     }
   }
 
+  /*
+   * Ô đếm số nguyên (`integer`, ví dụ số phiên) có dải dài từ 41 bước trở lên (30/11/2026, G12 báo cáo
+   * kiểm tra): 41 điểm chia đều cho ra x như 31,5 phiên trong khi `calc` làm tròn thành 32, nên nhãn dò
+   * và bảng số nói một số người dùng không gõ được. Bám hai đầu vào số nguyên và đi theo một bước NGUYÊN
+   * (đủ thưa để không quá 41 điểm): mọi x trên trục là số nguyên, đúng thứ `calc` đọc.
+   */
+  if (variable.integer === true && count === SWEEP_POINTS) {
+    const loInt = Math.ceil(roundFloat(lo));
+    const hiInt = Math.floor(roundFloat(hi));
+    if (hiInt > loInt) {
+      const stride = Math.max(1, Math.ceil((hiInt - loInt) / (SWEEP_POINTS - 1)));
+      const n = Math.floor((hiInt - loInt) / stride);
+      return { lo: loInt, hi: loInt + n * stride, count: n + 1 };
+    }
+  }
+
   return { lo, hi, count };
 }
 
@@ -349,8 +365,19 @@ export function pickSweepVariable(
   if (theoMuc.has(level)) return theoMuc.get(level) ?? null;
 
   const ranked = rankSweepVariables(formula, ctx, level);
-  // Ưu tiên biến thật sự làm kết quả đổi; cả nhóm phẳng thì vẫn vẽ, đường thẳng là câu trả lời thật.
-  const best = ranked.find((rank) => rank.swing > 0) ?? ranked[0];
+  /*
+   * Ưu tiên biến thật sự làm kết quả đổi; cả nhóm phẳng thì vẫn vẽ, đường thẳng là câu trả lời thật.
+   *
+   * Và KHÔNG mở màn bằng một ô đang bằng 0 khi còn ô khác (30/11/2026, G13 báo cáo kiểm tra, chủ dự án
+   * chốt). Ô bằng 0 không có "±50% quanh nó", nên `sweepDomain()` quét hai mươi bước hai bên hay cả
+   * [min, max]: `eps-co-ban` ở Nâng cao từng mở bằng Cổ tức ưu đãi 0 → 100.000 tỷ ₫, đường đi xuống tận
+   * âm vài chục nghìn đồng. Người dùng vẫn chọn được ô ấy trong "Xem theo".
+   */
+  const khacKhong = (rank: (typeof ranked)[number]): boolean => rank.variable.defaultValue !== 0;
+  const best =
+    ranked.find((rank) => rank.swing > 0 && khacKhong(rank)) ??
+    ranked.find((rank) => rank.swing > 0) ??
+    ranked[0];
   const chon = best?.variable ?? null;
   theoMuc.set(level, chon);
   return chon;

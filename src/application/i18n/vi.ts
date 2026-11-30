@@ -1637,6 +1637,9 @@ export const vi = {
   'xirr.colDate': 'Ngày',
   'xirr.colAmount': 'Số tiền (₫)',
   'xirr.rowLabel': 'Dòng',
+  /** Dòng tiền đổi dấu nhiều lần có thể có hai suất sinh lợi; `{r}` là suất còn lại (30/11/2026). */
+  'xirr.otherRoot':
+    'Dòng tiền này còn một suất sinh lợi khác là {r}. Khi dòng tiền đổi dấu nhiều lần, phương trình có hơn một nghiệm; số trên là nghiệm tìm được từ mốc 10%.',
   /*
    * `xirr.usable` ("N / M dòng tiền dùng được" dưới bảng) ĐÃ BỎ cùng ngày 15/10/2026 — chủ dự án:
    * "không cần chú thích". Cờ "!" trên từng dòng đã chỉ ra dòng nào chưa dùng được.

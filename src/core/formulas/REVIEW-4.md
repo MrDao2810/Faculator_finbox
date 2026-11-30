@@ -484,9 +484,9 @@ L03-07 (nhãn thanh biên ròng "Doanh thu còn lại"), L03-09 (số cổ phi�
 
 L05-01 (ATR: chu kỳ làm mượt Wilder), L05-02 (Stochastic: bỏ "kịch trần/kịch sàn"), L05-05 (độ biến động lịch sử: bỏ "ba tháng" đứng yên), L05-06 (nhân căn bậc hai số phiên một năm), L05-14 (độ rộng Bollinger: "rộng hay hẹp"), L06-09 (beta: bỏ 120/250 trái mặc định 60).
 
-## Ki?m b?n build (30/10/2026)
+## Kiểm bản build (30/10/2026)
 
-Build tr�n b?n sao: qua. verify:static 56/56 sau khi s?a ph�p ki?m h?nh hai v? (d?ng ch? nay b?c c?m trong span). check:chrome 208/216, y h?t HEAD s?ch (8 ca h?ng c� s?n: nh?n tr?c bi?u �?, popup ch?-c�-ngh?a, n�t form th�m m?, th? t? ng�y b?ng d? li?u). size v�?t c?a 180 kB ? 112 trang, c?ng c� s?n.
+Build trên bản sao: qua. verify:static 56/56 sau khi sửa phép kiểm hình hai vế (dòng chữ nay bọc cụm trong span). check:chrome 208/216, y hệt HEAD sạch (8 ca hỏng có sẵn: nhãn trục biểu đồ, popup chỉ-có-nghĩa, nút form thêm mã, thứ tự ngày bảng dữ liệu). size vượt cửa 180 kB ở 112 trang, cũng có sẵn.
 
 ## Đã sửa thêm, đợt L07–L08 (30/10/2026)
 

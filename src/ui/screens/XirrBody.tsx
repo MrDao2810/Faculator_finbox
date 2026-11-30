@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { checkCashflowSeries, emptyCashflowRow } from '@/application';
 import type { CalcOutput, CashflowIssueCode, CashflowRow } from '@/application';
 import { useT, usePick } from '@/application/preferences-context';
+import { useValueText } from '@/ui/i18n/units';
 import { DateCell, NumberCell } from '@/ui/inputs';
 import { Button, Table } from '@/ui/primitives';
 import { ResultBlock } from '@/ui/result';
@@ -36,6 +37,9 @@ const SELF_EVIDENT: ReadonlySet<CashflowIssueCode> = new Set(['MISSING_DATE', 'M
  */
 export function XirrBody({ output, rows, onRowsChange, thaySo }: XirrBodyProps) {
   const t = useT();
+  const valueText = useValueText();
+  /** Nghiệm thứ hai (dạng tỷ lệ) khi dòng tiền có hơn một suất sinh lợi; `calc` chỉ đặt `x2` khi có. */
+  const khacRate = output.value !== null ? (output.extras?.['x2'] ?? null) : null;
   /*
    * BẮT BUỘC cho câu lỗi từng dòng: `CashflowRowIssue.message` là `Bilingual` (`{vi, en}`), không
    * phải chuỗi. Nối thẳng một object vào chuỗi thì JavaScript cho ra `[object Object]` — và đó là
@@ -176,6 +180,11 @@ export function XirrBody({ output, rows, onRowsChange, thaySo }: XirrBodyProps) 
       </section>
 
       <ResultBlock output={output} />
+      {khacRate !== null && (
+        <p className={styles.otherRoot} role="note">
+          {t('xirr.otherRoot').replace('{r}', valueText(khacRate * 100, '%/năm'))}
+        </p>
+      )}
       {thaySo}
     </div>
   );

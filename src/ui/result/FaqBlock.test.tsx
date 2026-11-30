@@ -19,7 +19,7 @@ import { t } from '@/application';
 import type { CauHoiThuongGap } from '@/application';
 import { PreferencesProvider } from '@/application/preferences-context';
 
-import { FAQ_HIEN_TRUOC, FaqBlock } from './FaqBlock';
+import { FAQ_HIEN_TRUOC, FaqBlock, tenKhongDau } from './FaqBlock';
 
 afterEach(() => {
   cleanup();
@@ -145,5 +145,11 @@ describe('khối Câu hỏi thường gặp', () => {
   it('CSS: câu bị ẩn không bị lớp nào của tác giả hiện lại', () => {
     const css = readFileSync(join(__dirname, 'FaqBlock.module.css'), 'utf8');
     expect(css).toMatch(/\.list > \.item\[hidden\]\s*\{\s*display: none;/);
+  });
+
+  it('chế độ EN: tên nguồn trong title không còn dấu tiếng Việt (G2, 30/11/2026)', () => {
+    expect(tenKhongDau('Thư Viện Chứng Khoán')).toBe('Thu Vien Chung Khoan');
+    expect(tenKhongDau('Đầu tư')).toBe('Dau tu');
+    expect(tenKhongDau('Investopedia FAQ')).toBe('Investopedia FAQ');
   });
 });

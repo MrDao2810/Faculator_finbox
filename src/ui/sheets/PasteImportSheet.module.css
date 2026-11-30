@@ -43,15 +43,10 @@ dialog.wide > div {
  * Thân là con thứ hai của tấm (tiêu đề · thân · chân, xem `BottomSheet.tsx`); `:nth-child(2)` vừa chỉ
  * đúng nó vừa đủ độ ưu tiên thắng `.panelCenter .body` của primitive.
  *
- * Từ 768px, tức lúc tấm này nổi giữa màn; dưới mốc ấy nó dán đáy và cả thân cuộn như mọi bottom sheet.
+ * Từ 1024px, tức lúc tấm này nổi giữa màn; dưới mốc ấy nó dán đáy và cả thân cuộn như mọi bottom sheet.
+ * Mốc này là 768px tới 30/11/2026; dải 768–1023 khi ấy nổi giữa trong khi bốn tấm khác dán đáy (G10 báo
+ * cáo kiểm tra, chủ dự án chốt dán đáy như các tấm kia).
  */
-@media (min-width: 768px) {
-  dialog.wide > div > div:nth-child(2) {
-    display: flex;
-    flex-direction: column;
-  }
-}
-
 /*
  * Phần tiêu đề gọn lại từ 1024px, cùng lượt (chủ dự án khoanh đúng dải tiêu đề: _"tối ưu lại chiều cao
  * ở phần tôi khoanh đỏ, đang thừa quá nhiều"_). Đo trước: ~65px — đệm trên 16px, nút X 44px kéo lên 8px,
@@ -70,26 +65,11 @@ dialog.wide > div {
     margin: 0;
   }
 
+  /* Thân là cột flex, khung lưới là phần co duy nhất (xem "Một thanh cuộn, không hai" ở trên). */
   dialog.wide > div > div:nth-child(2) {
+    display: flex;
+    flex-direction: column;
     padding-top: var(--space-4);
-  }
-}
-
-/* Khổ hẹp: trả tấm về dáng dán đáy — popup giữa màn chỉ hợp lý khi màn còn chỗ quanh nó. */
-@media (max-width: 767px) {
-  dialog.wide {
-    width: 100%;
-    max-width: 100%;
-    max-height: 92dvh;
-
-    inset: auto 0 0;
-    margin: 0;
-  }
-
-  dialog.wide > div {
-    max-height: 92dvh;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
   }
 }
 
@@ -175,6 +155,22 @@ dialog.wide > div {
 }
 
 @media (max-width: 1023.98px) {
+  /* Dán đáy như bốn tấm khác (G10, 30/11/2026; trước là dưới 768px, dải 768–1023 nổi giữa). */
+  dialog.wide {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+
+    inset: auto 0 0;
+    margin: 0;
+  }
+
+  dialog.wide > div {
+    max-height: 92dvh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
   .fileButton::after,
   .linkButton::after {
     content: '';
@@ -238,20 +234,11 @@ dialog.wide > div {
 }
 
 /*
- * Từ 768px khung lưới là phần CO của thân sheet (xem "Một thanh cuộn, không hai" đầu file): chiều cao
+ * Từ 1024px khung lưới là phần CO của thân sheet (xem "Một thanh cuộn, không hai" đầu file): chiều cao
  * cũ thành `flex-basis`, không lớn hơn được, nhỏ đi được tới mức sàn 12rem (tiêu đề và vài dòng). Trần
  * `52vh` bỏ đi vì việc nó làm — chừa chỗ cho chân sheet — nay phép co làm đúng hơn: theo chỗ còn lại
  * thật, không theo một phần cửa sổ đoán trước.
  */
-@media (min-width: 768px) {
-  .gridScroll {
-    flex: 0 1 440px;
-    height: auto;
-    max-height: none;
-    min-height: 12rem;
-  }
-}
-
 /*
  * Từ 1024px khung cao ĐẦY bằng tiêu đề 37px (36px + 1px kẻ dưới) + 12 dòng × 32px + 2px viền = 423px,
  * không cắt nửa dòng ở mép dưới. Số viết tay chứ không qua `--paste-row-h`: biến ấy đặt trên `<table>`,
@@ -259,7 +246,12 @@ dialog.wide > div {
  */
 @media (min-width: 1024px) {
   .gridScroll {
+    flex-grow: 0;
+    flex-shrink: 1;
     flex-basis: 423px;
+    height: auto;
+    max-height: none;
+    min-height: 12rem;
   }
 }
 

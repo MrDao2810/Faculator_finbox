@@ -181,7 +181,7 @@ export const LOI_SUAT_NAM_HOA: FormulaModule = {
         name: 'số kỳ bằng 0 thì không quy năm được',
         inputs: { periodReturn: 2, periodsPerYear: 0 },
         expected: null,
-        expectedWarning: 'DIVIDE_BY_ZERO',
+        expectedWarning: 'MEANINGLESS',
       },
       {
         name: 'lợi suất dưới −100% là vô nghĩa',
@@ -198,10 +198,16 @@ export const LOI_SUAT_NAM_HOA: FormulaModule = {
       return {
         value: null,
         unit: '%',
+        /*
+         * MEANINGLESS, không DIVIDE_BY_ZERO (30/11/2026, T12 báo cáo kiểm tra): không phép chia nào ở
+         * đây, (1 + r)^0 − 1 ra đúng 0 — một con số 0 giả, đúng thứ FR-06 chặn.
+         */
         warning: atField(
-          divideByZero(
-            { vi: 'lợi suất năm hoá', en: 'the annualized return' },
-            { vi: 'Số kỳ trong một năm', en: 'Number of periods per year' },
+          meaningless(
+            {
+              vi: 'Không có kỳ nào trong năm thì không có lợi suất năm hoá để tính.',
+              en: 'With no periods in a year there is no annualized return to calculate.',
+            },
             { vi: 'Nhập ít nhất 1 kỳ mỗi năm.', en: 'Enter at least 1 period per year.' },
           ),
           'periodsPerYear',
@@ -722,7 +728,7 @@ export const TONG_LOI_SUAT_TAI_DAU_TU: FormulaModule = {
         name: 'số năm bằng 0 thì không có kỳ tích luỹ nào',
         inputs: { priceGrowth: 8, dividendYield: 3, years: 0 },
         expected: null,
-        expectedWarning: 'DIVIDE_BY_ZERO',
+        expectedWarning: 'MEANINGLESS',
       },
       {
         name: 'tăng giá dưới −100% là vô nghĩa',
@@ -739,10 +745,13 @@ export const TONG_LOI_SUAT_TAI_DAU_TU: FormulaModule = {
       return {
         value: null,
         unit: '%',
+        // MEANINGLESS (T12, 30/11/2026): không chia gì, mũ 0 cho tổng lợi suất 0 giả.
         warning: atField(
-          divideByZero(
-            { vi: 'tổng lợi suất', en: 'the total return' },
-            { vi: 'Số năm nắm giữ', en: 'Years held' },
+          meaningless(
+            {
+              vi: 'Chưa nắm giữ năm nào thì không có tổng lợi suất để tính.',
+              en: 'With no years held there is no total return to calculate.',
+            },
             { vi: 'Nhập ít nhất 1 năm.', en: 'Enter at least 1 year.' },
           ),
           'years',
@@ -1251,7 +1260,7 @@ export const IRR_NIEN_KIM: FormulaModule = {
         name: 'số kỳ bằng 0 thì không có dòng thu nào',
         inputs: { investment: 100_000_000, payment: 25_000_000, periods: 0 },
         expected: null,
-        expectedWarning: 'DIVIDE_BY_ZERO',
+        expectedWarning: 'MEANINGLESS',
       },
       {
         name: 'dòng thu bằng 0 thì IRR không tồn tại',
@@ -1269,10 +1278,13 @@ export const IRR_NIEN_KIM: FormulaModule = {
       return {
         value: null,
         unit,
+        // MEANINGLESS (T12, 30/11/2026): không kỳ nhận tiền nào thì không có dòng tiền để tìm IRR, không phải chia cho 0.
         warning: atField(
-          divideByZero(
-            { vi: 'IRR', en: 'the IRR' },
-            { vi: 'Số kỳ nhận tiền', en: 'Number of periods receiving payments' },
+          meaningless(
+            {
+              vi: 'Không có kỳ nhận tiền nào thì không có suất sinh lợi nội tại để tìm.',
+              en: 'With no payment periods there is no internal rate of return to find.',
+            },
             { vi: 'Nhập ít nhất 1 kỳ.', en: 'Enter at least 1 period.' },
           ),
           'periods',

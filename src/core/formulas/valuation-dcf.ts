@@ -1423,24 +1423,24 @@ export const FCFF: FormulaModule = {
     },
     example: {
       title: {
-        vi: 'FPT năm 2025: EBIT 13.848,8 tỷ ₫, thuế 20%, khấu hao 2.795,9 tỷ, CapEx 5.097,9 tỷ, ΔNWC 3.608,7 tỷ',
-        en: 'FPT in 2025: EBIT 13,848.8 billion ₫, tax 20%, depreciation and amortization 2,795.9 billion, CapEx 5,097.9 billion, ΔNWC 3,608.7 billion',
+        vi: 'FPT năm 2025: EBIT 10.988,5 tỷ ₫, thuế 20%, khấu hao 2.795,9 tỷ, CapEx 5.097,9 tỷ, ΔNWC 1.249,1 tỷ',
+        en: 'FPT in 2025: EBIT 10,988.5 billion ₫, tax 20%, depreciation and amortization 2,795.9 billion, CapEx 5,097.9 billion, ΔNWC 1,249.1 billion',
       },
       inputs: {
-        ebit: 13_848.8,
+        ebit: 10_988.5,
         taxRate: 20,
         depreciation: 2_795.9,
         capex: 5_097.9,
-        nwcChange: 3_608.7,
+        nwcChange: 1_249.1,
       },
-      expected: 5_168.34,
+      expected: 5_239.7,
       note: {
-        vi: 'So với EBIT sau thuế năm 2025 của FPT là 11.079,04 tỷ ₫: dòng tiền tự do 5.168,34 tỷ ₫ chỉ bằng 46,65%, tức 53,35% số lãi ấy đã chi vào tài sản cố định mới và vốn lưu động. Riêng vốn lưu động tăng 3.608,7 tỷ ₫ đã lấy 32,57% số lãi ấy, khoản này không tăng thì dòng tiền tự do lên 8.777,04 tỷ ₫.',
-        en: 'Compared with FPT’s 2025 after-tax EBIT of 11,079.04 billion ₫: free cash flow of 5,168.34 billion ₫ is only 46.65% of it, so 53.35% of that profit went into new fixed assets and working capital. The 3,608.7 billion ₫ rise in working capital alone took 32.57% of that profit, and had it not grown, free cash flow would have been 8,777.04 billion ₫.',
+        vi: 'So với EBIT sau thuế năm 2025 của FPT là 8.790,8 tỷ ₫: dòng tiền tự do 5.239,7 tỷ ₫ bằng 59,60%, tức 40,40% số lãi ấy đã chi vào tài sản cố định mới và vốn lưu động. Riêng vốn lưu động tăng 1.249,1 tỷ ₫ đã lấy 14,21% số lãi ấy, khoản này không tăng thì dòng tiền tự do lên 6.488,8 tỷ ₫.',
+        en: 'Compared with FPT’s 2025 after-tax EBIT of 8,790.8 billion ₫: free cash flow of 5,239.7 billion ₫ is 59.60% of it, so 40.40% of that profit went into new fixed assets and working capital. The 1,249.1 billion ₫ rise in working capital alone took 14.21% of that profit, and had it not grown, free cash flow would have been 6,488.8 billion ₫.',
       },
       source: {
-        vi: 'StockAnalysis, báo cáo tài chính năm 2025 của FPT Corp (mã FPT), chốt 15/09/2026.',
-        en: 'StockAnalysis, FPT Corp’s (ticker FPT) 2025 financial statements, locked in 2026-09-15.',
+        vi: 'StockAnalysis, báo cáo tài chính năm 2025 của FPT Corp (mã FPT): EBIT là dòng Operating Income, ΔNWC là dòng Change in Working Capital đảo dấu, đọc lại 30/11/2026.',
+        en: 'StockAnalysis, FPT Corp’s (ticker FPT) 2025 financial statements: EBIT is the Operating Income row and ΔNWC is the Change in Working Capital row with its sign reversed, re-read on 2026-11-30.',
       },
     },
     tests: [
@@ -1670,14 +1670,14 @@ export const FCFE: FormulaModule = {
     },
     example: {
       title: {
-        vi: 'FPT năm 2025: FCFF 5.168,34 tỷ ₫, lãi vay 809,8 tỷ, thuế 20%, vay ròng thêm 6.256,7 tỷ',
-        en: 'FPT in 2025: FCFF 5,168.34 billion ₫, interest 809.8 billion, tax 20%, net borrowing 6,256.7 billion',
+        vi: 'FPT năm 2025: FCFF 5.239,7 tỷ ₫, lãi vay 809,8 tỷ, thuế 20%, vay ròng thêm 6.256,7 tỷ',
+        en: 'FPT in 2025: FCFF 5,239.7 billion ₫, interest 809.8 billion, tax 20%, net borrowing 6,256.7 billion',
       },
-      inputs: { fcff: 5_168.34, interest: 809.8, taxRate: 20, netBorrowing: 6_256.7 },
-      expected: 10_777.2,
+      inputs: { fcff: 5_239.7, interest: 809.8, taxRate: 20, netBorrowing: 6_256.7 },
+      expected: 10_848.56,
       note: {
-        vi: 'So với dòng tiền tự do của doanh nghiệp 5.168,34 tỷ ₫: dòng tiền còn lại cho cổ đông FPT năm 2025 là 10.777,2 tỷ ₫, gấp 2,09 lần, vì được cộng thêm 6.256,7 tỷ ₫ vay ròng mới. Nếu vay ròng bằng 0 thì chỉ còn 4.520,5 tỷ ₫, nên 58,05% con số này là tiền đi vay chứ không do kinh doanh làm ra.',
-        en: 'Compared with the 5,168.34 billion ₫ of free cash flow to the firm: the cash left for FPT shareholders in 2025 is 10,777.2 billion ₫, 2.09 times as much, because 6,256.7 billion ₫ of net borrowing is added on top. With net borrowing at zero only 4,520.5 billion ₫ would remain, so 58.05% of this figure is borrowed money rather than cash the business earned.',
+        vi: 'So với dòng tiền tự do của doanh nghiệp 5.239,7 tỷ ₫: dòng tiền còn lại cho cổ đông FPT năm 2025 là 10.848,56 tỷ ₫, gấp 2,07 lần, vì được cộng thêm 6.256,7 tỷ ₫ vay ròng mới. Nếu vay ròng bằng 0 thì chỉ còn 4.591,86 tỷ ₫, nên 57,67% con số này là tiền đi vay chứ không do kinh doanh làm ra.',
+        en: 'Compared with the 5,239.7 billion ₫ of free cash flow to the firm: the cash left for FPT shareholders in 2025 is 10,848.56 billion ₫, 2.07 times as much, because 6,256.7 billion ₫ of net borrowing is added on top. With net borrowing at zero only 4,591.86 billion ₫ would remain, so 57.67% of this figure is borrowed money rather than cash the business earned.',
       },
       source: {
         vi: 'StockAnalysis, bảng cân đối kế toán và kết quả kinh doanh 2024–2025 của FPT Corp (mã FPT), chốt 15/09/2026.',
@@ -1985,13 +1985,13 @@ export const GIA_TRI_NOI_TAI_FCFF: FormulaModule = {
     },
     example: {
       title: {
-        vi: 'FPT: FCFF 5.168,34 tỷ ₫, tăng 5%/năm, WACC 10,87%, nợ vay 17.444 tỷ, tiền 9.065,5 tỷ, đầu tư ngắn hạn 19.906,1 tỷ, 1.714,33 triệu CP',
-        en: 'FPT: FCFF 5,168.34 billion ₫, growing 5%/year, WACC 10.87%, debt 17,444 billion, cash 9,065.5 billion, short-term investments 19,906.1 billion, 1,714.33 million shares',
+        vi: 'FPT: FCFF 5.239,7 tỷ ₫, tăng 5%/năm, WACC 10,87%, nợ vay 17.444 tỷ, tiền 9.065,5 tỷ, đầu tư ngắn hạn 19.906,1 tỷ, 1.714,33 triệu CP',
+        en: 'FPT: FCFF 5,239.7 billion ₫, growing 5%/year, WACC 10.87%, debt 17,444 billion, cash 9,065.5 billion, short-term investments 19,906.1 billion, 1,714.33 million shares',
       },
       // WACC là kết quả ví dụ của `wacc` (10,869%) làm tròn như màn hiện; từng là 9,37 khi ví dụ ấy
       // còn tính vốn chủ theo sổ sách (16/10/2026, xem ghi chú ở ví dụ `wacc`).
       inputs: {
-        fcff: 5_168.34,
+        fcff: 5_239.7,
         growth: 5,
         wacc: 10.87,
         debt: 17_444,
@@ -1999,10 +1999,10 @@ export const GIA_TRI_NOI_TAI_FCFF: FormulaModule = {
         shortInvest: 19_906.1,
         shares: 1_714.33,
       },
-      expected: 60_651.46,
+      expected: 61_396.04,
       note: {
-        vi: 'So với thị giá FPT phiên 11/09/2026 là 72.700 ₫: giá trị nội tại 60.651,46 ₫ thấp hơn 16,57%, tức theo các giả định này, mỗi cổ phiếu đáng ít hơn giá đang bán. Con số rất nhạy với giả định dòng tiền tăng đều 5%/năm, hạ còn 4% thì chỉ 52.362,96 ₫, nâng lên 6% thì 72.343,86 ₫, vẫn thấp hơn thị giá.',
-        en: 'Compared with FPT’s market price of 72,700 ₫ on the 2026-09-11 session: the intrinsic value of 60,651.46 ₫ is 16.57% lower, so on these assumptions each share is worth less than it trades for. The figure is very sensitive to the assumed steady 5%/year growth in cash flow, dropping to only 52,362.96 ₫ at 4% and reaching 72,343.86 ₫ at 6%, still below the market price.',
+        vi: 'So với thị giá FPT phiên 11/09/2026 là 72.700 ₫: giá trị nội tại 61.396,04 ₫ thấp hơn 15,55%, tức theo các giả định này, mỗi cổ phiếu đáng ít hơn giá đang bán. Con số rất nhạy với giả định dòng tiền tăng đều 5%/năm, hạ còn 4% thì chỉ 52.993,1 ₫, nâng lên 6% thì 73.249,88 ₫, cao hơn thị giá 0,76%.',
+        en: 'Compared with FPT’s market price of 72,700 ₫ on the 2026-09-11 session: the intrinsic value of 61,396.04 ₫ is 15.55% lower, so on these assumptions each share is worth less than it trades for. The figure is very sensitive to the assumed steady 5%/year growth in cash flow, dropping to only 52,993.1 ₫ at 4% and reaching 73,249.88 ₫ at 6%, which is 0.76% above the market price.',
       },
       source: {
         vi: 'CafeF, bảng cân đối kế toán ngày 30/06/2026 của FPT Corp (mã FPT), chốt 15/09/2026.',
@@ -2821,16 +2821,16 @@ export const BIEN_AN_TOAN: FormulaModule = {
     },
     example: {
       title: {
-        vi: 'FPT: thị giá 72.700 ₫ phiên 11/09/2026 so với giá trị nội tại 60.651,46 ₫ từ DCF',
-        en: 'FPT: market price 72,700 ₫ on 2026-09-11 against an intrinsic value of 60,651.46 ₫ from DCF',
+        vi: 'FPT: thị giá 72.700 ₫ phiên 11/09/2026 so với giá trị nội tại 61.396,04 ₫ từ DCF',
+        en: 'FPT: market price 72,700 ₫ on 2026-09-11 against an intrinsic value of 61,396.04 ₫ from DCF',
       },
       // Giá trị nội tại là kết quả ví dụ DCF; từng là 79.161 ₫ (biên +8,16%) khi WACC còn tính vốn chủ
       // theo sổ sách (16/10/2026, xem ghi chú ở ví dụ `wacc`).
-      inputs: { intrinsic: 60_651.46, price: 72_700 },
-      expected: -19.87,
+      inputs: { intrinsic: 61_396.04, price: 72_700 },
+      expected: -18.41,
       note: {
-        vi: 'So với giá trị nội tại 60.651,46 ₫ mà mô hình DCF ước ra: biên âm 19,87% nghĩa là thị giá 72.700 ₫ đã cao hơn giá trị ấy 12.048,54 ₫, nên không có khoảng đệm nào. Kể cả khi DCF giả định dòng tiền FPT tăng 6% thay vì 5% mỗi năm, giá trị nội tại cũng chỉ 72.343,86 ₫, biên vẫn âm 0,49%.',
-        en: 'Compared with the 60,651.46 ₫ intrinsic value the DCF model estimates: a margin of minus 19.87% means the 72,700 ₫ market price is already 12,048.54 ₫ above that value, so there is no cushion at all. Even if the DCF model assumes FPT’s cash flow grows 6% instead of 5% a year, the intrinsic value is only 72,343.86 ₫, so the margin stays slightly negative, at minus 0.49%.',
+        vi: 'So với giá trị nội tại 61.396,04 ₫ mà mô hình DCF ước ra: biên âm 18,41% nghĩa là thị giá 72.700 ₫ đã cao hơn giá trị ấy 11.303,96 ₫, nên không có khoảng đệm nào. Chỉ khi DCF giả định dòng tiền FPT tăng 6% thay vì 5% mỗi năm thì giá trị nội tại mới lên 73.249,88 ₫ và biên dương 0,75%, một khoảng đệm rất mỏng.',
+        en: 'Compared with the 61,396.04 ₫ intrinsic value the DCF model estimates: a margin of minus 18.41% means the 72,700 ₫ market price is already 11,303.96 ₫ above that value, so there is no cushion at all. Only if the DCF model assumes FPT’s cash flow grows 6% instead of 5% a year does the intrinsic value reach 73,249.88 ₫ and the margin turn positive, at 0.75%, a very thin cushion.',
       },
       source: {
         vi: 'Investing.com, giá đóng cửa FPT Corp (mã FPT) phiên 11/09/2026.',

@@ -358,6 +358,7 @@ export {
   gapsOf,
   laHinhChuoiGia,
   linePath,
+  lonePoints,
   linearScale,
   lyDoKhongVeDang,
   nearestPointByX,

@@ -1113,8 +1113,8 @@ export const NO_TREN_VON_CHU: FormulaModule = {
           min: 0,
           max: 10_000_000,
           description: {
-            vi: 'Toàn bộ nợ ngắn hạn và dài hạn trên bảng cân đối kế toán, không riêng nợ vay.',
-            en: 'All short-term and long-term liabilities on the balance sheet, not just borrowed debt.',
+            vi: 'Toàn bộ nợ ngắn hạn và dài hạn trên bảng cân đối kế toán, không riêng nợ vay. Công thức WACC chỉ lấy nợ vay chịu lãi, nên con số ở đó nhỏ hơn.',
+            en: 'All short-term and long-term liabilities on the balance sheet, not just borrowed debt. The WACC formula takes only interest-bearing debt, so its figure is smaller.',
           },
         },
       ),
@@ -1833,8 +1833,8 @@ export const TY_LE_CHI_TRA_CO_TUC: FormulaModule = {
         atField(
           meaningless(
             {
-              vi: 'Hệ số chi trả không có ý nghĩa khi doanh nghiệp đang lỗ: cổ tức lúc này lấy từ tiền tích luỹ, không phải từ lợi nhuận trong kỳ.',
-              en: 'The payout ratio is not meaningful when the company is running a loss: the dividend in that case comes from accumulated cash, not from profit earned in the period.',
+              vi: 'Hệ số chi trả không có ý nghĩa khi doanh nghiệp đang lỗ: kỳ này không có lợi nhuận để chia, nên không so cổ tức với lãi được. Nếu công ty vẫn trả cổ tức thì khoản đó không đến từ lợi nhuận trong kỳ.',
+              en: 'The payout ratio is not meaningful when the company is running a loss: there is no profit this period to compare the dividend with. If the company still pays a dividend, it does not come from profit earned in the period.',
             },
             {
               vi: 'Xem nguồn tiền trả cổ tức trên báo cáo lưu chuyển tiền tệ.',

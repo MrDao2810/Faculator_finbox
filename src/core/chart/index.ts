@@ -54,7 +54,7 @@ export type { ReferenceLine } from '../registry/types';
 export type { NiceAxis } from './scale';
 export { decimalsOf, extentOf, linearScale, niceAxis, niceStep } from './scale';
 
-export { areaPath, fixed, gapsOf, linePath, stepPath } from './path';
+export { areaPath, fixed, gapsOf, linePath, lonePoints, stepPath } from './path';
 
 /*
  * Các dạng vẽ một hình đang mời — nguồn của ô chọn "Loại biểu đồ". `ChartBody` chỉ giữ thêm dạng đang

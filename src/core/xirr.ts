@@ -128,6 +128,56 @@ function bisectXirr(npv: (rate: number) => number): number | null {
   return (low + high) / 2;
 }
 
+/**
+ * Các nghiệm KHÁC của phương trình XIRR trong cùng khoảng `bisectXirr` quét ([−99,99%; 1.000%]/năm),
+ * ngoài nghiệm `chinh` mà màn đang in (30/11/2026, lỗi T1 của báo cáo kiểm tra).
+ *
+ * Dòng tiền đổi dấu nhiều lần (−100, +230, −132) có thể có hai suất làm giá trị hiện tại về 0
+ * (10% và 20%). `xirr()` chỉ trả một, người dùng tưởng đó là đáp án duy nhất. Hàm này quét lưới
+ * rồi chia đôi từng đoạn đổi dấu; rỗng nghĩa là nghiệm in ra là duy nhất trong khoảng quét.
+ * Chỉ để CẢNH BÁO — không đổi nghiệm chính, nên mọi số đã in từ trước giữ nguyên.
+ */
+export function xirrNghiemKhac(cashflows: ReadonlyArray<Cashflow>, chinh: number): number[] {
+  const diem = xirrDiem(cashflows);
+  if (diem === null || diem.length < 3) return [];
+  const points = diem.map((d) => ({ years: d.days / DAYS_PER_YEAR, amount: d.amount }));
+  const npv = (rate: number): number =>
+    points.reduce((sum, p) => sum + p.amount / Math.pow(1 + rate, p.years), 0);
+
+  // Lưới đều theo ln(1 + r): mịn gần −100% nơi hàm đổi nhanh, thưa dần về phía 1.000%.
+  const LO = Math.log(1e-4);
+  const HI = Math.log(11);
+  const BUOC = 4000;
+  const rateAt = (i: number): number => Math.exp(LO + ((HI - LO) * i) / BUOC) - 1;
+
+  const roots: number[] = [];
+  let prevRate = rateAt(0);
+  let prevVal = npv(prevRate);
+  for (let i = 1; i <= BUOC; i += 1) {
+    const rate = rateAt(i);
+    const val = npv(rate);
+    if (Number.isFinite(prevVal) && Number.isFinite(val) && prevVal * val < 0) {
+      let low = prevRate;
+      let high = rate;
+      let fLow = prevVal;
+      for (let k = 0; k < 100; k += 1) {
+        const mid = (low + high) / 2;
+        const fMid = npv(mid);
+        if (!Number.isFinite(fMid)) break;
+        if (fLow * fMid <= 0) high = mid;
+        else {
+          low = mid;
+          fLow = fMid;
+        }
+      }
+      roots.push((low + high) / 2);
+    }
+    prevRate = rate;
+    prevVal = val;
+  }
+  return roots.filter((r) => Math.abs(r - chinh) > 1e-4);
+}
+
 /** Cảnh báo dùng khi XIRR không hội tụ. */
 export function xirrNotConverged(): CalcWarning {
   return meaningless(

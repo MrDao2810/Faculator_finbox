@@ -8,6 +8,7 @@ import {
   areaPath,
   fixed,
   linePath,
+  lonePoints,
   linearScale,
   nearestPointByX,
   pointerToViewBox,
@@ -479,6 +480,18 @@ export function LineChart({
         width: series.width ?? 2,
         /* Bất biến của `seriesOf()`: phần tử đầu LÀ chuỗi chính. */
         primary: index === 0,
+        /*
+         * Điểm tính được đứng một mình (G11, 30/11/2026): nét đường không hiện gì ở đó, nên dạng Đường
+         * vẽ một chấm. Chỉ chuỗi chính ở dạng Đường; Điểm đã có chấm, Cột có cột, Bậc thang giữ luật riêng.
+         */
+        lone:
+          index === 0 && variant === 'line'
+            ? lonePoints(
+                series.points.filter((p) => trongTruc(p.x)),
+                scaleX,
+                toY,
+              )
+            : [],
         onRight: series.axis === 'right' && scaleYRight !== null,
         d:
           index === 0 && variant === 'step'
@@ -1147,6 +1160,20 @@ export function LineChart({
             ),
           )}
 
+          {/* Điểm đứng một mình ở dạng Đường (G11): nét không hiện ở đó nên vẽ một chấm. */}
+          {drawOrder.flatMap((series) =>
+            series.lone.map((p, i) => (
+              <circle
+                key={`le-${series.key}-${String(i)}`}
+                className={styles.dot}
+                cx={p.x}
+                cy={p.y}
+                r={banKinhCham(model.points.length)}
+                data-diem-le=""
+              />
+            )),
+          )}
+
           {/* Nhãn trục Y, canh phải sát trục. */}
           {yLabels.map((tick) => (
             <text
@@ -1205,8 +1232,13 @@ export function LineChart({
           `y = plot.y0 - 4` chứ không phải `- 2`: baseline lùi xuống 4 đơn vị thì cả dòng chữ 10px
           nằm gọn giữa `y = 0` và đường lưới trên cùng, thay vì thò lên trên khung và tì xuống lưới
           cùng một lúc. Đi kèm `PAD.top = 14` ở đầu file — hai con số này là một cặp.
+
+          Nay là `- 3` (30/11/2026, G1 báo cáo kiểm tra): ở baseline 10 (`14 - 4`) hộp chữ của tên có dấu
+          tiếng Việt cao tới y = −0,8, tức chạm và vượt mép trên khung (4 phép đo Chrome đỏ trên
+          `lich-tra-no`, `diem-hoa-von`, `lai-kep`). Hạ 1 đơn vị: hộp chữ nằm từ y ≈ 0,2, phần thò xuống của
+          chữ 10px (~2,3) vẫn chưa tới đường lưới trên cùng.
         */}
-          <text className={styles.axisTitle} x={plot.x0 - 2} y={plot.y0 - 4}>
+          <text className={styles.axisTitle} x={plot.x0 - 2} y={plot.y0 - 3}>
             {pick(model.y.title)}
           </text>
 
@@ -1222,7 +1254,7 @@ export function LineChart({
             cùng cách tên trục trái đang làm.
           */}
           {model.yRight !== undefined && (
-            <text className={styles.axisTitle} x={W - 2} y={plot.y0 - 4} textAnchor="end">
+            <text className={styles.axisTitle} x={W - 2} y={plot.y0 - 3} textAnchor="end">
               {pick(model.yRight.title)}
             </text>
           )}

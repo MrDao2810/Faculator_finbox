@@ -547,6 +547,8 @@ export const en: Partial<Record<keyof typeof vi, string>> = {
   'xirr.colDate': 'Date',
   'xirr.colAmount': 'Amount (₫)',
   'xirr.rowLabel': 'Row',
+  'xirr.otherRoot':
+    'This cash flow has another rate of return: {r}. When cash flows change sign more than once, the equation has more than one solution; the figure above is the one found from the 10% starting point.',
   /* `xirr.usable` bỏ 15/10/2026 cùng bản Việt — lý do ở `vi.ts`. */
 
   'date.openCalendar': 'Select a date on the calendar',

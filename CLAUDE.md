@@ -3755,8 +3755,11 @@ claims nobody re-computes. So, in all 111 × 2 notes (7 agents, one file group e
   so "âm 19,87%" passes). Gate: `example-note-rules.test.ts` "câu đầu chứa đúng con số dòng Kết quả in ra". Three
   notes had rounded it into words ("khoảng 518 triệu ₫").
 - **A chained example's input equals the upstream example's printed result**: `fcfe` and `gia-tri-noi-tai-fcff`
-  take FCFF 5.168,34 (was 5.168,3 while FCFF printed 5.168), `bien-an-toan` takes V 60.651,46; titles, notes and
-  the `src/core/vi-du/` Thay số rows moved with them. No gate holds this one; check it by hand when an upstream
+  take FCFF 5.239,7, `bien-an-toan` takes V 61.396,04; titles, notes and
+  the `src/core/vi-du/` Thay số rows moved with them. **Since 30/11/2026 the FCFF example is EBIT 10.988,5 (StockAnalysis's
+  Operating Income, not pretax income plus interest, which counted the interest on cash twice) and ΔNWC 1.249,1
+  (Change in Working Capital reversed), so the chain reads 5.239,7 → 10.848,56 → 61.396,04 ₫ → −18,41%;** the 6% growth
+  sensitivity now ends ABOVE the 72.700 ₫ price (73.249,88 ₫). No gate holds this one; check it by hand when an upstream
   example changes.
 
 Real errors this sweep found besides hedges: `lai-suat-hieu-dung` "khoảng 1,1 triệu ₫" (1.089.000), `beta`'s
@@ -4296,6 +4299,12 @@ năm 2026`); 118 titles, one rule, so sibling titles agree. Spec `tests[].name` 
     `displayCalcName()` no longer returns early in Vietnamese while the stored name still has `—`, so old auto-names
     are rebuilt with the new name instead of being shown as hand-typed (two lines, old dash). A hand-typed name keeps
     its `—` verbatim. The data-table back link's `sessionStorage` name (`parseFormulaOrigin()`) maps `—` to `-` too.
+- **Settings is HIDDEN for now (16/11/2026): `SETTINGS_ENABLED = false` in `src/application/routes.ts`** (owner: _"ẩn
+  tạm chức năng cài đặt … ẩn cả icon trên thanh công cụ"_). While it is `false` the gear is not rendered on any screen
+  or width, `/cai-dat/` is out of `sitemap.xml` and redirects to `/cong-thuc/` (`noindex`); `SettingsScreen` and its
+  tests are untouched, so turning it back on is one flip to `true` (`verify:static` and `check:chrome` read the value
+  from that file). **Everything in this bullet about the gear describes the screen as it is once the flag is `true`**;
+  it is not the current behaviour. Found stale by the 30/11/2026 audit (K4).
 - **Settings is a gear icon in the header, not a nav item** (28/10/2026, owner: _"không cần phải có Cài đặt ở trên
   mainlayout mà chỉ cần icon setting ở bên trái cùng hàng với icon theme sáng tối"_; asked, they chose PC AND phone).
   `NAV_ITEMS` has three entries (Công thức · Danh mục · Về chúng tôi), so the desktop nav and the bottom tab bar

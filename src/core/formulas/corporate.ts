@@ -507,6 +507,30 @@ export const DON_BAY_TONG_HOP: FormulaModule = {
       en: 'Revenue must be greater than total variable cost, fixed cost and interest combined.',
     };
 
+    /*
+     * EBIT bằng lãi vay xét TRƯỚC EBIT không dương (30/11/2026, T12 báo cáo kiểm tra): EBIT = lãi vay = 0
+     * là mẫu số EBIT − lãi vay bằng 0 thật, nên đúng mã là DIVIDE_BY_ZERO; trước đây nhánh "EBIT không
+     * dương" bắt nó với MEANINGLESS. EBIT = lãi vay > 0 vẫn đi nhánh này như cũ.
+     */
+    if (ebit === interest) {
+      return {
+        value: null,
+        unit: 'lần',
+        warning: atField(
+          divideByZero(
+            { vi: 'đòn bẩy tổng hợp', en: 'degree of total leverage' },
+            { vi: 'EBIT trừ lãi vay', en: 'EBIT minus interest expense' },
+            {
+              vi: 'Giảm nợ vay hoặc chờ EBIT vượt hẳn lãi vay rồi mới đo đòn bẩy.',
+              en: 'Reduce debt or wait until EBIT clearly exceeds interest expense before measuring leverage.',
+            },
+          ),
+          'revenue',
+          doanhThuPhaiLonHon,
+        ),
+      };
+    }
+
     if (ebit <= 0) {
       return {
         value: null,
@@ -520,25 +544,6 @@ export const DON_BAY_TONG_HOP: FormulaModule = {
             {
               vi: 'Xem lại doanh thu và cấu trúc chi phí; dùng điểm hoà vốn để biết cần bán thêm bao nhiêu.',
               en: 'Review revenue and the cost structure; use the break-even point to see how much more needs to be sold.',
-            },
-          ),
-          'revenue',
-          doanhThuPhaiLonHon,
-        ),
-      };
-    }
-
-    if (ebit === interest) {
-      return {
-        value: null,
-        unit: 'lần',
-        warning: atField(
-          divideByZero(
-            { vi: 'đòn bẩy tổng hợp', en: 'degree of total leverage' },
-            { vi: 'EBIT trừ lãi vay', en: 'EBIT minus interest expense' },
-            {
-              vi: 'Giảm nợ vay hoặc chờ EBIT vượt hẳn lãi vay rồi mới đo đòn bẩy.',
-              en: 'Reduce debt or wait until EBIT clearly exceeds interest expense before measuring leverage.',
             },
           ),
           'revenue',

@@ -287,7 +287,9 @@ describe('cả Registry', () => {
       dots: 213,
       // 23 → 22 ngày 06/11/2026: Số năm của CAGR thành ô số nhận năm lẻ, trục ấy hết Bậc thang.
       // 22 → 21 ngày 25/11/2026: Thời gian đã gửi của rút trước hạn thành ô số ngày, trục 75 đến 225 ngày quá 40 bước nên hết Bậc thang.
-      step: 21,
+      // 21 → 22 ngày 30/11/2026 (G12 báo cáo kiểm tra): ô đếm số nguyên có dải từ 41 bước nay đi theo bước
+      // NGUYÊN (`sweepDomain`), mọi x là số nguyên nên trục ấy lại mời Bậc thang.
+      step: 22,
       signArea: 27,
       waterfall: 33,
       donut: 27,
@@ -328,7 +330,8 @@ describe('cả Registry', () => {
       bar: 342,
       dots: 318,
       // 103 → 102 ngày 25/11/2026: cùng lý do với ca chưa nạp chuỗi (ô Số ngày đã gửi).
-      step: 102,
+      // 102 → 103 ngày 30/11/2026: cùng lý do G12 ở ca trên.
+      step: 103,
       signArea: 46,
       waterfall: 33,
       donut: 27,

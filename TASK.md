@@ -4,6 +4,46 @@
 
 Theo dõi tiến độ theo bảng Estimate WBS v7. Mỗi đợt một mục.
 
+## Sửa lỗi tính toán từ báo cáo kiểm tra 30/11/2026 - đợt 1 (30/11/2026)
+
+Trạng thái: **chờ xác nhận**. Nguồn: `docs/bao-cao-kiem-tra-30-11-2026.html`, mục 1A.A.
+
+- **T1 XIRR hai nghiệm:** `xirrNghiemKhac()` (`src/core/xirr.ts`) quét lưới ln(1+r) rồi chia đôi từng đoạn đổi dấu; `calc` của `xirr` đặt `extras.x2` khi có nghiệm khác; `XirrBody` in câu chữ vàng nghiêng `xirr.otherRoot` dưới khối Kết quả. Số chính không đổi. Test: `src/core/xirr.test.ts` (−100/+230/−132 ra 10% và 20%).
+- **T8 phiên thiếu số bị loại âm thầm:** `phienHongTrongCuaSo()` trong `technical-volatility.ts`; phiên thiếu cao/thấp/khối lượng nằm trong cửa sổ tính của %K, ATR, VWAP, tỷ lệ khối lượng thì báo MEANINGLESS, phiên hỏng xa hơn cửa sổ vẫn bỏ qua. Test: `technical-volatility-hong.test.ts`.
+- **T12 (một phần):** câu cảnh báo `ty-le-chi-tra-co-tuc` khi lỗ không còn khẳng định cổ tức "lấy từ tiền tích luỹ". 5 mã cảnh báo sai ở chặn không chạm tới từ giao diện chưa sửa.
+- **T7 Beta:** không cần sửa, đã xử lý 29/10/2026 (phiên hỏng thì báo lỗi, không ghép lệch).
+- **Đợt 2 (chủ dự án giao mình chọn cách hợp lý nhất):**
+  - **T2 VaR:** giữ nội suy tuyến tính (quy ước chuẩn Excel/numpy), không đổi số. Chỉ bổ sung vào mô tả ô độ tin cậy (`risk-drawdown.ts`) rằng số phiên lỗ nặng hơn ngưỡng có thể lệch nhẹ so với đúng 5% hay 1%. Đổi sang quan sát xếp hạng của Hull sẽ động tới dải thay số, biểu đồ, ví dụ, bài tập; để dành nếu chủ dự án muốn.
+  - **T9 D/E:** nhãn đã khác nhau ("Tổng nợ phải trả" so với "Nợ vay chịu lãi"); thêm một câu vào mô tả ô D của `no-tren-von-chu` nói WACC chỉ lấy nợ vay chịu lãi.
+  - **T10 EV:** không đổi; mô tả ô tiền đã ghi gồm tiền gửi và đầu tư ngắn hạn.
+  - **T4/T5/T6:** không đổi. Biểu giá lưu ký của VSDC tính theo ₫/CP/tháng (`schedules.ts`), nên đơn vị tháng đúng quy định; ví dụ 49 ngày ra 540 ₫ là tính tròn 2 tháng và ghi chú ví dụ đã nói rõ. Đổi sang ngày là tự bịa cách chia lẻ phí. Lãi gửi/vay tính theo tháng giữ nguyên.
+  - **K2:** `vitest.config.ts` đặt `testTimeout` 15 giây, hết ca đỏ oan do máy tải.
+  - **T3 FCFF: chưa làm, thiếu số liệu thật.** Công thức đúng, lỗi nằm ở số ví dụ (EBIT 13.848,8 = LNTT + lãi vay) và kéo theo ví dụ, thay số, bài tập của `fcff`, `fcfe`, `gia-tri-noi-tai-fcff`, `bien-an-toan`. Cần lợi nhuận hoạt động và ΔNWC 2025 của FPT từ nguồn có thể kiểm.
+  - **T11:** không tái hiện được lỗi như mô tả cũ (`?luu=` khôi phục đúng bản đã lưu); chưa sửa.
+- **Đợt 3 (30/11/2026): bộ check:chrome, EN, giao diện nhẹ, dọn tài liệu.** Trạng thái: **đang làm**, chờ chạy lại `check:chrome` trên bản build mới.
+  - **G2 EN còn chữ Việt:** tên nguồn FAQ ("Thư Viện Chứng Khoán"…) là chuỗi tiếng Việt dùng chung, chỉ lộ ở thuộc tính `title` của link nguồn. `FaqBlock.tsx` bỏ dấu (`tenKhongDau()`) khi giao diện là EN, theo quy tắc "tên riêng bỏ dấu, không dịch". Test trong `FaqBlock.test.tsx`.
+  - **G1 tên trục Y chạm mép trên:** `LineChart.tsx` hạ baseline tên trục Y trái và phải từ `y0 - 4` xuống `y0 - 3` (hộp chữ có dấu tiếng Việt cao tới y = −0,8 ở baseline 10). Sửa thật, không chỉ sửa phép kiểm; 4 phép đo Chrome trên `lich-tra-no`, `diem-hoa-von`, `lai-kep` xanh lại ở lần chạy 2.
+  - **G5 chữ mồ côi "tư.":** `DisclaimerBar.module.css` thêm `text-wrap: pretty` cho `.text`. Chưa xem lại trên Chrome ở 390.
+  - **K1 `scripts/chrome-check.mjs` (13 phép lệch sản phẩm):** mẫu thẻ gộp `pe` → `roe` (6 phép); hàng chip nay đo "xuống dòng, không nút cuộn" thay vì bấm ‹ ›; "bốn khối hoãn" → năm (có FAQ); ngày ở bảng dữ liệu PC là dd/mm/yyyy và bỏ phép đo dòng "Năm 2026" (dòng này đã bỏ 17/11); ô "?" của biểu đồ trên `roe`; `var-lich-su` còn nút "?" vì mục Phân phối lợi suất có đoạn hướng dẫn riêng từ 03/11; hàng nút form thêm mã đo tới mép nội dung chân hộp (đã trừ đệm phải 20px, đây là phép đo sai chứ không phải nút lệch); rê ký hiệu không có bước tính nay rê lần lượt tới khi gặp khung chỉ-có-nghĩa (mọi hàng bảng ký hiệu đã là nút từ 28/10 nên bộ lọc cũ hết thấy gì).
+  - **K3** gỡ khỏi git (giữ tệp trên đĩa, không tham chiếu ở đâu): `_to_delete/index.lock.bak`, `specs.json`, `zz-dienso.json`. **K4** CLAUDE.md ghi `SETTINGS_ENABLED = false` từ 16/11. **K6** `REVIEW-4.md` khôi phục dấu mục "Kiểm bản build (30/10/2026)" (đoán từ chữ còn lại: "bọc cụm" có thể là "bọc cứng").
+  - **Cố ý chưa làm:** **G4** (Danh mục trống lặp "chưa có mã nào"): ba ca `PortfolioScreen.test.tsx` ghim "mọi ô nói rõ lý do" theo FR-06, thử gộp thì đỏ cả ba, đã hoàn lại, cần chủ dự án quyết. **T12** năm mã cảnh báo ở `loi-suat-nam-hoa`, `tong-loi-suat-tai-dau-tu`, `irr-nien-kim`, `cagr`, `don-bay-tong-hop`: hồ sơ không nói mã nào sai, các chặn đã có `atField` và không tới được từ ô nhập (min của ô chặn trước), nên không sửa đoán. **K5** SRS mục 3.8 không nằm trong repo. **T3, T4, T5, T6, T9, T10, VaR** giữ như ghi ở đợt 2, chờ chủ dự án chọn phương án.
+  - **Chưa xem bằng mắt:** H1/H2 dung lượng JS để riêng chờ chọn hướng.
+- **Đợt 5 (30/11/2026): các mục chủ dự án đã chốt.** Trạng thái: **đang làm**.
+  - **G3 làm:** `khongLapKetQua()` (`src/core/chart/build.ts`): hình mặc định hỏng mà câu trùng khối Kết quả thì thiếu chuỗi in `CHUA_CO_CHUOI`, lỗi khác in "Chưa vẽ được hình vì kết quả bên trên chưa tính ra số.". Đảo 8 ca test ghim luật 23/10.
+  - **G4 làm:** `PortfolioSummary.tsx` ẩn câu dưới "Vốn đã bỏ ra" khi trùng câu dưới "Tổng giá trị"; 3 ca `PortfolioScreen.test.tsx` sửa đếm 2 → 1.
+  - **G13 làm:** `pickSweepVariable` không mở màn bằng ô đang bằng 0 khi còn ô khác. Đo cả Registry: chỉ `eps-co-ban` Nâng cao đổi (Cổ tức ưu đãi → Lợi nhuận sau thuế).
+  - **G10 làm:** `PasteImportSheet.module.css` mốc nổi giữa 768 → 1024px; khối trùng mốc gộp lại. Chưa xem trên Chrome ở 800/1000px.
+  - **T12 làm:** loi-suat-nam-hoa, tong-loi-suat-tai-dau-tu, irr-nien-kim (≤ 0 kỳ/năm) và cagr (năm âm) → MEANINGLESS; don-bay-tong-hop: EBIT = lãi vay = 0 → DIVIDE_BY_ZERO. Ca kiểm trong spec sửa theo; `ma-canh-bao-t12.test.ts`.
+  - **T4 làm:** 4 ví dụ phí lưu ký dùng 1,61 tháng (49 ngày, 12 tháng = 365 ngày, cùng quy ước câu ghi chú cũ; kế hoạch ghi 1,63 theo 30 ngày/tháng). Phí 540 → 434,7 ₫; hoà vốn 63.152,77 → 63.152,67 ₫; lợi nhuận ròng 9.523.360 → 9.523.465,3 ₫; ROI ròng vẫn 15,12%. Tiêu đề, ghi chú, Thay số (`vi-du/items.ts`), mô tả ô sửa theo.
+  - **T3 làm (chủ dự án chọn dùng cả hai số StockAnalysis):** ví dụ `fcff` EBIT 13.848,8 → 10.988,5 và ΔNWC 3.608,7 → 1.249,1 (D&A, CapEx khớp). Chuỗi: FCFF 5.168,34 → 5.239,7; FCFE 10.777,2 → 10.848,56; giá trị nội tại 60.651,46 → 61.396,04 ₫ (thấp hơn thị giá 15,55%; g 4% → 52.993,1, g 6% → 73.249,88, nay CAO hơn thị giá 0,76%); biên an toàn −19,87 → −18,41%. Sửa tiêu đề, ghi chú, nguồn, Thay số (`vi-du/items.ts`), FAQ (`hoi-dap`), CLAUDE.md. Mọi số chạy qua `runFormula`.
+  - **H1/H2 chưa làm.**
+- **Đợt 4 (30/11/2026): phần "Lỗi giao diện" còn lại.** Trạng thái: **chờ xác nhận**.
+  - **G11 đường không nét khi điểm rời:** `lonePoints()` (`src/core/chart/path.ts`) trả các điểm vẽ được mà hai bên đều không vẽ được; `LineChart` vẽ một chấm (`.dot`, `data-diem-le`) ở mỗi điểm ấy, chỉ cho chuỗi chính ở dạng Đường. Đoạn "Dạng Đường" của `gui-quay-vong` (trục Tổng thời gian, vi/en) sửa theo: các mức rời hiện thành chấm. Test `lonePoints()` trong `chart.test.ts`. Chưa xem bằng mắt.
+  - **G12 "31,5 phiên":** `sweepDomain()` (`sweep.ts`): ô `integer` có dải từ 41 bước trở lên nay bám hai đầu vào số nguyên và đi theo bước nguyên (≤ 41 điểm). Một trục vì thế lại mời Bậc thang (`dang-ve.test.ts`: 21 → 22, 102 → 103). Test mới trong `chart.test.ts`.
+  - **G9:** thêm phép `check:chrome` sắp bảng Mã bằng tiêu đề "Mã" (A → Z, Z → A, về thứ tự thêm, kho ghi rồi gỡ, nhãn không xê dịch, không cuộn ngang) ở 1440.
+  - **G3 KHÔNG sửa:** 8 ca test (`chart.test.ts`, `charts.test.tsx`, `FormulaDetail.test.tsx`) ghim "biểu đồ nói ĐÚNG câu khối Kết quả" theo yêu cầu cũ của chủ dự án; thử đổi thì đỏ cả 8, đã hoàn lại. Cần chủ dự án quyết.
+  - **G4, G10, G13 KHÔNG sửa:** G4 đụng luật FR-06 đã ghim (đợt 3); G10 dải 768–1023 "chưa ai thiết kế" (CLAUDE.md); G13 đổi trục mở màn của `eps-co-ban` kéo theo hướng dẫn biểu đồ. Cần chủ dự án chọn.
+
 ## Tấm "Chọn mã cổ phiếu" trên PC: dòng gọn, mã và tên cùng hàng, nút Chọn cân (26/11/2026)
 
 **Trạng thái: chờ xác nhận.** Chủ dự án khoanh dòng AAM: thừa khoảng trống, mã và tên lên xuống, nút "Chọn" sát mép trên mà xa mép dưới, khoảng giữa câu cảnh báo và chữ trên quá rộng.

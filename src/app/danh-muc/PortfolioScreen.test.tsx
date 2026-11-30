@@ -322,10 +322,11 @@ describe('WF-06 — danh mục rỗng', () => {
     render(<PortfolioScreen />);
 
     const notes = await screen.findAllByText('Danh mục chưa có mã nào.');
-    // Tổng giá trị · Vốn đã bỏ ra. Dòng lãi/lỗ không dựng khi chưa tính được (lý do đã nằm ở
-    // "Tổng giá trị"), Beta và XIRR chỉ có ở chế độ Nâng cao (ca ngay dưới), còn "Số mã" không còn
-    // trong thẻ — số đếm nằm ở tab.
-    expect(notes).toHaveLength(2);
+    // Chỉ dưới "Tổng giá trị": từ 30/11/2026 (G4 báo cáo kiểm tra, chủ dự án chốt) dòng "Vốn đã bỏ
+    // ra" không in lại câu y hệt, ô của nó vẫn "_ _". Dòng lãi/lỗ không dựng khi chưa tính được, Beta
+    // và XIRR chỉ có ở chế độ Nâng cao (ca ngay dưới), còn "Số mã" nằm ở tab.
+    expect(notes).toHaveLength(1);
+    expect((await oThongKe('Vốn đã bỏ ra')).textContent).toContain('_ _');
     expect(screen.queryByText('Lãi/lỗ', { selector: 'span' })).toBeNull();
     expect(screen.queryByText(/^0\s*₫$/)).toBeNull();
   });
@@ -338,7 +339,8 @@ describe('WF-06 — danh mục rỗng', () => {
   it('chế độ Nâng cao: Beta và XIRR hiện “_ _” chứ không hiện 0, không lặp câu chưa có mã (FR-06)', async () => {
     await moManNangCao();
 
-    expect(screen.getAllByText('Danh mục chưa có mã nào.')).toHaveLength(2);
+    // Một lần, dưới "Tổng giá trị" (G4, 30/11/2026).
+    expect(screen.getAllByText('Danh mục chưa có mã nào.')).toHaveLength(1);
     expect((await oThongKe('Beta danh mục')).textContent).toContain('_ _');
     expect((await oThongKe('XIRR toàn DM')).textContent).toContain('_ _');
     expect(screen.queryByText(/^0\s*₫$/)).toBeNull();
@@ -3292,7 +3294,8 @@ describe('WF-06 — mã chờ số liệu: nhập từ ngoài vào bảng Mã', 
     render(<PortfolioScreen />);
 
     await dongCho('FPT');
-    expect(await screen.findAllByText('Chưa mã nào có số lượng và giá vốn.')).toHaveLength(2);
+    // Một lần, dưới "Tổng giá trị" (G4, 30/11/2026).
+    expect(await screen.findAllByText('Chưa mã nào có số lượng và giá vốn.')).toHaveLength(1);
     // Bảng đang có một dòng — nói "chưa có mã nào" là nói sai về chính màn hình này.
     expect(screen.queryByText('Danh mục chưa có mã nào.')).toBeNull();
     expect(screen.queryByText(t('portfolio.empty'))).toBeNull();

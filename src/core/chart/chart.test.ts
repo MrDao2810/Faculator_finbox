@@ -9,7 +9,7 @@ import { defaultInputs } from '../registry/build';
 import { BREAKDOWN_KEY, breakdownBars } from './breakdown';
 import { buildChartModel } from './build';
 import { HISTORY_KEY, closePriceSeries, historyPlan } from './history';
-import { areaPath, gapsOf, linePath } from './path';
+import { areaPath, gapsOf, linePath, lonePoints } from './path';
 import { nearestPointByX, pointerToViewBox } from './pointer';
 import { seriesOf } from './series';
 import { decimalsOf, extentOf, linearScale, niceAxis, niceStep } from './scale';
@@ -265,6 +265,30 @@ describe('linePath()', () => {
   });
 });
 
+describe('lonePoints() — G11, 30/11/2026', () => {
+  const sx = (v: number) => v * 10;
+  const sy = (v: number) => 100 - v * 10;
+
+  it('chỉ lấy điểm vẽ được mà hai bên đều không vẽ được', () => {
+    const pts = [
+      point(0, 1),
+      point(1, null),
+      point(2, 3),
+      point(3, null),
+      point(4, 5),
+      point(5, 6),
+    ];
+    expect(lonePoints(pts, sx, sy)).toEqual([
+      { x: 0, y: 90 },
+      { x: 20, y: 70 },
+    ]);
+  });
+
+  it('chuỗi liền thì không có điểm lẻ nào', () => {
+    expect(lonePoints([point(0, 0), point(1, 2)], sx, sy)).toEqual([]);
+  });
+});
+
 describe('areaPath()', () => {
   const sx = (v: number) => v * 10;
   const sy = (v: number) => 100 - v * 10;
@@ -415,6 +439,25 @@ describe('sweepDomain()', () => {
     max: 10_000_000,
     level: 'basic' as const,
   };
+
+  it('ô đếm số nguyên dải dài: mọi mức là số nguyên, không có "31,5 phiên" (G12, 30/11/2026)', () => {
+    const phien = {
+      ...price,
+      key: 'sessions',
+      unit: 'phiên',
+      defaultValue: 60,
+      max: 5000,
+      step: 1,
+      integer: true,
+    };
+    const domain = sweepDomain(phien, 60);
+    if (domain === null) throw new Error('thiếu dải');
+    expect(Number.isInteger(domain.lo) && Number.isInteger(domain.hi)).toBe(true);
+    expect(domain.count).toBeLessThanOrEqual(41);
+    const buoc = (domain.hi - domain.lo) / (domain.count - 1);
+    expect(Number.isInteger(buoc)).toBe(true);
+    expect(domain.lo).toBe(30);
+  });
 
   it('quét QUANH giá trị hiện tại, không quét cả [min, max]', () => {
     const domain = sweepDomain(price, 92_000);
@@ -601,12 +644,24 @@ describe('pickSweepVariable()', () => {
    * Hai điều phải giữ: bản nhớ ra đúng câu trả lời của phép xếp hạng gốc trên cả 111 × 2 mức, và lượt
    * hỏi lại cùng khoá không chạy công thức lần nào — còn ctx mới (nạp chuỗi giá) thì tính lại.
    */
+  it('eps-co-ban ở Nâng cao mở theo Lợi nhuận sau thuế, không theo Cổ tức ưu đãi đang bằng 0 (G13)', () => {
+    expect(pickSweepVariable(moduleOf('eps-co-ban'), { ...CTX }, 'advanced')?.key).toBe(
+      'netIncome',
+    );
+  });
+
   it('nhớ theo (module, ctx, mức): trùng phép xếp hạng gốc, lượt hai không chạy calc, ctx mới thì tính lại', () => {
     for (const formula of FORMULA_MODULES) {
       for (const level of ['basic', 'advanced'] as const) {
         const ctx: CalcContext = { ...CTX };
         const ranked = rankSweepVariables(formula, ctx, level);
-        const goc = (ranked.find((rank) => rank.swing > 0) ?? ranked[0])?.variable.key ?? null;
+        // Cùng luật với `pickSweepVariable` (G13, 30/11/2026): ô đang bằng 0 chỉ được chọn khi hết ô khác.
+        const goc =
+          (
+            ranked.find((rank) => rank.swing > 0 && rank.variable.defaultValue !== 0) ??
+            ranked.find((rank) => rank.swing > 0) ??
+            ranked[0]
+          )?.variable.key ?? null;
         expect(
           pickSweepVariable(formula, ctx, level)?.key ?? null,
           `${formula.spec.id} · ${level}`,
@@ -732,14 +787,19 @@ describe('buildChartModel()', () => {
     expect(model.summary.vi).toContain('Mọi mức đều tính được.');
   });
 
-  it('công thức chờ chuỗi giá thì nói ĐÚNG câu khối kết quả đang nói, không vẽ khung rỗng', () => {
+  /*
+   * ĐẢO 30/11/2026 (G3 báo cáo kiểm tra, chủ dự án chốt): khối Kết quả đã in "Cần ít nhất N phiên giá.",
+   * nên hình mặc định không lặp nguyên câu ấy mà nói việc của biểu đồ (`khongLapKetQua`).
+   */
+  it('công thức chờ chuỗi giá thì nói câu RIÊNG của biểu đồ, không lặp khối kết quả, không vẽ khung rỗng', () => {
     const model = modelOf('ty-so-sharpe', 'advanced');
 
     expect(model.kind).toBe('unavailable');
     if (model.kind !== 'unavailable') return;
     expect(model.warning.code).toBe('MISSING_SERIES');
-    // Câu của `missingSeries()`; không có dòng ↳ gợi ý sửa từ 05/11/2026.
-    expect(model.warning.message.vi).toMatch(/^Cần ít nhất \d+ phiên giá\.$/);
+    expect(model.warning.message.vi).toBe(
+      'Chưa có chuỗi giá đủ phiên nên chưa vẽ được theo từng phiên.',
+    );
     expect(model.warning.fix).toBeUndefined();
   });
 

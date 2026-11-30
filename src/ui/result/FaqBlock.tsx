@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import type { CauHoiThuongGap } from '@/application';
-import { useT, usePick } from '@/application/preferences-context';
+import { usePreferences, useT, usePick } from '@/application/preferences-context';
 import { Button } from '@/ui/primitives';
 
 /*
@@ -18,6 +18,14 @@ import styles from './FaqBlock.module.css';
  * ẩn vẫn ở trong HTML tĩnh với thuộc tính `hidden`, nên lượt dựng đầu của máy khách khớp HTML.
  */
 export const FAQ_HIEN_TRUOC = 5;
+
+/**
+ * Bỏ dấu tiếng Việt, giữ chữ hoa ("Thư Viện Chứng Khoán" → "Thu Vien Chung Khoan"). Chế độ EN không
+ * được còn chữ có dấu (check:chrome mục 7 quét cả `title`); tên nơi hỏi là tên riêng nên bỏ dấu, không dịch.
+ */
+export function tenKhongDau(ten: string): string {
+  return ten.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+}
 
 export interface FaqBlockProps {
   /** Đã sắp sẵn (Việt Nam trước) bởi `hoiDapFor()`. Rỗng thì khối không dựng gì. */
@@ -38,6 +46,9 @@ export interface FaqBlockProps {
 export function FaqBlock({ items, formulaId, className }: FaqBlockProps) {
   const t = useT();
   const pick = usePick();
+  const { locale } = usePreferences();
+  /** Tên nguồn là chuỗi tiếng Việt dùng chung; ở EN in không dấu (quy tắc tên riêng, G2 30/11/2026). */
+  const tenNguon = (ten: string): string => (locale === 'en' ? tenKhongDau(ten) : ten);
   const [moHet, setMoHet] = useState(false);
   /*
    * Mọi câu mở sẵn ở MỌI độ rộng, bấm dấu − để gập lại (chủ dự án, 11/11/2026; từ 10/11 chỉ PC mở
@@ -97,7 +108,12 @@ export function FaqBlock({ items, formulaId, className }: FaqBlockProps) {
                 {cau.nguon !== undefined && (
                   <p className={styles.source}>
                     <span className={styles.sourceLabel}>{t('faq.askedAt')}</span>{' '}
-                    <a href={cau.nguon.url} target="_blank" rel="noreferrer" title={cau.nguon.ten}>
+                    <a
+                      href={cau.nguon.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={tenNguon(cau.nguon.ten)}
+                    >
                       {shortUrl(cau.nguon.url)}
                     </a>
                   </p>
@@ -108,7 +124,7 @@ export function FaqBlock({ items, formulaId, className }: FaqBlockProps) {
                     {nguonTraLoi.map((n, j) => (
                       <span key={n.url}>
                         {j > 0 && ' · '}
-                        <a href={n.url} target="_blank" rel="noreferrer" title={n.ten}>
+                        <a href={n.url} target="_blank" rel="noreferrer" title={tenNguon(n.ten)}>
                           {shortUrl(n.url)}
                         </a>
                       </span>

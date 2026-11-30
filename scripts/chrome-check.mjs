@@ -809,38 +809,6 @@ window.__localeLog = [];
   check('PC 1440 · rời chuột thì khung tắt', khiRoi.panel === null);
 
   /*
-   * Ký hiệu KHÔNG có bước tính cũng mở khung (26/10/2026, chủ dự án: _"ký hiệu nào cũng cần giải
-   * thích"_) — khung chỉ có dòng nghĩa, co theo chữ, vẫn nằm trọn trong màn. Trên Sharpe đó là `S`,
-   * `√m` và `m`: lấy dấu đầu tiên trong hình mà bảng không có nút cho nó.
-   */
-  const diemTron = await evaluate(`(() => {
-  const coNut = new Set([...document.querySelectorAll('dl button[data-sym]')].map((b) => b.getAttribute('data-sym')));
-  const el = [...document.querySelectorAll('math [data-sym]')].find((e) => !coNut.has(e.getAttribute('data-sym')));
-  if (!el) return null;
-  el.scrollIntoView({ block: 'center' });
-  const b = el.getBoundingClientRect();
-  return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) };
-})()`);
-  if (diemTron !== null) await reChuot(diemTron.x, diemTron.y);
-  await new Promise((r) => setTimeout(r, 400));
-  const khiMoTron = await evaluate(DOC_KHUNG);
-  const chiNghia = await evaluate(
-    `document.querySelector('[role="group"][id^="cach-tinh-"]')?.hasAttribute('data-title-only') ?? null`,
-  );
-  check(
-    'PC 1440 · rê vào ký hiệu không có bước tính thì khung chỉ-có-nghĩa mở, nằm trọn trong màn',
-    diemTron !== null &&
-      chiNghia === true &&
-      khiMoTron.panel !== null &&
-      khiMoTron.panel.left >= 0 &&
-      khiMoTron.panel.right <= khiMoTron.vw &&
-      khiMoTron.panel.top >= 0 &&
-      khiMoTron.panel.bottom <= khiMoTron.vh,
-    JSON.stringify({ diemTron, chiNghia, panel: khiMoTron.panel }),
-  );
-  await reChuot(5, 5);
-  await new Promise((r) => setTimeout(r, 500));
-  /*
    * Nút ẩn bảng ký hiệu chỉ dành cho khổ điện thoại (17/09/2026): ở PC bảng đứng cạnh hình, không đẩy
    * gì xuống, nên nút phải biến mất và bảng phải hiện.
    */
@@ -854,6 +822,42 @@ window.__localeLog = [];
     noise.length === 0,
     noise[0] ?? '',
   );
+
+  /*
+   * Ký hiệu KHÔNG có bước tính KHÔNG mở khung (ĐẢO 04/11/2026; từ 26/10 tới 04/11 nó từng mở khung
+   * chỉ-có-nghĩa). Phép kiểm cũ ("rê vào ký hiệu không có bước tính thì khung chỉ-có-nghĩa mở") kẹt ở
+   * null vì hình không còn đánh dấu ký hiệu nào như thế: K1/G8 báo cáo kiểm tra 30/11/2026 hóa ra là
+   * phép kiểm lỗi thời, không phải lỗi sản phẩm. Trên Sharpe `S`, `√m`, `m` là chữ thường trong bảng:
+   * không nút, không dấu, và rê chuột vào cũng không bật khung nào.
+   */
+  const dongTron = await evaluate(`(() => {
+    const dl = document.querySelector('dl[aria-label="Ký hiệu trong công thức"]');
+    if (!dl) return null;
+    const dt = [...dl.querySelectorAll('dt')].filter((d) => !d.hasAttribute('data-sym'));
+    const dau = dt[0];
+    if (!dau) return { soDong: 0 };
+    dau.scrollIntoView({ block: 'center' });
+    const b = dau.getBoundingClientRect();
+    return {
+      soDong: dt.length,
+      coNut: dt.some((d) => d.querySelector('button') !== null),
+      x: Math.round(b.left + b.width / 2),
+      y: Math.round(b.top + b.height / 2),
+    };
+  })()`);
+  if (dongTron !== null && dongTron.x !== undefined) await reChuot(dongTron.x, dongTron.y);
+  await new Promise((r) => setTimeout(r, 400));
+  const khungTron = await evaluate(DOC_KHUNG);
+  check(
+    'PC 1440 · dòng bảng ký hiệu không có bước tính là chữ thường: không nút, rê vào không bật khung',
+    dongTron !== null &&
+      dongTron.soDong > 0 &&
+      dongTron.coNut === false &&
+      khungTron.panel === null,
+    JSON.stringify({ dongTron, panel: khungTron.panel }),
+  );
+  await reChuot(5, 5);
+  await new Promise((r) => setTimeout(r, 500));
 
   /*
    * Ở PC thẻ là lưới hai cột `minmax(0, 3fr) minmax(0, 2fr)`, nên dòng chữ sống trong một cột HẸP
@@ -982,10 +986,13 @@ window.__localeLog = [];
    * `content-visibility: auto` kéo theo `contain: paint` và cắt mất khung "cách tính" bật ra từ
    * hình công thức — cùng lý do khối Bài tập đã bỏ trước đó (xem `FormulaDetail.tsx`). Còn lại
    * đúng bốn: Giải thích · Biểu đồ · Bảng biến · Nguồn tham khảo.
+   *
+   * NĂM từ 10/11/2026: khối "Câu hỏi thường gặp" (giữa Ví dụ và Nguồn) cũng mang `deferred`. Phép
+   * kiểm kẹt ở 4 tới 30/11/2026 (K1 báo cáo kiểm tra). `pe` có câu hỏi nên khối ấy hiện.
    */
   check(
-    'đúng bốn khối dưới nếp gấp được hoãn dựng hình, khối Số liệu thì không',
-    hoan !== null && hoan.hoan.length === 4 && hoan.soLieuCv === 'visible',
+    'đúng năm khối dưới nếp gấp được hoãn dựng hình, khối Số liệu thì không',
+    hoan !== null && hoan.hoan.length === 5 && hoan.soLieuCv === 'visible',
     hoan === null ? 'không thấy khối Giải thích' : `hoãn: ${hoan.hoan.join(' · ')}`,
   );
 
@@ -2728,9 +2735,11 @@ window.__localeLog = [];
    *
    * Đo bằng toạ độ chứ không đọc CSS, cùng lý do với khuôn hai cột ở trên: luật nằm trong media
    * query 1280, và "hai khối nằm trong cùng một khung" là thứ chỉ trình duyệt mới trả lời được.
-   * `pe` chính là công thức mà khuôn này được dựng và soi đầu tiên.
+   * `pe` là công thức mà khuôn này được dựng và soi đầu tiên, nhưng từ 25/11/2026 `pe` nhận EPS từ
+   * công thức khác nên đã RỜI thẻ gộp (`MERGED_CARDS` 64 → 53). Mẫu đổi sang `roe` (30/11/2026,
+   * K1 báo cáo kiểm tra): vẫn trong `MERGED_CARDS`, có biểu đồ, có dải thay số và hai ô nhập.
    */
-  await open('/cong-thuc/pe/');
+  await open('/cong-thuc/roe/');
   const pcGop = await evaluate(DOC_CHI_TIET);
 
   check('PC 1440 · trang thẻ gộp không tràn ngang', pcGop.tran === false);
@@ -2917,10 +2926,10 @@ window.__localeLog = [];
     khungBieuDo !== null &&
       khungBieuDo.duong !== null &&
       khungBieuDo.cot !== null &&
-      khungBieuDo.duong.hinh.join('|') === 'P/E theo Giá thị trường (P)' &&
+      khungBieuDo.duong.hinh.join('|') === 'ROE theo Lợi nhuận sau thuế (LNST)' &&
       khungBieuDo.duong.dang.join('|') === 'Dạng Đường' &&
       khungBieuDo.duong.phaiCuon === false &&
-      khungBieuDo.cot.hinh.join('|') === 'P/E theo Giá thị trường (P)' &&
+      khungBieuDo.cot.hinh.join('|') === 'ROE theo Lợi nhuận sau thuế (LNST)' &&
       khungBieuDo.cot.dang.join('|') === 'Dạng Cột' &&
       khungBieuDo.cot.phaiCuon === false,
     JSON.stringify(khungBieuDo),
@@ -3094,13 +3103,14 @@ window.__localeLog = [];
     };
   })()`);
   check(
-    'PC 1440 · var-lich-su: Phân phối lợi suất vẽ cột trong khung, hai vạch có nhãn, nút "?" của khối ẩn, không ô Loại biểu đồ',
+    /* Từ 03/11/2026 mục này có đoạn "Đọc biểu đồ" riêng, nên nút "?" vẫn còn (K1/G7 báo cáo kiểm tra 30/11/2026); trước đó nó bị ẩn. */
+    'PC 1440 · var-lich-su: Phân phối lợi suất vẽ cột trong khung, hai vạch có nhãn, nút "?" của khối còn nguyên, không ô Loại biểu đồ',
     (phanPhoiPc?.cot ?? 0) > 5 &&
       phanPhoiPc.cotTrong === true &&
       phanPhoiPc.vach?.length === 2 &&
       phanPhoiPc.vachTrong === true &&
       phanPhoiPc.hintTruoc === 1 &&
-      phanPhoiPc.hintSau === 0 &&
+      phanPhoiPc.hintSau === 1 &&
       phanPhoiPc.coOLoai === 1 &&
       phanPhoiPc.tran === false,
     JSON.stringify(phanPhoiPc),
@@ -3223,26 +3233,37 @@ window.__localeLog = [];
     JSON.stringify(chanNhan),
   );
 
-  /* Hàng chip tràn ở 1440 (13 lựa chọn) — nút ‹ tắt ở đầu hàng, bấm › thì cuộn và ‹ bật. */
-  const hangChip = await evaluate(`(async () => {
+  /*
+   * Hàng chip nhóm từ 1024px XUỐNG DÒNG, không cuộn (02/11/2026, chủ dự án: _"không dùng mũi tên
+   * nữa mà cho hiển thị hết ra"_). Phép kiểm cũ bấm hai nút ‹ › đã bỏ; đổi 30/11/2026 (K1 báo cáo
+   * kiểm tra) sang đo đúng luật mới: không còn nút cuộn, khung không tràn ngang, mọi chip nằm trọn
+   * trong khung và hàng có hơn một dòng.
+   */
+  const hangChip = await evaluate(`(() => {
     const khoi = document.getElementById('danh-sach-cong-thuc');
-    const [lui, toi] = [...(khoi?.querySelectorAll('button[aria-hidden="true"]') ?? [])];
-    const khung = khoi?.querySelector('fieldset')?.parentElement ?? null;
-    if (!lui || !toi || !khung) return null;
-    const truoc = { tran: khung.scrollWidth > khung.clientWidth + 1, luiTat: lui.disabled, toiTat: toi.disabled };
-    toi.click();
-    await new Promise((d) => setTimeout(d, 800));
-    return { ...truoc, cuon: Math.round(khung.scrollLeft), luiSau: lui.disabled };
+    const fs = khoi?.querySelector('fieldset') ?? null;
+    const khung = fs?.parentElement ?? null;
+    if (!fs || !khung) return null;
+    const nutCuon = khung.querySelectorAll('button[aria-hidden="true"]').length;
+    const k = khung.getBoundingClientRect();
+    const chips = [...fs.querySelectorAll('label')].map((l) => l.getBoundingClientRect());
+    return {
+      nutCuon,
+      tran: khung.scrollWidth > khung.clientWidth + 1,
+      soChip: chips.length,
+      catMat: chips.filter((c) => c.left < k.left - 1 || c.right > k.right + 1).length,
+      soDong: new Set(chips.map((c) => Math.round(c.top))).size,
+    };
   })()`);
 
   check(
-    'PC 1440 · hàng chip nhóm: ‹ tắt ở đầu hàng, bấm › thì cuộn sang phải và ‹ bật',
+    'PC 1440 · hàng chip nhóm xuống dòng: không nút cuộn, không tràn, không chip nào bị cắt',
     hangChip !== null &&
-      (hangChip.tran === false ||
-        (hangChip.luiTat === true &&
-          hangChip.toiTat === false &&
-          hangChip.cuon > 0 &&
-          hangChip.luiSau === false)),
+      hangChip.nutCuon === 0 &&
+      hangChip.tran === false &&
+      hangChip.soChip > 0 &&
+      hangChip.catMat === 0 &&
+      hangChip.soDong >= 2,
     JSON.stringify(hangChip),
   );
 
@@ -3941,11 +3962,16 @@ window.__localeLog = [];
       mot: o[0] === undefined ? null : doKhung(o[0]),
       hai: o[1] === undefined ? null : doKhung(o[1]),
       soNut: nutTrongHang.length,
-      // Hở từ nút cuối tới mép phải hàng nút — dạt phải thì gần bằng 0.
+      // Hở từ nút cuối tới mép NỘI DUNG của hàng nút (đã trừ đệm phải 20px của chân hộp thoại, K1/G6
+      // báo cáo kiểm tra 30/11/2026: đo tới mép ngoài thì lúc nào cũng hở đúng bằng đệm) — dạt phải thì ~0.
       hoPhai:
         cuoi === undefined
           ? null
-          : Math.round(hang.getBoundingClientRect().right - cuoi.getBoundingClientRect().right),
+          : Math.round(
+              hang.getBoundingClientRect().right -
+                parseFloat(getComputedStyle(hang).paddingRight) -
+                cuoi.getBoundingClientRect().right,
+            ),
       tran: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
       // Tấm nổi giữa màn: rộng đúng một nửa khổ 1440, và cách đều hai mép.
       rong: Math.round(hopKhung.width),
@@ -4346,6 +4372,88 @@ window.__localeLog = [];
     mobile: false,
   });
   await evaluate(`localStorage.removeItem('ffb.prefs.v1'), true`);
+
+  /*
+   * ── Bảng Mã: sắp theo cột bằng tiêu đề, chuột THẬT (G9 báo cáo kiểm tra 30/11/2026) ─────────
+   *
+   * Chức năng có từ 14/10/2026 mà chưa phép Chrome nào gác. Bấm giữa ô tiêu đề "Mã": lần một A → Z
+   * (`aria-sort="ascending"`, kho ghi khoá), lần hai Z → A, lần ba về thứ tự thêm vào và kho gỡ khoá.
+   * Ở 1440 mũi tên đứng tuyệt đối trong lề của ô nên KHÔNG nhãn nào được xê dịch khi nó hiện, và bảng
+   * không được cuộn ngang. Không có Finbox nên cột thị giá là `_ _`; thứ tự theo Mã không cần giá.
+   */
+  await evaluate(`(() => {
+    localStorage.removeItem('ffb.portfolio.sort.v1');
+    localStorage.setItem('ffb.portfolio.v1', JSON.stringify([
+      { code: 'VNM', quantity: 100, costPrice: 60000 },
+      { code: 'FPT', quantity: 100, costPrice: 90000 },
+      { code: 'HPG', quantity: 100, costPrice: 25000 },
+    ]));
+    return true;
+  })()`);
+  await open('/danh-muc/');
+  await waitFor(`document.querySelectorAll('[class*="tableWrap"] tbody tr').length >= 3`);
+  const DOC_SAP_MA = `(() => {
+    const khung = document.querySelector('[class*="tableWrap"]');
+    const ths = [...khung.querySelectorAll('thead th')];
+    return {
+      sapMa: ths[0]?.getAttribute('aria-sort') ?? null,
+      soCotSap: ths.filter((th) => th.hasAttribute('aria-sort')).length,
+      ma: [...khung.querySelectorAll('tbody tr')]
+        .map((tr) => (tr.querySelector('td, th')?.textContent ?? '').trim().slice(0, 3))
+        .filter((t) => /^[A-Z]{3}$/.test(t)),
+      nhan: ths.map((th) => {
+        const n = th.querySelector('[class*="sortLabel"]');
+        return n === null ? null : Math.round(n.getBoundingClientRect().left);
+      }),
+      cuon: khung.scrollWidth - khung.clientWidth,
+      kho: localStorage.getItem('ffb.portfolio.sort.v1'),
+    };
+  })()`;
+  const sapMaDau = await evaluate(DOC_SAP_MA);
+  const oMa = await evaluate(`(() => {
+    const r = document.querySelector('[class*="tableWrap"] thead th').getBoundingClientRect();
+    return { x: Math.round((r.left + r.right) / 2), y: Math.round((r.top + r.bottom) / 2) };
+  })()`);
+  const bamMa = async () => {
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await send('Input.dispatchMouseEvent', {
+        type,
+        x: oMa.x,
+        y: oMa.y,
+        button: 'left',
+        clickCount: 1,
+      });
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  };
+  await bamMa();
+  const sapMaAZ = await evaluate(DOC_SAP_MA);
+  await bamMa();
+  const sapMaZA = await evaluate(DOC_SAP_MA);
+  await bamMa();
+  const sapMaVe = await evaluate(DOC_SAP_MA);
+  check(
+    'PC 1440 · bảng Mã: bấm tiêu đề "Mã" thì A → Z, rồi Z → A, rồi về thứ tự thêm vào; nhãn không xê dịch, bảng không cuộn',
+    sapMaDau.ma.join(',') === 'VNM,FPT,HPG' &&
+      sapMaDau.soCotSap === 0 &&
+      sapMaAZ.ma.join(',') === 'FPT,HPG,VNM' &&
+      sapMaAZ.sapMa === 'ascending' &&
+      sapMaAZ.soCotSap === 1 &&
+      sapMaAZ.kho !== null &&
+      sapMaZA.ma.join(',') === 'VNM,HPG,FPT' &&
+      sapMaZA.sapMa === 'descending' &&
+      sapMaVe.ma.join(',') === 'VNM,FPT,HPG' &&
+      sapMaVe.soCotSap === 0 &&
+      sapMaVe.kho === null &&
+      sapMaAZ.nhan.join(',') === sapMaDau.nhan.join(',') &&
+      sapMaAZ.cuon <= 0,
+    JSON.stringify({ dau: sapMaDau, az: sapMaAZ, za: sapMaZA, ve: sapMaVe }),
+  );
+  await evaluate(`(() => {
+    localStorage.removeItem('ffb.portfolio.v1');
+    localStorage.removeItem('ffb.portfolio.sort.v1');
+    return true;
+  })()`);
 
   /*
    * ── Bảng Mã: mã chữ trơn, dấu X hiện khi rê chuột, cột cuối là ngày mua (13/10/2026) ────────
@@ -5034,19 +5142,17 @@ window.__localeLog = [];
     `(JSON.parse(localStorage.getItem('ffb.series.v1') ?? '{}').rows ?? []).some((r) => r.date === '03/10/2026')`,
   );
   /*
-   * Từ 20/10/2026 ô Ngày in gọn ngày/tháng khi không đang sửa, năm in một lần cạnh tiêu đề bảng
-   * (khuôn lưới "Bảng dữ liệu"). Lối viết đủ năm vẫn là thứ nằm trong kho và trên đầu biểu đồ.
+   * Từ 20/10/2026 ô Ngày in gọn ngày/tháng DƯỚI 1024px; từ 1024px (21/10/2026) in đủ ngày/tháng/năm,
+   * nên ở 1440 ô phải đọc '03/10/2026'. Dòng "Năm 2026" trên đầu bảng đã bỏ 17/11/2026 (không còn đo). Phép này kẹt ở lối cũ tới 30/11/2026 (K1).
    */
   const ngayBang = await evaluate(`(() => ({
     o: [...document.querySelectorAll('input[aria-label$="· Ngày"]')].map((el) => el.value),
     kho: JSON.parse(localStorage.getItem('ffb.series.v1')).rows.map((r) => r.date),
     dauBieuDo: document.querySelector('figure')?.textContent ?? '',
-    nam: [...document.querySelectorAll('main section p')].some((p) => p.textContent === 'Năm 2026'),
   }))()`);
   check(
-    'PC 1440 · bảng dữ liệu: kho cất ngày ISO mở ra ngày/tháng ở cột Ngày (năm in một lần trên bảng), ngày/tháng/năm ở đầu biểu đồ và trong kho',
-    ngayBang.o.join('|') === '03/10|02/10' &&
-      ngayBang.nam === true &&
+    'PC 1440 · bảng dữ liệu: kho cất ngày ISO mở ra ngày/tháng/năm đầy đủ ở cột Ngày (từ 21/10/2026), và cùng lối ở đầu biểu đồ và trong kho',
+    ngayBang.o.join('|') === '03/10/2026|02/10/2026' &&
       ngayBang.kho.join('|') === '02/10/2026|03/10/2026' &&
       ngayBang.dauBieuDo.includes('02/10/2026 → 03/10/2026') &&
       !ngayBang.dauBieuDo.includes('2026-10'),
@@ -5194,13 +5300,14 @@ window.__localeLog = [];
    * Bốn chuỗi ngày viết kiểu ngày/tháng/năm từ 13/10/2026. `GIEO_CHUOI` vẫn gieo ISO như một kho cũ,
    * và bảng đưa mọi ngày đủ năm về một lối lúc mở màn rồi ghi lại theo lối ấy (xem phép đo "kho cất
    * ngày ISO…" ở trên). Thứ phép này gác KHÔNG đổi: màn mới nhất trước, kho cũ nhất trước. Từ
-   * 20/10/2026 ô trên màn in gọn ngày/tháng (năm in một lần cạnh tiêu đề bảng), kho vẫn đủ năm.
+   * 21/10/2026 ô trên màn in đủ ngày/tháng/năm từ 1024px (dưới đó vẫn gọn ngày/tháng), kho vẫn đủ năm.
+   * Phép này kẹt ở '22/03' tới 30/11/2026 (K1).
    */
   check(
     'PC 1440 · bảng bày ngày MỚI NHẤT trước, còn mảng đã lưu vẫn theo thời gian cũ → mới',
     pcChuoi.soDong === 80 &&
-      pcChuoi.ngayDau === '22/03' &&
-      pcChuoi.ngayCuoi === '02/01' &&
+      pcChuoi.ngayDau === '22/03/2025' &&
+      pcChuoi.ngayCuoi === '02/01/2025' &&
       pcChuoi.luuDau === '02/01/2025' &&
       pcChuoi.luuCuoi === '22/03/2025',
     `màn ${String(pcChuoi.ngayDau)} → ${String(pcChuoi.ngayCuoi)} · lưu ${String(pcChuoi.luuDau)} → ${String(pcChuoi.luuCuoi)}`,

@@ -1172,7 +1172,7 @@ export function buildChartModel(args: ChartArgs): ChartModel {
    * Hai yêu cầu của chủ dự án cùng ngày 23/10/2026, mỗi cái một trạng thái:
    *
    * - Hình MẶC ĐỊNH (người dùng chưa chọn gì) không vẽ được: chỉ câu cảnh báo, đúng câu khối Kết quả
-   *   đang nói, không ô chọn. _"khi nào biểu đồ có đủ thông số để hiển thị thì phần select mới hiển
+   *   đang nói (từ 30/11/2026 không lặp nguyên văn câu ấy nữa, xem `khongLapKetQua`), không ô chọn. _"khi nào biểu đồ có đủ thông số để hiển thị thì phần select mới hiển
    *   thị"_ — chụp trên %B với mã Finbox 10 phiên. Đo trên Chrome: ở Chu kỳ 20 trục Chu kỳ vẽ được
    *   đúng MỘT mức (N = 10) trong 21, nên "còn mục khác vẽ được" không phải lý do để bày ô chọn ở đây.
    * - Hình người dùng ĐÃ TỰ CHỌN hết vẽ được vì số liệu đổi (đang xem Thang đo, kéo Chu kỳ quá số
@@ -1190,7 +1190,11 @@ export function buildChartModel(args: ChartArgs): ChartModel {
   const nguoiChon = args.sweepKey !== undefined && args.sweepKey === khoa && khoa !== macDinh;
   const conHinhKhac = khoa !== undefined && loc.some((option) => option.key !== khoa);
   if (!nguoiChon || !conHinhKhac) {
-    return { kind: 'unavailable', title: model.title, warning: model.warning };
+    return {
+      kind: 'unavailable',
+      title: model.title,
+      warning: khongLapKetQua(model.warning, args),
+    };
   }
 
   const nhan = muc.find((item) => item.option.key === khoa)?.option.label;
@@ -1202,6 +1206,28 @@ export function buildChartModel(args: ChartArgs): ChartModel {
     sweepKey: khoa,
   };
 }
+
+/**
+ * Câu của khối Biểu đồ không lặp nguyên văn câu khối Kết quả ngay trên nó (30/11/2026, G3 báo cáo
+ * kiểm tra, chủ dự án chốt): Tỷ số thắng/thua chưa nạp chuỗi từng in "Cần ít nhất 60 phiên giá." ở
+ * cả hai khối. Đảo luật 23/10/2026 "hình mặc định hỏng thì nói đúng câu khối Kết quả".
+ *
+ * Chỉ đổi khi CÙNG câu: thiếu chuỗi thì nói việc của biểu đồ (`CHUA_CO_CHUOI`, cùng mã nên nhãn
+ * "THIẾU CHUỖI GIÁ" giữ nguyên); lỗi khác thì trỏ lên khối Kết quả, nơi đã nêu nguyên nhân và cách
+ * sửa. Câu khác câu kết quả (lý do riêng của hình) để nguyên.
+ */
+function khongLapKetQua(warning: CalcWarning, args: ChartArgs): CalcWarning {
+  const ketQua = args.output.warning;
+  if (ketQua === undefined || ketQua.message.vi !== warning.message.vi) return warning;
+  if (warning.code === 'MISSING_SERIES') return CHUA_CO_CHUOI;
+  return { code: warning.code, message: KET_QUA_CHUA_TINH };
+}
+
+/** Câu của khối Biểu đồ khi kết quả lỗi và hình mặc định hỏng vì đúng lỗi ấy (G3, 30/11/2026). */
+const KET_QUA_CHUA_TINH = {
+  vi: 'Chưa vẽ được hình vì kết quả bên trên chưa tính ra số.',
+  en: 'The chart cannot be drawn yet because the result above has not been calculated.',
+} as const;
 
 /** Mục màn sẽ mở ra nếu người dùng chưa chọn gì, với đúng số liệu này. */
 function khoaMacDinh(args: ChartArgs, s: SanSang): string | undefined {

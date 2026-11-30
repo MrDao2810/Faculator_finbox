@@ -65,8 +65,9 @@ const months = numberVar('months', { vi: 'Thời gian nắm giữ', en: 'Holding
   min: 0,
   max: 600,
   description: {
-    vi: 'Số tháng cổ phiếu nằm trong tài khoản lưu ký.',
-    en: 'Number of months the shares sit in the custody account.',
+    // Câu thứ hai: T4 báo cáo kiểm tra 30/11/2026, chủ dự án chốt giữ đơn vị tháng và nhận số lẻ.
+    vi: 'Số tháng cổ phiếu nằm trong tài khoản lưu ký. Nhận số lẻ: 49 ngày là khoảng 1,61 tháng.',
+    en: 'Number of months the shares sit in the custody account. Fractions are accepted: 49 days is about 1.61 months.',
   },
 });
 
@@ -587,14 +588,14 @@ export const PHI_LUU_KY: FormulaModule = {
     },
     example: {
       title: {
-        vi: 'FPT: 1.000 CP nằm trong tài khoản 2 tháng, 24/07 đến 11/09/2026',
-        en: 'FPT: 1,000 shares sitting in the account for 2 months, 2026-07-24 to 2026-09-11',
+        vi: 'FPT: 1.000 CP nằm trong tài khoản 49 ngày (1,61 tháng), 24/07 đến 11/09/2026',
+        en: 'FPT: 1,000 shares sitting in the account for 49 days (1.61 months), 2026-07-24 to 2026-09-11',
       },
-      inputs: { quantity: 1_000, months: 2 },
-      expected: 540,
+      inputs: { quantity: 1_000, months: 1.61 },
+      expected: 434.7,
       note: {
-        vi: 'So với 94.350 ₫ phí mua lô 1.000 cổ phiếu FPT này ở giá 62.900 ₫: phí lưu ký 540 ₫ chỉ bằng 0,57% phí mua, một khoản rất nhỏ trong chi phí của lô. Con số tính tròn 2 tháng, trong khi từ 24/07 đến 11/09/2026 chỉ có 49 ngày, nếu tính theo ngày, lấy 12 tháng bằng 365 ngày, thì chỉ là 434,96 ₫.',
-        en: 'Compared with the 94,350 ₫ buy fee on this lot of 1,000 FPT shares at 62,900 ₫: the 540 ₫ custody fee is only 0.57% of it, a very small part of the lot’s costs. It is charged for 2 full months, while 2026-07-24 to 2026-09-11 is only 49 days, which counted by the day, taking 12 months as 365 days, would come to only 434.96 ₫.',
+        vi: 'So với 94.350 ₫ phí mua lô 1.000 cổ phiếu FPT này ở giá 62.900 ₫: phí lưu ký 434,7 ₫ chỉ bằng 0,46% phí mua, một khoản rất nhỏ trong chi phí của lô. Biểu phí tính theo tháng nên 49 ngày được quy ra 1,61 tháng, lấy 12 tháng bằng 365 ngày, và ô Thời gian nắm giữ nhận số lẻ như vậy.',
+        en: 'Compared with the 94,350 ₫ buy fee on this lot of 1,000 FPT shares at 62,900 ₫: the 434.7 ₫ custody fee is only 0.46% of it, a very small part of the lot’s costs. The schedule charges by the month, so the 49 days are converted to 1.61 months, taking 12 months as 365 days, and the Holding period field accepts a fraction like that.',
       },
       source: {
         vi: 'Quyết định 1541/QĐ-BTC về giá dịch vụ lưu ký, hiệu lực 07/05/2025; thời gian nắm giữ 24/07 đến 11/09/2026.',
@@ -737,14 +738,14 @@ export const GIA_HOA_VON: FormulaModule = {
     },
     example: {
       title: {
-        vi: 'FPT: mua 1.000 CP giá 62.900 ₫ ngày 24/07/2026, giữ 2 tháng',
-        en: 'FPT: buy 1,000 shares at 62,900 ₫ on 2026-07-24 and hold for 2 months',
+        vi: 'FPT: mua 1.000 CP giá 62.900 ₫ ngày 24/07/2026, giữ 49 ngày (1,61 tháng)',
+        en: 'FPT: buy 1,000 shares at 62,900 ₫ on 2026-07-24 and hold for 49 days (1.61 months)',
       },
-      inputs: { quantity: 1_000, months: 2, buyPrice: 62_900 },
-      expected: 63_152.77,
+      inputs: { quantity: 1_000, months: 1.61, buyPrice: 62_900 },
+      expected: 63_152.67,
       note: {
-        vi: 'So với giá mua 62.900 ₫: phải bán được từ 63.152,77 ₫ mỗi cổ phiếu mới hoà vốn, cao hơn giá mua 252,77 ₫, tức 0,4%, để bù phí mua, phí bán, thuế bán và phí lưu ký. Nếu bán đúng giá mua thì 1.000 cổ phiếu này vẫn lỗ 252.140 ₫ dù giá không hề giảm.',
-        en: 'Compared with the 62,900 ₫ buy price: each share has to sell for at least 63,152.77 ₫ to break even, 252.77 ₫ or 0.4% higher, to cover the buy fee, sell fee, transfer tax and custody fee. Selling at exactly the buy price would still lose 252,140 ₫ on these 1,000 shares even though the price never fell.',
+        vi: 'So với giá mua 62.900 ₫: phải bán được từ 63.152,67 ₫ mỗi cổ phiếu mới hoà vốn, cao hơn giá mua 252,67 ₫, tức 0,4%, để bù phí mua, phí bán, thuế bán và phí lưu ký. Nếu bán đúng giá mua thì 1.000 cổ phiếu này vẫn lỗ 252.034,7 ₫ dù giá không hề giảm.',
+        en: 'Compared with the 62,900 ₫ buy price: each share has to sell for at least 63,152.67 ₫ to break even, 252.67 ₫ or 0.4% higher, to cover the buy fee, sell fee, transfer tax and custody fee. Selling at exactly the buy price would still lose 252,034.7 ₫ on these 1,000 shares even though the price never fell.',
       },
       source: {
         vi: 'Biểu phí giao dịch trực tuyến SSI; giá mua FPT (mã FPT) phiên 24/07/2026.',
@@ -943,11 +944,11 @@ export const LOI_NHUAN_RONG: FormulaModule = {
         vi: 'FPT: mua 1.000 CP giá 62.900 ₫ ngày 24/07/2026, bán 72.700 ₫ ngày 11/09/2026',
         en: 'FPT: buy 1,000 shares at 62,900 ₫ on 2026-07-24, sell at 72,700 ₫ on 2026-09-11',
       },
-      inputs: { quantity: 1_000, months: 2, buyPrice: 62_900, sellPrice: 72_700 },
-      expected: 9_523_360,
+      inputs: { quantity: 1_000, months: 1.61, buyPrice: 62_900, sellPrice: 72_700 },
+      expected: 9_523_465.3,
       note: {
-        vi: 'So với khoản chênh 9.800.000 ₫ giữa tiền bán và tiền mua: lãi thật về túi là 9.523.360 ₫, vì phí và thuế của cả vòng lấy đi 276.640 ₫, tức 2,82% khoản chênh. Tỷ lệ ấy nhỏ chỉ vì lần này giá lên mạnh, nếu giá bán chỉ cao hơn giá mua 1% thì phí và thuế sẽ lấy đi 40,34% khoản chênh.',
-        en: 'Compared with the 9,800,000 ₫ gap between sale proceeds and purchase cost: the profit that actually lands is 9,523,360 ₫, because fees and tax on the round trip take 276,640 ₫, or 2.82% of the gap. That share is small only because the price rose strongly this time, and if the sale price were just 1% over the buy price, fees and tax would take 40.34% of the gap.',
+        vi: 'So với khoản chênh 9.800.000 ₫ giữa tiền bán và tiền mua: lãi thật về túi là 9.523.465,3 ₫, vì phí và thuế của cả vòng lấy đi 276.534,7 ₫, tức 2,82% khoản chênh. Tỷ lệ ấy nhỏ chỉ vì lần này giá lên mạnh, nếu giá bán chỉ cao hơn giá mua 1% thì phí và thuế sẽ lấy đi 40,32% khoản chênh.',
+        en: 'Compared with the 9,800,000 ₫ gap between sale proceeds and purchase cost: the profit that actually lands is 9,523,465.3 ₫, because fees and tax on the round trip take 276,534.7 ₫, or 2.82% of the gap. That share is small only because the price rose strongly this time, and if the sale price were just 1% over the buy price, fees and tax would take 40.32% of the gap.',
       },
       source: {
         vi: 'Biểu phí giao dịch trực tuyến SSI; giá FPT (mã FPT) phiên 24/07/2026 và 11/09/2026.',
@@ -1097,8 +1098,8 @@ export const ROI_RONG: FormulaModule = {
         vi: 'FPT: vòng mua 62.900 ₫ ngày 24/07/2026, bán 72.700 ₫ ngày 11/09/2026',
         en: 'FPT: a round trip bought at 62,900 ₫ on 2026-07-24 and sold at 72,700 ₫ on 2026-09-11',
       },
-      inputs: { quantity: 1_000, months: 2, buyPrice: 62_900, sellPrice: 72_700 },
-      expected: 15.1177,
+      inputs: { quantity: 1_000, months: 1.61, buyPrice: 62_900, sellPrice: 72_700 },
+      expected: 15.1179,
       note: {
         vi: 'So với mức lãi 15,58% nếu chỉ tính chênh lệch giá mua và giá bán: sau mọi khoản phí và thuế, mỗi 100 ₫ vốn thật bỏ ra còn lãi 15,12 ₫, tức phí và thuế kéo mức lãi xuống 0,46 điểm phần trăm. Đây là lãi của 49 ngày chứ không phải một năm, nên không so thẳng được với lãi suất tiết kiệm theo năm.',
         en: 'Compared with the 15.58% return from the gap between the buy and sell prices alone: after every fee and tax, each 100 ₫ of capital actually put in earns 15.12 ₫, so fees and tax pull the return down by 0.46 percentage points. This is the return over 49 days, not over a year, so it cannot be set directly against an annual savings rate.',

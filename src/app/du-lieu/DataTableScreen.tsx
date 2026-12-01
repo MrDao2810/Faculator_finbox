@@ -122,6 +122,9 @@ type CotBang = (typeof COLUMNS)[number]['key'];
 
 /** Chiều cao một dòng, px — cùng con số với `ROW_H` của lưới popup. CSS đọc nó qua `--bang-dong-h`. */
 const ROW_H = 32;
+/** Số dòng đệm mỗi phía tầm nhìn (≈ 640px) và độ lệch cho phép trước khi dựng lại cửa sổ — xem `cuaSo`. */
+const QUA_TAM = 32;
+const LE_CUA_SO = 16;
 
 /**
  * Chữ in trong ô ngày khi ô KHÔNG đang được sửa — cùng luật với `ngayIn` của lưới popup. Điện thoại:
@@ -330,6 +333,7 @@ const SeriesRowFields = memo(function SeriesRowFields({
   return (
     <tr
       className={rowClass === '' ? undefined : rowClass}
+      data-index={index}
       /*
        * Sắp xếp lại NGAY KHI tiêu điểm rời khỏi cả dòng, không sớm hơn.
        *
@@ -508,6 +512,20 @@ export function DataTableScreen() {
   const [floorWidth, setFloorWidth] = useState(0);
   const khung = useRef<HTMLDivElement>(null);
   const bang = useRef<HTMLTableElement>(null);
+  const thanBang = useRef<HTMLTableSectionElement>(null);
+  /**
+   * Cửa sổ dựng (01/12/2026): chỉ dựng các dòng đang ở trong tầm nhìn cộng đệm, phần còn lại là hai
+   * dòng đệm cao đúng bằng số dòng bị bỏ (`ROW_H`), nên trang cao như đủ 250 dòng và thanh cuộn không
+   * nhảy. Dựng đủ 1.524 ô nhập một lượt là ~1 s chặn luồng ở CPU chậm 4×; dựng dần thì bảng hiện hai
+   * nhịp — chủ dự án không chấp nhận nhịp hai — nên cắt bớt thay vì dựng bù. `'tat'` là không đo được
+   * bố cục (jsdom): dựng hết như trước. Lần dựng đầu là rỗng; effect đo chạy TRƯỚC khi vẽ nên không
+   * có khung hình nào bày bảng chưa đủ dòng.
+   */
+  const [cuaSo, setCuaSo] = useState<{ dau: number; cuoi: number } | 'tat'>({ dau: 0, cuoi: 0 });
+  /** Dòng đang giữ tiêu điểm (chỉ số mảng): luôn nằm trong cửa sổ, kẻo cuộn đi là ô đang gõ biến mất. */
+  const [dangNhap, setDangNhap] = useState<number | null>(null);
+  /** Yêu cầu đưa tiêu điểm tới một dòng — "Thêm dòng", "Tới dòng N". Đối tượng mới mỗi lần bấm. */
+  const [diToi, setDiToi] = useState<{ index: number; giua: boolean } | null>(null);
   /** Từ 1024px đầu cột in tên đầy đủ thay cho tên ngắn — xem `COLUMNS`. */
   const mayTinh = useKhoMayTinh();
 
@@ -591,6 +609,82 @@ export function DataTableScreen() {
     (index: number) => (viTriTrenMan.get(index) ?? index) + 1,
     [viTriTrenMan],
   );
+
+  /*
+   * Đo cửa sổ dựng: dòng nào đang (hoặc sắp) vào tầm nhìn. `thanBang` đã gồm hai dòng đệm nên mép trên
+   * của nó là mép trên của bảng đủ 250 dòng, đo thẳng ra vị trí dòng theo `ROW_H`. Đệm `QUA_TAM` dòng
+   * mỗi phía ≈ 640px, và chỉ dựng lại khi tầm nhìn ra sát mép cửa sổ (`LE_CUA_SO`), không mỗi lần cuộn.
+   */
+  const soDongBang = rows.length;
+  useLayoutEffect(() => {
+    const than = thanBang.current;
+    if (than === null || soDongBang === 0) return undefined;
+    if (than.getBoundingClientRect().height === 0) {
+      setCuaSo('tat');
+      return undefined;
+    }
+    const doLai = (): void => {
+      const top = than.getBoundingClientRect().top;
+      const thayDau = Math.floor(-top / ROW_H);
+      const thayCuoi = Math.ceil((window.innerHeight - top) / ROW_H);
+      const dau = Math.min(soDongBang, Math.max(0, thayDau - QUA_TAM));
+      const cuoi = Math.min(soDongBang, Math.max(dau, thayCuoi + QUA_TAM));
+      setCuaSo((cu) => {
+        if (cu === 'tat') return cu;
+        // Còn ít nhất `QUA_TAM - LE_CUA_SO` dòng đệm mỗi phía thì giữ nguyên cửa sổ.
+        const conDu =
+          cu.cuoi <= soDongBang &&
+          cu.dau <= Math.max(0, thayDau - (QUA_TAM - LE_CUA_SO)) &&
+          cu.cuoi >= Math.min(soDongBang, thayCuoi + (QUA_TAM - LE_CUA_SO));
+        return conDu ? cu : { dau, cuoi };
+      });
+    };
+    // Lần đầu (và khi đổi số dòng) đo ngay, không chờ khung hình: effect này chạy trước lúc vẽ.
+    doLai();
+    let cho = 0;
+    const doLaiKhungHinh = (): void => {
+      if (cho !== 0) return;
+      cho = window.requestAnimationFrame(() => {
+        cho = 0;
+        doLai();
+      });
+    };
+    window.addEventListener('scroll', doLaiKhungHinh, { passive: true });
+    window.addEventListener('resize', doLaiKhungHinh);
+    // Phần trên bảng đổi cao (biểu đồ nến vẽ xong, phông chữ tải xong) làm bảng trôi xuống/lên.
+    const quanSat =
+      typeof ResizeObserver === 'function' ? new ResizeObserver(doLaiKhungHinh) : null;
+    quanSat?.observe(document.body);
+    return () => {
+      window.removeEventListener('scroll', doLaiKhungHinh);
+      window.removeEventListener('resize', doLaiKhungHinh);
+      quanSat?.disconnect();
+      if (cho !== 0) window.cancelAnimationFrame(cho);
+    };
+  }, [soDongBang]);
+
+  /* Đưa tiêu điểm tới dòng được yêu cầu — sau lượt vẽ đã nới cửa sổ cho tới dòng ấy. */
+  useLayoutEffect(() => {
+    if (diToi === null) return;
+    const field = document.getElementById(oNgayId(diToi.index));
+    if (field !== null) {
+      if (diToi.giua) field.scrollIntoView({ block: 'center' });
+      field.focus();
+      // Ghim thẳng ở đây: sự kiện focus bắn giữa lúc commit có thể tới sau `setDiToi(null)` và dòng bị gỡ.
+      setDangNhap(diToi.index);
+      // Cửa sổ về quanh dòng này, không ở lại chỗ cũ: ghim lên một cửa sổ xa là dựng cả khoảng giữa.
+      const viTri = viTriTrenMan.get(diToi.index);
+      if (viTri !== undefined) {
+        setCuaSo({
+          dau: Math.max(0, viTri - QUA_TAM),
+          cuoi: Math.min(thuTuBay.length, viTri + QUA_TAM + 1),
+        });
+      }
+    }
+    setDiToi(null);
+    // Chỉ chạy khi có yêu cầu mới; `viTriTrenMan`/`thuTuBay` đọc ở đúng lượt vẽ đó.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [diToi]);
 
   /*
    * Xếp lại thứ tự đã chốt sau khi tiêu điểm rời một dòng (`onLeave` dựng cờ `cu`). Chạy trước lúc
@@ -689,17 +783,18 @@ export function DataTableScreen() {
       if (next.length === current.length) return current;
       /* Sau lượt vẽ tiếp theo mới có ô để đưa tiêu điểm vào. */
       window.requestAnimationFrame(() => {
-        document.getElementById(oNgayId(next.length - 1))?.focus();
+        setDiToi({ index: next.length - 1, giua: false });
       });
       return next;
     });
   }, []);
 
-  /** Nhảy tới một dòng đang lỗi từ cột kiểm tra. */
+  /**
+   * Nhảy tới một dòng đang lỗi từ cột kiểm tra. Dòng ấy có thể đang NGOÀI cửa sổ dựng (xem `cuaSo`), nên
+   * không tự tìm ô bằng id: ghi yêu cầu, cửa sổ nới ra cho tới dòng đó, rồi effect `diToi` mới đưa tiêu điểm.
+   */
   const goToRow = useCallback((index: number) => {
-    const field = document.getElementById(oNgayId(index));
-    field?.scrollIntoView({ block: 'center' });
-    field?.focus();
+    setDiToi({ index, giua: true });
   }, []);
 
   /**
@@ -1050,25 +1145,66 @@ export function DataTableScreen() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {thuTuBay.map((index, position) => {
-                      const row = rows[index];
-                      if (row === undefined) return null;
-                      return (
-                        <SeriesRowFields
-                          key={index}
-                          row={row}
-                          index={index}
-                          displayNumber={position + 1}
-                          stripe={position % 2 === 1}
-                          fullDate={mayTinh}
-                          bad={issueByIndex.has(index)}
-                          onChange={setCell}
-                          onRemove={dropRow}
-                          onLeave={onLeave}
-                        />
+                  <tbody
+                    ref={thanBang}
+                    onFocus={(event) => {
+                      const chiSo = (event.target as HTMLElement).closest('tr')?.dataset['index'];
+                      if (chiSo !== undefined) setDangNhap(Number(chiSo));
+                    }}
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) setDangNhap(null);
+                    }}
+                  >
+                    {(() => {
+                      const tong = thuTuBay.length;
+                      const giu = diToi?.index ?? dangNhap;
+                      const viTriGiu = giu === null ? undefined : viTriTrenMan.get(giu);
+                      let batDau = cuaSo === 'tat' ? 0 : Math.min(cuaSo.dau, tong);
+                      let ketThuc = cuaSo === 'tat' ? tong : Math.min(cuaSo.cuoi, tong);
+                      if (viTriGiu !== undefined) {
+                        if (diToi !== null && (viTriGiu < batDau || viTriGiu >= ketThuc)) {
+                          // Yêu cầu nhảy tới dòng xa: dựng quanh dòng ấy, đừng nối liền từ cửa sổ cũ.
+                          batDau = Math.max(0, viTriGiu - QUA_TAM);
+                          ketThuc = Math.min(tong, viTriGiu + QUA_TAM + 1);
+                        } else {
+                          batDau = Math.min(batDau, viTriGiu);
+                          ketThuc = Math.max(ketThuc, viTriGiu + 1);
+                        }
+                      }
+                      const dem = (so: number, khoa: string) => (
+                        <tr key={khoa} aria-hidden="true">
+                          <td
+                            colSpan={COLUMNS.length + 2}
+                            style={{ height: `${String(so * ROW_H)}px` }}
+                          />
+                        </tr>
                       );
-                    })}
+                      return (
+                        <>
+                          {batDau > 0 ? dem(batDau, 'dem-tren') : null}
+                          {thuTuBay.slice(batDau, ketThuc).map((index, i) => {
+                            const row = rows[index];
+                            if (row === undefined) return null;
+                            const position = batDau + i;
+                            return (
+                              <SeriesRowFields
+                                key={index}
+                                row={row}
+                                index={index}
+                                displayNumber={position + 1}
+                                stripe={position % 2 === 1}
+                                fullDate={mayTinh}
+                                bad={issueByIndex.has(index)}
+                                onChange={setCell}
+                                onRemove={dropRow}
+                                onLeave={onLeave}
+                              />
+                            );
+                          })}
+                          {ketThuc < tong ? dem(tong - ketThuc, 'dem-duoi') : null}
+                        </>
+                      );
+                    })()}
                   </tbody>
                 </table>
               </div>

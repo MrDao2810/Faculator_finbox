@@ -4,6 +4,27 @@
 
 Theo dõi tiến độ theo bảng Estimate WBS v7. Mỗi đợt một mục.
 
+## `/du-lieu/` hết đơ khi mở bảng 250 phiên: chỉ dựng dòng trong tầm nhìn (01/12/2026)
+
+**Trạng thái: xong code, chờ chủ dự án xem.**
+
+Chủ dự án thấy dự án "đơ, giật". Đo bản build (CPU 4×, 360×780): chỗ nghẽn duy nhất là `/du-lieu/` với 250 phiên,
+dựng cả 1.524 ô nhập một lượt chặn luồng ~1 s. Dựng dần sẽ làm bảng hiện hai nhịp (chủ dự án không chấp nhận),
+nên chọn cửa sổ dựng.
+
+- `src/app/du-lieu/DataTableScreen.tsx`: `cuaSo` (state), effect đo ngay trước khi vẽ (`useLayoutEffect`), hai dòng
+  đệm cao `số dòng × ROW_H` (thân bảng vẫn cao đủ 250 dòng), đệm `QUA_TAM` = 32 dòng mỗi phía, chỉ dựng lại khi còn
+  ít hơn `QUA_TAM − LE_CUA_SO` dòng đệm. Dòng đang giữ tiêu điểm (`dangNhap`) luôn nằm trong cửa sổ; "Thêm dòng" và
+  "Tới dòng N" đi qua `diToi` (cửa sổ nới quanh dòng đích rồi mới focus). Không đo được bố cục (jsdom) thì `'tat'`:
+  dựng hết như cũ, nên các test cũ giữ nguyên.
+- Số đo (trung vị 3 lượt, CPU 4×, mạng local): hydrate 1,4–1,6 s → 0,41–0,51 s; tác vụ dài nhất ~1000 → 140–214 ms;
+  TBT ~1000 → 90–160 ms; gõ vào ô 15–17 → 10,7–12 ms/phím. Cuộn bằng lệnh 6000px/s ở 4×: trung bình 31–37 ms/khung,
+  tệ nhất 81–123 ms (trước đó một khung 61–75 ms): đây là giá phải trả, dòng mới được dựng khi cuộn tới.
+- Còn lại: Tab đi hết bảng không tới dòng chưa dựng (như lưới popup); Ctrl+F của trình duyệt chỉ thấy dòng đang dựng.
+  Chưa đo trên thiết bị thật; `check:chrome` chưa chạy lại.
+- Bài học đo: build trên bản sao bằng junction `node_modules` cho ra bản lỗi ("Application error",
+  `usePathname()` null), mọi con số từ bản đó là vô nghĩa; phải copy thật `node_modules` (10 giây bằng robocopy).
+
 ## Sửa lỗi tính toán từ báo cáo kiểm tra 30/11/2026 - đợt 1 (30/11/2026)
 
 Trạng thái: **chờ xác nhận**. Nguồn: `docs/bao-cao-kiem-tra-30-11-2026.html`, mục 1A.A.

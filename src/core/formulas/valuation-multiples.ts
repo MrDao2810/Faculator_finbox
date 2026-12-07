@@ -290,8 +290,8 @@ export const EV: FormulaModule = {
     },
     latex: 'EV = \\text{Vốn hoá} + \\text{Nợ vay} - \\text{Tiền mặt}',
     expression: {
-      vi: 'EV = Vốn hoá thị trường + Nợ vay − Tiền mặt và tiền gửi',
-      en: 'EV = Market capitalization + Debt − Cash and cash equivalents',
+      vi: 'EV = Vốn hoá thị trường + Nợ vay − Tiền và đầu tư ngắn hạn',
+      en: 'EV = Market capitalization + Debt − Cash and short-term investments',
     },
     substitution: '{marketCap} + {totalDebt} − {cash}',
     symbols: [
@@ -347,7 +347,7 @@ export const EV: FormulaModule = {
       }),
       numberVar(
         'cash',
-        { vi: 'Tiền mặt và tiền gửi', en: 'Cash and cash equivalents' },
+        { vi: 'Tiền và đầu tư ngắn hạn', en: 'Cash and short-term investments' },
         'tỷ ₫',
         1_200,
         {
@@ -1563,8 +1563,8 @@ export const TY_SUAT_LOI_NHUAN_TREN_GIA: FormulaModule = {
           min: -1_000_000,
           max: 1_000_000,
           description: {
-            vi: 'Lợi nhuận sau thuế chia cho số cổ phiếu đang lưu hành.',
-            en: 'Net profit after tax divided by shares outstanding.',
+            vi: 'Lợi nhuận sau thuế của bốn quý gần nhất chia cho số cổ phiếu đang lưu hành. Đừng dán EPS của một quý hoặc nửa năm.',
+            en: 'Net income of the last four quarters divided by the number of shares outstanding. Do not paste the EPS of one quarter or six months.',
           },
         },
       ),
@@ -1737,8 +1737,8 @@ export const GIA_MUC_TIEU: FormulaModule = {
           min: -1_000_000,
           max: 1_000_000,
           description: {
-            vi: 'Lợi nhuận sau thuế chia cho số cổ phiếu đang lưu hành.',
-            en: 'Net profit after tax divided by shares outstanding.',
+            vi: 'Lợi nhuận sau thuế của bốn quý gần nhất chia cho số cổ phiếu đang lưu hành. Đừng dán EPS của một quý hoặc nửa năm.',
+            en: 'Net income of the last four quarters divided by the number of shares outstanding. Do not paste the EPS of one quarter or six months.',
           },
         },
       ),

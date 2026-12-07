@@ -1375,8 +1375,8 @@ export const TY_SO_CALMAR: FormulaModule = {
       {
         latex: 'MDD',
         meaning: {
-          vi: 'mức sụt giảm sâu nhất từ đỉnh xuống đáy trong chuỗi, dạng thập phân',
-          en: 'maximum drawdown from peak to trough in the series, as a decimal',
+          vi: 'mức sụt giảm sâu nhất trên cả chuỗi đã nạp, không cắt ở 36 tháng, dạng thập phân',
+          en: 'maximum drawdown over the whole loaded series, not cut to 36 months, as a decimal',
         },
       },
     ],

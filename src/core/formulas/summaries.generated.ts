@@ -908,7 +908,7 @@ export const FORMULA_SUMMARIES: ReadonlyArray<FormulaSummary> = [
     id: 'diem-hoa-von',
     categoryId: 'corporate-finance',
     name: { vi: 'Điểm hoà vốn doanh nghiệp', en: 'Break-even point' },
-    description: { vi: 'Cần bán bao nhiêu sản phẩm để doanh thu vừa đủ bù toàn bộ chi phí, kèm mức doanh thu hoà vốn tương ứng.', en: 'How many units must be sold for revenue to just cover total costs, along with the matching break-even revenue.' },
+    description: { vi: 'Cần bán bao nhiêu sản phẩm để doanh thu vừa đủ bù toàn bộ chi phí.', en: 'How many units must be sold for revenue to just cover total costs.' },
     level: 'advanced',
     tags: ['diem hoa von', 'hoa von', 'break even', 'bep', 'dinh phi', 'bien phi', 'so du dam phi'],
   },

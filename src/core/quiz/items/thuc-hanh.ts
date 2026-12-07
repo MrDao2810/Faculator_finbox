@@ -652,8 +652,8 @@ export const THUC_HANH: ReadonlyArray<QuizItem> = [
       },
       {
         label: {
-          vi: 'Tiền mặt và tiền gửi (10% tổng tài sản)',
-          en: 'Cash and cash equivalents (10% of total assets)',
+          vi: 'Tiền và đầu tư ngắn hạn (10% tổng tài sản)',
+          en: 'Cash and short-term investments (10% of total assets)',
         },
         value: { vi: '12,5 triệu USD', en: '12.5 million USD' },
       },
@@ -727,7 +727,7 @@ export const THUC_HANH: ReadonlyArray<QuizItem> = [
         value: { vi: '1.477,83 tỷ ₫', en: '1477.83 billion ₫' },
       },
       {
-        label: { vi: 'Tiền mặt và tiền gửi', en: 'Cash and cash equivalents' },
+        label: { vi: 'Tiền và đầu tư ngắn hạn', en: 'Cash and short-term investments' },
         value: { vi: '6.440,18 tỷ ₫', en: '6440.18 billion ₫' },
       },
       {
@@ -2491,8 +2491,8 @@ export const THUC_HANH: ReadonlyArray<QuizItem> = [
       },
       {
         label: {
-          vi: 'Tiền mặt và tiền gửi (31/12/2022)',
-          en: 'Cash and cash equivalents (31 Dec 2022)',
+          vi: 'Tiền và đầu tư ngắn hạn (31/12/2022)',
+          en: 'Cash and short-term investments (31 Dec 2022)',
         },
         value: { vi: '5.061 tỷ đồng', en: '5061 billion ₫' },
       },

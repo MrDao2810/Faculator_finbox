@@ -65,8 +65,8 @@ const loanRate = sliderVar(
   0.1,
   {
     description: {
-      vi: 'Lãi suất danh nghĩa theo năm ghi trên hợp đồng.',
-      en: 'The nominal annual interest rate stated in the contract.',
+      vi: 'Lãi suất danh nghĩa theo năm ghi trên hợp đồng. Lãi tính theo tháng tròn, còn ngân hàng có thể tính theo số ngày thực tế chia 365, nên tiền lãi chênh nhẹ.',
+      en: 'The nominal annual interest rate stated in the contract. Interest is counted in whole months, while a bank may count actual days over 365, so the interest differs slightly.',
     },
   },
 );
@@ -1175,8 +1175,8 @@ export const LAI_TIEN_GUI: FormulaModule = {
         0.1,
         {
           description: {
-            vi: 'Lãi suất theo năm mà ngân hàng áp cho kỳ hạn bạn gửi.',
-            en: 'The annual rate the bank applies to the term you deposit for.',
+            vi: 'Lãi suất theo năm mà ngân hàng áp cho kỳ hạn bạn gửi. Lãi tính theo tháng tròn, còn ngân hàng có thể tính theo số ngày thực tế chia 365, nên tiền lãi chênh nhẹ.',
+            en: 'The annual rate the bank applies to the term you deposit for. Interest is counted in whole months, while a bank may count actual days over 365, so the interest differs slightly.',
           },
         },
       ),

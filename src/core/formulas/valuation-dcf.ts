@@ -1490,8 +1490,8 @@ export const FCFF: FormulaModule = {
               en: 'Negative EBIT makes EBIT × (1 − tax rate) imply a tax refund that does not exist, so the result is meaningless.',
             },
             {
-              vi: 'Dùng kỳ có EBIT dương, hoặc ước tính FCFF từ dòng tiền hoạt động trên báo cáo lưu chuyển tiền tệ.',
-              en: 'Use a period with positive EBIT, or estimate FCFF from operating cash flow on the cash flow statement.',
+              vi: 'Dùng kỳ có EBIT dương, hoặc đặt Thuế suất thuế TNDN về 0% cho năm lỗ (không có lá chắn thuế).',
+              en: 'Use a period with positive EBIT, or set the tax rate to 0% for a loss year (there is no tax shield).',
             },
           ),
           'ebit',

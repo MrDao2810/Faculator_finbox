@@ -66,8 +66,8 @@ const equity = numberVar('equity', { vi: 'Vốn chủ sở hữu', en: 'Equity' 
   min: -1_000_000,
   max: 10_000_000,
   description: {
-    vi: 'Vốn chủ sở hữu trên bảng cân đối kế toán cuối kỳ.',
-    en: 'Equity on the balance sheet at period end.',
+    vi: 'Vốn chủ sở hữu thuộc cổ đông công ty mẹ trên bảng cân đối kế toán cuối kỳ.',
+    en: 'Equity attributable to the parent company’s shareholders on the balance sheet at period end.',
   },
 });
 
@@ -230,7 +230,14 @@ export const EPS_CO_BAN: FormulaModule = {
           },
         },
       ),
-      sharesOutstanding,
+      /* R6: IAS 33 chia cho số cổ phiếu BÌNH QUÂN gia quyền; ô dùng chung ở nơi khác là số cuối kỳ. */
+      {
+        ...sharesOutstanding,
+        description: {
+          vi: 'Số cổ phiếu phổ thông bình quân gia quyền trong kỳ, không tính cổ phiếu quỹ.',
+          en: 'Weighted average number of common shares during the period, excluding treasury shares.',
+        },
+      },
     ],
     explanation: {
       meaning: {
@@ -496,8 +503,8 @@ export const ROE: FormulaModule = {
       {
         latex: '\\text{Vốn chủ sở hữu}',
         meaning: {
-          vi: 'vốn chủ sở hữu trên bảng cân đối kế toán cuối kỳ, tỷ ₫',
-          en: 'equity on the balance sheet at period end, billion ₫',
+          vi: 'vốn chủ sở hữu trên bảng cân đối kế toán cuối kỳ, không lấy bình quân, tỷ ₫',
+          en: 'equity on the balance sheet at period end, not averaged, billion ₫',
         },
       },
       {
@@ -639,8 +646,8 @@ export const ROA: FormulaModule = {
       {
         latex: '\\text{Tổng tài sản}',
         meaning: {
-          vi: 'tổng tài sản trên bảng cân đối kế toán cuối kỳ, tỷ ₫',
-          en: 'total assets on the balance sheet at period end, billion ₫',
+          vi: 'tổng tài sản trên bảng cân đối kế toán cuối kỳ, không lấy bình quân, tỷ ₫',
+          en: 'total assets on the balance sheet at period end, not averaged, billion ₫',
         },
       },
       {
@@ -1050,8 +1057,8 @@ export const NO_TREN_VON_CHU: FormulaModule = {
       {
         latex: 'D',
         meaning: {
-          vi: 'nợ (debt), tức tổng nợ phải trả, tỷ ₫',
-          en: 'debt, i.e. total liabilities, billion ₫',
+          vi: 'tổng nợ phải trả, gồm cả khoản không tính lãi, tỷ ₫',
+          en: 'total liabilities, interest-free items included, billion ₫',
         },
       },
       {
@@ -1573,8 +1580,8 @@ export const VONG_QUAY_TONG_TAI_SAN: FormulaModule = {
       {
         latex: '\\text{Tổng tài sản}',
         meaning: {
-          vi: 'tổng tài sản trên bảng cân đối kế toán cuối kỳ, tỷ ₫',
-          en: 'total assets on the balance sheet at period end, billion ₫',
+          vi: 'tổng tài sản trên bảng cân đối kế toán cuối kỳ, không lấy bình quân, tỷ ₫',
+          en: 'total assets on the balance sheet at period end, not averaged, billion ₫',
         },
       },
     ],

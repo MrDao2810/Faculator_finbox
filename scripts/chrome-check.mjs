@@ -5303,14 +5303,31 @@ window.__localeLog = [];
    * 21/10/2026 ô trên màn in đủ ngày/tháng/năm từ 1024px (dưới đó vẫn gọn ngày/tháng), kho vẫn đủ năm.
    * Phép này kẹt ở '22/03' tới 30/11/2026 (K1).
    */
+  /*
+   * Bảng chỉ dựng các dòng trong cửa sổ nhìn thấy (đợt 01/12/2026), nên dòng cuối trong DOM lúc mới mở
+   * KHÔNG phải dòng cuối của bảng và `soDong` không còn là số dòng của cả bảng. Cuộn tới đáy rồi mới đọc
+   * dòng cuối; số dòng lấy từ mảng đã lưu. Đây là sửa phép đo (F1), sản phẩm không đổi.
+   */
+  await evaluate(
+    `(() => { window.scrollTo(0, document.documentElement.scrollHeight); return true; })()`,
+  );
+  await waitFor(
+    `(() => {
+      const o = [...document.querySelectorAll('input')].filter((i) => /· Ngày$/.test(i.getAttribute('aria-label') ?? ''));
+      return o.length > 0 && o[o.length - 1].value === '02/01/2025';
+    })()`,
+  ).catch(() => undefined);
+  const pcChuoiDay = await evaluate(DOC_CHUOI);
+  await evaluate(`(() => { window.scrollTo(0, 0); return true; })()`);
   check(
     'PC 1440 · bảng bày ngày MỚI NHẤT trước, còn mảng đã lưu vẫn theo thời gian cũ → mới',
-    pcChuoi.soDong === 80 &&
+    JSON.parse(await evaluate(`localStorage.getItem('ffb.series.v1') ?? '{}'`)).rows?.length ===
+      80 &&
       pcChuoi.ngayDau === '22/03/2025' &&
-      pcChuoi.ngayCuoi === '02/01/2025' &&
+      pcChuoiDay.ngayCuoi === '02/01/2025' &&
       pcChuoi.luuDau === '02/01/2025' &&
       pcChuoi.luuCuoi === '22/03/2025',
-    `màn ${String(pcChuoi.ngayDau)} → ${String(pcChuoi.ngayCuoi)} · lưu ${String(pcChuoi.luuDau)} → ${String(pcChuoi.luuCuoi)}`,
+    `màn ${String(pcChuoi.ngayDau)} → ${String(pcChuoiDay.ngayCuoi)} · lưu ${String(pcChuoi.luuDau)} → ${String(pcChuoi.luuCuoi)}`,
   );
 
   check('PC 1440 · bảng chuỗi giá có số liệu không tràn ngang', pcChuoi.tran === false);

@@ -31,6 +31,17 @@ const SOURCE_HULL: FormulaSource = {
   },
 };
 
+/**
+ * Cho hai công thức tính GIÁ LÝ THUYẾT (R12 của REVIEW-3.md): Hull viết e^{(r−q)T} (lãi ghép liên tục),
+ * màn dùng lãi đơn theo số ngày, nên dòng nguồn nói rõ điều đó thay vì để người đọc tưởng hai thứ trùng.
+ */
+const SOURCE_HULL_GIA_LY_THUYET: FormulaSource = {
+  label: {
+    vi: 'John C. Hull - Options, Futures, and Other Derivatives, ấn bản thứ 11 (Pearson), chương 5: Determination of Forward and Futures Prices. Hull dùng lãi ghép liên tục, màn này dùng lãi đơn theo số ngày',
+    en: 'John C. Hull - Options, Futures, and Other Derivatives, 11th edition (Pearson), chapter 5: Determination of Forward and Futures Prices. Hull uses continuous compounding, this screen uses simple interest by days',
+  },
+};
+
 const SOURCE_HNX_VN30F: FormulaSource = {
   label: {
     vi: 'Quy chế giao dịch hợp đồng tương lai chỉ số VN30 của Sở Giao dịch Chứng khoán Hà Nội (HNX)',
@@ -275,7 +286,7 @@ export const GIA_LY_THUYET_VN30F: FormulaModule = {
         expectedWarning: 'MEANINGLESS',
       },
     ],
-    source: [SOURCE_HULL, SOURCE_HNX_VN30F],
+    source: [SOURCE_HULL_GIA_LY_THUYET, SOURCE_HNX_VN30F],
   },
   calc: (v) => {
     const spot = v('indexValue');
@@ -448,7 +459,7 @@ export const BASIS_VN30F: FormulaModule = {
         expectedWarning: 'MEANINGLESS',
       },
     ],
-    source: [SOURCE_HULL, SOURCE_HNX_VN30F],
+    source: [SOURCE_HULL_GIA_LY_THUYET, SOURCE_HNX_VN30F],
   },
   calc: (v) => {
     const spot = v('indexValue');

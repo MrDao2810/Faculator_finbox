@@ -789,7 +789,7 @@ export const BOI_SO: ReadonlyArray<QuizItem> = [
         value: { vi: '1.200 tỷ đồng', en: 'VND 1,200 billion' },
       },
       {
-        label: { vi: 'Tiền mặt và tiền gửi', en: 'Cash and cash equivalents' },
+        label: { vi: 'Tiền và đầu tư ngắn hạn', en: 'Cash and short-term investments' },
         value: { vi: '300 tỷ đồng', en: 'VND 300 billion' },
       },
       {

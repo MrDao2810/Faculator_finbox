@@ -453,8 +453,8 @@ export const GUI_QUAY_VONG: FormulaModule = {
         0.1,
         {
           description: {
-            vi: 'Lãi suất của kỳ hạn ngắn định quay vòng.',
-            en: 'The rate of the short deposit term you intend to roll over.',
+            vi: 'Lãi suất của kỳ hạn ngắn định quay vòng. Lãi tính theo tháng tròn, còn ngân hàng có thể tính theo số ngày thực tế chia 365, nên tiền lãi chênh nhẹ.',
+            en: 'The rate of the short deposit term you intend to roll over. Interest is counted in whole months, while a bank may count actual days over 365, so the interest differs slightly.',
           },
         },
       ),
@@ -484,8 +484,8 @@ export const GUI_QUAY_VONG: FormulaModule = {
         0.1,
         {
           description: {
-            vi: 'Lãi suất của sổ kỳ dài gửi một lần tới đáo hạn.',
-            en: 'The rate of the long-term deposit, placed once and held to maturity.',
+            vi: 'Lãi suất của sổ kỳ dài gửi một lần tới đáo hạn. Lãi tính theo tháng tròn, còn ngân hàng có thể tính theo số ngày thực tế chia 365, nên tiền lãi chênh nhẹ.',
+            en: 'The rate of the long-term deposit, placed once and held to maturity. Interest is counted in whole months, while a bank may count actual days over 365, so the interest differs slightly.',
           },
         },
       ),

@@ -30,8 +30,8 @@ export const DIEM_HOA_VON: FormulaModule = {
     categoryId: 'corporate-finance',
     name: { vi: 'Điểm hoà vốn doanh nghiệp', en: 'Break-even point' },
     description: {
-      vi: 'Cần bán bao nhiêu sản phẩm để doanh thu vừa đủ bù toàn bộ chi phí, kèm mức doanh thu hoà vốn tương ứng.',
-      en: 'How many units must be sold for revenue to just cover total costs, along with the matching break-even revenue.',
+      vi: 'Cần bán bao nhiêu sản phẩm để doanh thu vừa đủ bù toàn bộ chi phí.',
+      en: 'How many units must be sold for revenue to just cover total costs.',
     },
     latex: 'Q_{hv} = \\frac{FC}{P - VC} \\qquad DT_{hv} = Q_{hv} \\times P',
     expression: {
@@ -52,7 +52,13 @@ export const DIEM_HOA_VON: FormulaModule = {
           en: 'break-even output, the number of units to sell to neither profit nor lose',
         },
       },
-      { latex: 'FC', meaning: { vi: 'định phí, ₫', en: 'fixed cost, ₫' } },
+      {
+        latex: 'FC',
+        meaning: {
+          vi: 'định phí cả kỳ, ₫, gồm lãi vay chỉ khi bạn muốn hoà vốn sau lãi vay',
+          en: 'fixed cost for the period, ₫, includes interest only to break even after interest',
+        },
+      },
       { latex: 'P', meaning: { vi: 'giá bán một sản phẩm, ₫', en: 'selling price per unit, ₫' } },
       {
         latex: 'VC',

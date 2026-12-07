@@ -4,6 +4,30 @@
 
 Theo dõi tiến độ theo bảng Estimate WBS v7. Mỗi đợt một mục.
 
+## Kiểm thử lại 111 công thức - Pha 0: đường chuẩn (01/12/2026)
+
+**Trạng thái: xong Pha 0, chưa sang Pha 1.** Kế hoạch: `C:\Users\daoqu\.claude\plans\vi-t-plan-cho-vi-c-snuggly-aurora.md`. Chưa đổi file nào của dự án.
+
+Đo ở HEAD `c38e9d7`, cây sạch. Build/verify/size/chrome chạy trên BẢN SAO (copy thật `node_modules`, `FFB_ALLOW_BUILD_WITH_DEV=1` vì dev của chủ dự án đang giữ :3000), nên không đụng `.next`/`out` của cây gốc.
+
+| Phép                              | Kết quả                            | Ghi chú                                                                               |
+| --------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------- |
+| `npm run lint` · `typecheck`      | xanh                               |                                                                                       |
+| `npm run test`                    | xanh: 233 file, 5864 pass, 59 skip | 135 s                                                                                 |
+| `npm run format:check`            | **đỏ (baseline)**                  | chỉ `docs/bao-cao-kiem-tra-30-11-2026.html` chưa qua prettier; không phải mã sản phẩm |
+| `npm run build` + `verify:static` | xanh: 58/58                        |                                                                                       |
+| `npm run size`                    | **đỏ (baseline, đã biết H1/H2)**   | trang chi tiết 211–246 kB, `/danh-muc/` 186,1 kB, cổng 180 kB                         |
+| `npm run check:chrome`            | 205/206                            | một ca đỏ, xem F1                                                                     |
+
+- **F1 (S4, lệch phép đo, ĐÃ SỬA 01/12/2026):** `chrome-check.mjs` ca "PC 1440 · bảng bày ngày MỚI NHẤT trước…" đọc `ngayCuoi` từ dòng cuối trong DOM, mà `DataTableScreen` nay chỉ dựng cửa sổ dòng nhìn thấy. Sửa phép đo, sản phẩm không đổi: đọc `ngayDau` trước, cuộn tới đáy và chờ dòng cuối là 02/01/2025 rồi đọc `ngayCuoi`, số dòng lấy từ `ffb.series.v1` (80) thay cho số input trong DOM. `check:chrome` 206/206, chạy hai lần đều xanh.
+- **Format baseline (ĐÃ SỬA):** `prettier --write` cho `docs/bao-cao-kiem-tra-30-11-2026.html` (và `scripts/chrome-check.mjs`); `format:check` hết đỏ ở hai file này.
+- **Đợt sửa B (nhóm "chữ" của REVIEW-3.md), đã làm 01/12/2026:** R21 (`valuation-dcf.ts`: câu gợi ý của `fcff` khi EBIT âm nay nói "đặt Thuế suất thuế TNDN về 0% cho năm lỗ", ca test mới `fcff-nam-lo.test.ts`); R14 (`risk-ratios.ts`: ký hiệu MDD của `ty-so-calmar` nói rõ tính trên cả chuỗi đã nạp, không cắt ở 36 tháng); R12 (`derivatives.ts`: `SOURCE_HULL_GIA_LY_THUYET` cho `gia-ly-thuyet-vn30f` và `basis-vn30f`, nói Hull dùng lãi ghép liên tục còn màn dùng lãi đơn theo số ngày). Số trên màn không đổi. `tsc`, `eslint`, vitest `src/core` + `src/application` + `src/ui` xanh (195 file, 4792 pass). **Đợt sửa B, phần 2 (02/12/2026), nốt các mục "chữ", số trên màn không đổi:** R18 (`corporate.ts`: bỏ câu hứa "kèm doanh thu hoà vốn" khỏi mô tả `diem-hoa-von`, vì khối Kết quả chỉ in sản lượng; hình "Cơ cấu doanh thu hoà vốn" vẫn có số; ký hiệu FC nói rõ gồm lãi vay chỉ khi muốn hoà vốn sau lãi vay); R10 (một câu "lãi tính theo tháng tròn, ngân hàng có thể tính theo số ngày thực tế chia 365" ở mô tả ô lãi suất của hai khoản trả góp/vay, tiền gửi và gửi quay vòng: `personal.ts`, `planning.ts`); R4 (`fundamentals.ts`: ký hiệu vốn chủ, tổng tài sản của ROE, ROA, vòng quay tài sản ghi "cuối kỳ, không lấy bình quân"); R5 (ký hiệu D của D/E đổi từ "nợ (debt)" thành "tổng nợ phải trả, gồm cả khoản không tính lãi"); R6 (ô EPS của P/E, E/P, giá mục tiêu ghi bốn quý gần nhất; ô vốn chủ và BVPS ghi thuộc cổ đông công ty mẹ; ô số cổ phiếu của EPS cơ bản ghi bình quân gia quyền; ô EPS của Graham để R7 quyết); R3 (nhãn ô của `ev` đổi "Tiền mặt và tiền gửi" thành "Tiền và đầu tư ngắn hạn", EN "Cash and short-term investments", kéo theo `valuation-multiples.ts`, 4 đoạn "Đọc biểu đồ" của EV, 3 bài tập, `GuideScreen.test.tsx`; ô tiền của `gia-tri-noi-tai-fcff` giữ nguyên vì nó đúng là dòng 110). Đã `gen:summaries`. `npm run check` xanh: lint, typecheck, format, 234 file / 5866 pass. **Chưa chạy lại:** build, `verify:static`, `check:chrome`. **Còn chờ chủ dự án:** R1, R2, R7, R8, R9, R11, R19 (đổi số), R13, R17, R20, và `size`.
+
+**Pha 1, lớp L2/L3 (03/12/2026):** thêm `src/core/formulas/ma-tran-kiem-thu.test.ts`. Khác `field-condition.test.ts` (đổi một ô), phép đo đổi HAI ô cùng lúc (mọi cặp ô × biên dưới, biên trên, 0, gấp đôi số gốc, cả hai bộ gốc: mặc định và ví dụ) và đổi MỌI ô sang một biên, trên cả 111 công thức, hơn 5.000 lần chạy. Gác ba điều: không `throw` ngầm (câu "lỗi ngoài dự kiến" của `runFormula`), kết quả hữu hạn hoặc `null` kèm một trong sáu mã WF-15, và gọi hai lần cho cùng kết quả. **Kết quả: không có lỗi mới.** Build trên bản sao sau các sửa chữ: `verify:static` 58/58, `check:chrome` 206/206, `size` vẫn đỏ như baseline (trang chi tiết ~211–213 kB, `/danh-muc/` 186,0 kB). **Chưa làm:** Pha 1 lớp L1 (tính tay độc lập 111 công thức), L4–L7 mở rộng; Pha 2 (ma trận giao diện 111 × 5 độ rộng × 2 palette × 2 ngôn ngữ), Pha 5 và 6 (cần chủ dự án duyệt từng mục).
+
+- File đã đổi ở đợt sửa này: `scripts/chrome-check.mjs`, `docs/bao-cao-kiem-tra-30-11-2026.html` (chỉ định dạng), `TASK.md`. Còn đỏ: `size` (chờ chủ dự án chọn hướng, mục D.1 của kế hoạch).
+- Việc còn lại: Pha 1 (ma trận logic), Pha 2 (ma trận giao diện). `gen:summaries` chạy lại trên bản sao: `summaries.generated.ts` không trôi so với commit.
+
 ## `/du-lieu/` hết đơ khi mở bảng 250 phiên: chỉ dựng dòng trong tầm nhìn (01/12/2026)
 
 **Trạng thái: xong code, chờ chủ dự án xem.**

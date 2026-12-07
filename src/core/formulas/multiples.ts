@@ -115,8 +115,8 @@ export const PE: FormulaModule = {
           min: -1_000_000,
           max: 1_000_000,
           description: {
-            vi: 'Lợi nhuận sau thuế chia cho số cổ phiếu đang lưu hành.',
-            en: 'Profit after tax divided by the number of shares outstanding.',
+            vi: 'Lợi nhuận sau thuế của bốn quý gần nhất chia cho số cổ phiếu đang lưu hành. Đừng dán EPS của một quý hoặc nửa năm.',
+            en: 'Net income of the last four quarters divided by the number of shares outstanding. Do not paste the EPS of one quarter or six months.',
           },
         },
       ),
@@ -288,8 +288,8 @@ export const PB: FormulaModule = {
           min: -1_000_000,
           max: 10_000_000,
           description: {
-            vi: 'Vốn chủ sở hữu chia cho số cổ phiếu đang lưu hành.',
-            en: "Shareholders' equity divided by the number of shares outstanding.",
+            vi: 'Vốn chủ sở hữu thuộc cổ đông công ty mẹ chia cho số cổ phiếu đang lưu hành.',
+            en: "Equity attributable to the parent company's shareholders divided by the number of shares outstanding.",
           },
         },
       ),

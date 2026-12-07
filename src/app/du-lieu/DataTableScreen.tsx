@@ -18,7 +18,6 @@ import {
   SERIES_USE_KEY,
   appendRow,
   checkSeries,
-  defaultPresetPicks,
   displaySeriesDate,
   emptyRow,
   formatNumber,
@@ -34,7 +33,7 @@ import {
   updateRow,
   withSeriesDateSlashes,
 } from '@/application';
-import type { CandleRange, PasteResult, Preset, SeriesRow } from '@/application';
+import type { CandleRange, PasteResult, Preset, PresetPick, SeriesRow } from '@/application';
 import { useT } from '@/application/preferences-context';
 import { useRouter } from 'next/navigation';
 import {
@@ -468,6 +467,9 @@ const SeriesRowFields = memo(function SeriesRowFields({
   );
 });
 
+/** Danh sách rỗng DÙNG CHUNG trước khi bộ mẫu về — `[]` viết tại chỗ là một mảng mới mỗi lượt. */
+const KHONG_MA: ReadonlyArray<PresetPick> = [];
+
 export function DataTableScreen() {
   const t = useT();
 
@@ -482,6 +484,23 @@ export function DataTableScreen() {
   const [code, setCode] = useState('');
   const [rows, setRows] = useState<ReadonlyArray<SeriesRow>>([]);
   const [sheet, setSheet] = useState<'preset' | 'paste' | null>(null);
+  /*
+   * Bốn mã mẫu của sheet "Nạp mẫu", nạp TRỄ lúc bấm nút (07/12/2026): bộ mẫu là số thật, ~69 kB gzip,
+   * xem `@/application/sample-presets`. Sheet chỉ mở khi bộ ấy đã về, nên không bao giờ hiện trống.
+   */
+  const [mauPicks, setMauPicks] = useState<ReadonlyArray<PresetPick> | null>(null);
+  const moBoMau = useCallback(async () => {
+    if (mauPicks === null) {
+      try {
+        const { defaultPresetPicks } = await import('@/application/sample-presets');
+        setMauPicks(defaultPresetPicks());
+      } catch {
+        // Không nạp được chunk (mất mạng, chưa có trong bộ nhớ đệm): không mở sheet rỗng.
+        return;
+      }
+    }
+    setSheet('preset');
+  }, [mauPicks]);
   // Hỏi xoá bảng bằng hộp thoại của sản phẩm, không dùng window.confirm của trình duyệt (17/11/2026).
   const [hoiXoa, setHoiXoa] = useState(false);
   const [range, setRange] = useState<CandleRange>('all');
@@ -1006,7 +1025,7 @@ export function DataTableScreen() {
             variant="secondary"
             size="sm"
             onClick={() => {
-              setSheet('preset');
+              void moBoMau();
             }}
           >
             {t('series.loadPreset')}
@@ -1311,7 +1330,7 @@ export function DataTableScreen() {
           thức nào. Không có công thức thì không xếp hạng được mã, nên sheet giữ đúng hình dạng
           cũ — xem docblock `PresetSheet`.
         */
-        picks={defaultPresetPicks()}
+        picks={mauPicks ?? KHONG_MA}
       />
 
       <BottomSheet

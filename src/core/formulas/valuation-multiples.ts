@@ -1178,8 +1178,8 @@ export const SO_GRAHAM: FormulaModule = {
           min: -1_000_000,
           max: 1_000_000,
           description: {
-            vi: 'Lợi nhuận sau thuế chia cho số cổ phiếu đang lưu hành.',
-            en: 'Net profit after tax divided by shares outstanding.',
+            vi: 'Lợi nhuận sau thuế chia cho số cổ phiếu đang lưu hành. Graham gốc dùng EPS bình quân ba năm gần nhất để san phẳng năm đột biến, ô này nhận đúng số bạn nhập, nên muốn theo Graham gốc hãy nhập EPS bình quân ba năm.',
+            en: 'Net profit after tax divided by shares outstanding. Graham originally used the average EPS of the last three years to smooth out an unusual year; this field takes exactly the figure you enter, so enter the three-year average EPS to follow Graham’s original.',
           },
         },
       ),

@@ -204,8 +204,8 @@ export const HOI_DAP_PERFORMANCE: Readonly<Record<string, ReadonlyArray<CauHoiTh
       },
       tuSoan: true,
       traLoi: {
-        vi: 'Công thức dùng đúng con số bạn nhập, không tự trừ thuế. Cổ tức tiền mặt bị khấu trừ thuế 5%, nên muốn ra số tiền thật về tay thì nhập tỷ suất sau thuế, tức tỷ suất nhân 0,95: ở ví dụ, 2,75% thành 2,6125% và tổng lợi suất 5 năm giảm từ 176,65% xuống 174,8%.',
-        en: 'The formula uses exactly the figure you enter and deducts no tax. Cash dividends are taxed at 5%, so to see what actually reaches you, enter the after-tax yield, the yield times 0.95: in the example 2.75% becomes 2.6125% and the five-year total return drops from 176.65% to 174.8%.',
+        vi: 'Công thức dùng đúng con số bạn nhập, không tự trừ thuế. Cổ tức tiền mặt bị khấu trừ thuế 5%, nên muốn ra số tiền thật về tay thì nhập tỷ suất sau thuế, tức tỷ suất nhân 0,95: ở ví dụ, 2,75% thành 2,6125% và tổng lợi suất 5 năm giảm từ 188,2% xuống 186,28%.',
+        en: 'The formula uses exactly the figure you enter and deducts no tax. Cash dividends are taxed at 5%, so to see what actually reaches you, enter the after-tax yield, the yield times 0.95: in the example 2.75% becomes 2.6125% and the five-year total return drops from 188.2% to 186.28%.',
       },
     },
     {

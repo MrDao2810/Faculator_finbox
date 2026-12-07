@@ -1191,42 +1191,58 @@ describe('WF-06 — mã đang giữ thì không thêm lại được', () => {
     return dong;
   }
 
-  it('nút chọn của mã đang giữ bị khoá, mã chưa giữ thì không', async () => {
+  it('nút chọn của mã đang giữ KHÔNG bị khoá: chọn lại là thêm một lô mua', async () => {
     const sheet = await moSheetChonMa();
 
     const nutFpt = within(dongTrongSheet(sheet, 'FPT')).getByRole('button') as HTMLButtonElement;
-    const nutHpg = within(dongTrongSheet(sheet, 'HPG')).getByRole('button') as HTMLButtonElement;
-
-    expect(nutFpt.disabled).toBe(true);
-    expect(nutHpg.disabled).toBe(false);
+    expect(nutFpt.disabled).toBe(false);
+    expect(dongTrongSheet(sheet, 'FPT').textContent).not.toContain('Đã có');
   });
 
   /*
-   * Nhãn nút KHÔNG đổi theo trạng thái nữa — `ticker.pickHeld` ("Cộng thêm") đã xoá. Một nhãn
-   * riêng cho mã đang giữ sẽ hứa đúng cái việc nút vừa thôi làm.
+   * Ca tái hiện báo lỗi "không ghi được nhiều lô mua" (07/12/2026): Thêm mới > Chọn mã > FPT ->
+   * form nói trước đây sẽ là lô mới, lưu xong vẫn MỘT dòng FPT nhưng giữ cả hai lô với ngày riêng.
    */
-  it('cả hai nút cùng nhãn "Chọn", không còn nhãn "Cộng thêm" nào', async () => {
+  it('thêm lô thứ hai cho FPT: một dòng, tổng số lượng, giữ ngày từng lô', async () => {
     const sheet = await moSheetChonMa();
+    await userEvent.click(within(dongTrongSheet(sheet, 'FPT')).getByRole('button'));
 
-    expect(within(sheet).getAllByRole('button', { name: 'Chọn' })).toHaveLength(2);
-    expect(within(sheet).queryByRole('button', { name: /Cộng thêm/ })).toBeNull();
-  });
+    expect(screen.getByText(/FPT đã có trong danh mục. Lưu sẽ thêm một lô mua mới/)).toBeTruthy();
 
-  /*
-   * Một nút xám không giải thích gì thì người dùng bàn phím và trình đọc màn hình chỉ nghe "Chọn,
-   * không dùng được". Nhãn "đã có" là lý do duy nhất có trên màn, nên nút phải trỏ vào đúng nó.
-   */
-  it('nhãn "đã có" vừa hiện trên dòng vừa là lời giải thích của nút khoá', async () => {
-    const sheet = await moSheetChonMa();
+    await userEvent.type(screen.getByLabelText('Số cổ phiếu nắm giữ'), '100');
+    await userEvent.type(screen.getByLabelText('Giá vốn một cổ phiếu (₫)'), '80000');
+    await userEvent.type(screen.getByLabelText('Ngày mua'), '03/03/2026');
+    await userEvent.click(screen.getByRole('button', { name: 'Thêm lô mua' }));
 
-    const dongFpt = dongTrongSheet(sheet, 'FPT');
-    expect(dongFpt.textContent).toContain('Đã có');
-    expect(dongTrongSheet(sheet, 'HPG').textContent).not.toContain('Đã có');
+    await waitFor(() => {
+      const saved = JSON.parse(window.localStorage.getItem(PORTFOLIO_KEY) ?? '[]') as Array<{
+        code: string;
+        quantity: number;
+        costPrice: number;
+        buyDate: string;
+        lots?: Array<{ quantity: number; costPrice: number; buyDate: string }>;
+      }>;
+      expect(saved).toHaveLength(1);
+      expect(saved[0]).toMatchObject({ code: 'FPT', quantity: 200, costPrice: 70_000 });
+      expect(saved[0]?.buyDate).toBe('2026-01-02');
+      expect(saved[0]?.lots).toEqual([
+        { quantity: 100, costPrice: 60_000, buyDate: '2026-01-02' },
+        { quantity: 100, costPrice: 80_000, buyDate: '2026-03-03' },
+      ]);
+    });
 
-    const nut = within(dongFpt).getByRole('button');
-    const idLyDo = nut.getAttribute('aria-describedby');
-    expect(idLyDo).not.toBeNull();
-    expect(dongFpt.querySelector(`#${idLyDo ?? ''}`)?.textContent).toBe('Đã có');
+    // Sửa mã nhiều lô: thấy danh sách lô, bỏ được từng lô.
+    await userEvent.click(await screen.findByRole('button', { name: /^Sửa FPT/ }));
+    expect(screen.getByText('Các lô mua')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Bỏ lô 2' }));
+    await waitFor(() => {
+      const saved = JSON.parse(window.localStorage.getItem(PORTFOLIO_KEY) ?? '[]') as Array<{
+        quantity: number;
+        lots?: unknown;
+      }>;
+      expect(saved[0]?.quantity).toBe(100);
+      expect(saved[0]?.lots).toBeUndefined();
+    });
   });
 
   /*
@@ -1388,7 +1404,7 @@ describe('WF-06 — form không được hỏng trong im lặng', () => {
    * Ở EN, `1,500` là một nghìn năm trăm cổ phiếu. Trước 09/11/2026 ô này đọc nó thành 1,5 cổ phiếu
    * mà không báo gì; với luật số nguyên mà không đổi cách đọc thì nó thành câu lỗi oan.
    */
-  it('tiếng Anh: gõ 1,500 là 1.500 cổ phiếu, không bị báo là số lẻ', async () => {
+  it('tiếng Anh: gõ 1,500 là 1.500 cổ phiếu và 60,000 là 60.000 ₫, không bị báo là số lẻ', async () => {
     window.localStorage.setItem(
       PREFERENCES_STORAGE_KEY,
       JSON.stringify({ mode: 'basic', locale: 'en', theme: 'light' }),
@@ -1409,7 +1425,8 @@ describe('WF-06 — form không được hỏng trong im lặng', () => {
     // Ở EN phẩy là dấu ngăn nghìn: gõ suốt `1,500` không hiện câu lỗi nào.
     await userEvent.type(screen.getByLabelText('Shares held'), '1,500');
     expect(screen.queryByText('Re-enter: shares held must be a whole number.')).toBeNull();
-    await userEvent.type(screen.getByLabelText('Cost per share (₫)'), '60000');
+    // Giá vốn cũng theo kiểu EN: `60,000` là 60.000 ₫ (trước 07/12/2026 đọc thành 60 ₫).
+    await userEvent.type(screen.getByLabelText('Cost per share (₫)'), '60,000');
     await userEvent.click(screen.getByRole('button', { name: 'Add to portfolio' }));
 
     // 1.500 × 60.000 ₫ = 90.000.000 ₫.

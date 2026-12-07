@@ -1349,8 +1349,8 @@ export const TIET_KIEM_MUC_TIEU: FormulaModule = {
         0.1,
         {
           description: {
-            vi: 'Lợi suất bình quân mỗi năm bạn kỳ vọng cho các khoản đã góp, lãi nhập gốc hằng tháng.',
-            en: 'The average yearly return you expect on the money set aside, with interest added to the balance every month.',
+            vi: 'Lợi suất bình quân mỗi năm bạn kỳ vọng cho các khoản đã góp, lãi nhập gốc hằng tháng. Đây là lãi suất danh nghĩa theo năm: màn chia cho 12 rồi ghép từng tháng, nên lãi thực nhận trong một năm cao hơn con số nhập một chút.',
+            en: 'The average yearly return you expect on the money set aside, with interest added to the balance every month. This is a nominal yearly rate: the screen divides it by 12 and compounds month by month, so the interest actually earned over a year is slightly higher than the figure entered.',
           },
         },
       ),

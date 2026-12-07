@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { summarisePortfolio, valueHoldings } from './portfolio';
+import { loCuaMa, summarisePortfolio, tongHopLo, valueHoldings } from './portfolio';
 import type { Holding } from './portfolio';
 
 const PRICES = new Map([
@@ -333,5 +333,56 @@ describe('ba trạng thái của bảng thị giá', () => {
 
     expect(summary.totalValue.value).toBe(50_000_000);
     expect(summary.gain.value).toBe(11_000_000);
+  });
+});
+
+describe('nhiều lô mua của một mã (07/12/2026)', () => {
+  const lots = [
+    { quantity: 100, costPrice: 50_000, buyDate: '2025-01-02' },
+    { quantity: 100, costPrice: 50_000, buyDate: '2025-07-02' },
+  ];
+
+  it('tongHopLo: tổng số lượng, giá vốn gia quyền, ngày sớm nhất; rỗng thì null', () => {
+    expect(tongHopLo(lots)).toEqual({ quantity: 200, costPrice: 50_000, buyDate: '2025-01-02' });
+    expect(tongHopLo([])).toBeNull();
+    expect(
+      tongHopLo([
+        { quantity: 100, costPrice: 60_000, buyDate: '' },
+        { quantity: 300, costPrice: 80_000, buyDate: '2025-03-01' },
+      ]),
+    ).toEqual({ quantity: 400, costPrice: 75_000, buyDate: '2025-03-01' });
+  });
+
+  it('loCuaMa: mã không ghi lô thì chính nó là một lô', () => {
+    expect(loCuaMa(holding())).toEqual([
+      { quantity: 500, costPrice: 78_000, buyDate: '2025-01-02' },
+    ]);
+  });
+
+  it('XIRR đọc từng lô: lô mua muộn nên lợi suất năm cao hơn bản gộp ở ngày sớm nhất', () => {
+    const prices = new Map([['FPT', 100_000]]);
+    const gop = holding({ quantity: 200, costPrice: 50_000, buyDate: '2025-01-02', beta: null });
+    const nhieuLo = { ...gop, lots };
+
+    const a = summarisePortfolio([gop], prices, '2026-01-02').xirr.value;
+    const b = summarisePortfolio([nhieuLo], prices, '2026-01-02').xirr.value;
+
+    expect(a).toBeCloseTo(100, 0);
+    expect(b ?? 0).toBeCloseTo(143.4, 0); // 5(1+r) + 5(1+r)^0,5 = 20 (tính tay)
+  });
+
+  it('một lô thiếu ngày thì XIRR báo thiếu và nêu mã, không tính trên nửa số lô', () => {
+    const prices = new Map([['FPT', 100_000]]);
+    const h = {
+      ...holding({ quantity: 200, costPrice: 50_000, beta: null }),
+      lots: [
+        lots[0] as (typeof lots)[number],
+        { ...(lots[1] as (typeof lots)[number]), buyDate: '' },
+      ],
+    };
+    const rate = summarisePortfolio([h], prices, '2026-01-02').xirr;
+    expect(rate.value).toBeNull();
+    expect(rate.warning?.code).toBe('INCOMPLETE_INPUT');
+    expect(rate.warning?.message.vi).toContain('FPT');
   });
 });

@@ -89,11 +89,11 @@ describe('dưới 1024px: hộp thoại nổi giữa, gọn lại', () => {
    * Nút cao 28px, vùng chạm 44px vẫn của `.sm::after` nhô 8px trên dưới — vừa đúng 8px đệm của dòng,
    * nên vùng chạm của nút này không lấn sang dòng bên cạnh.
    */
-  it('nút "Nạp" và nút sang kho lớn 28px, chữ 12px; vẫn là nút sm (giữ vùng chạm 44px)', () => {
-    const nut = luat(DT, '.item > button,\n  .browse > button');
+  it('nút "Nạp" 28px, chữ 12px; vẫn là nút sm (giữ vùng chạm 44px)', () => {
+    const nut = luat(DT, '.item > button');
     expect(nut).toMatch(/min-height:\s*28px;/);
     expect(nut).toMatch(/font-size:\s*var\(--text-xs\);/);
-    expect(TSX.match(/size="sm"/g)?.length).toBe(2);
+    expect(TSX.match(/size="sm"/g)?.length).toBe(1);
   });
 
   /*
@@ -122,7 +122,7 @@ describe('dưới 1024px: hộp thoại nổi giữa, gọn lại', () => {
 
   it('khối điện thoại đứng sau các luật gốc nó đè', () => {
     const khoi = CSS.lastIndexOf('@media screen and (max-width: 1023.98px)');
-    for (const goc of ['.item {', '.name {', '.meta {', '.result {', '.browse {']) {
+    for (const goc of ['.item {', '.name {', '.meta {', '.result {']) {
       expect(CSS.indexOf(goc), goc).toBeLessThan(khoi);
     }
   });

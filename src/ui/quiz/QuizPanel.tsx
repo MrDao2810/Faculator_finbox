@@ -16,7 +16,7 @@ import type { QuizBodyProps } from './QuizBody';
  * size` thì vốn đã đỏ sẵn — không việc gì gánh thêm cho lượt tải đầu.
  */
 
-const QuizBody = dynamic(async () => (await import('./QuizBody')).QuizBody);
+const QuizBody = dynamic(async () => (await import('./QuizTre')).QuizTre);
 
 export type QuizPanelProps = QuizBodyProps;
 

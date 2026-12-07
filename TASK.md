@@ -4,6 +4,103 @@
 
 Theo dõi tiến độ theo bảng Estimate WBS v7. Mỗi đợt một mục.
 
+## Lộ trình phát triển sau 07/12/2026
+
+**Trạng thái: kế hoạch đã duyệt, đang ở Đợt 0.** Kế hoạch đầy đủ: `C:\Users\daoqu\.claude\plans\vi-t-plan-c-c-b-c-quizzical-toucan.md`.
+Tám đợt: 0 chốt việc dở · 1 gỡ chặn v0.1 về nội dung (samples, bình duyệt, REVIEW-3) · 2 đưa `size` về xanh · 3 kiểm
+thử còn thiếu (L1, ma trận giao diện, máy thật) · 4 mở rộng bài tập/FAQ · 5 tính năng (sao lưu danh mục, Cài đặt, đăng
+nhập Finbox) · 6 dọn nợ kỹ thuật · 7 phát hành (tên miền, CI đủ chuỗi).
+
+- Đợt 0, mục 1: test phần nhiều lô xanh (4 file, 260 ca). `format:check` đỏ ở `src/core/formulas/risk-ratios.ts`, file
+  đang được sửa song song ngoài phiên này (cùng `performance.ts`, `hoi-dap/items/*`, `vi-du/items.ts`), chưa đụng.
+- **Đợt 0, kiểm (07/12/2026):** cây gồm phần nhiều lô + các mục REVIEW-3 của phiên kia. `npm run check` xanh (235 file,
+  5877 ca); build trên bản sao (copy thật `node_modules`): `verify:static` 58/58, `check:chrome` 206/206, `size` đỏ như
+  baseline (trang chi tiết 211–241 kB, `/danh-muc/` 186,7 kB). Còn: xem bằng mắt G5/G10/G11, hai câu chờ quyết về lô.
+- **Đợt 6, phần làm được ngay (07/12/2026), xong:**
+  - Gỡ `StatTile` (`.tsx`, `.module.css`, export ở `ui/result/index.ts`, ca ghim trong `result-card.test.ts`, khoá
+    `stat.eyebrow`).
+  - Gỡ lối "Tìm mã khác / Danh sách {n} mã khác →" của `PresetSheet` (prop `onBrowseMarket`, `marketAsOf`, phần đếm
+    `ticker-coverage`, CSS `.browse`, khoá `preset.browseMarket*`, 5 ca test; ca "không còn lối rẽ" giữ lại). Không màn
+    nào truyền hai prop này từ 09/11/2026. `ticker-coverage` vẫn dùng ở `TickerPickerSheet`.
+  - Gỡ dạng nút "‹ Quay lại" của `BottomSheet` (prop `dismiss`, CSS `.back`, khoá `sheet.back`).
+  - Sửa: ô "Giá vốn" ở EN đọc `60,000` thành 60 ₫ → nay 60.000 ₫ (`englishNumberToVi(…, '₫')` trong `PortfolioScreen`
+    `submit`), ca test EN mở rộng.
+  - Giữ lại có lý do: `SliderInput` (vẫn được `VariableField` gọi cho ô kiểu slider, chưa phải mã chết);
+    `TabBar orientation="vertical"` (dạng `responsive` dùng chung luật của nó).
+  - `npm run check`: một ca `huong-dan.test.ts` đỏ khi chạy cả bộ (quá giờ lúc máy tải), chạy riêng 12/12 xanh.
+- **Đợt 2, đo (07/12/2026), chờ quyết:** trang phí lưu ký 211 kB = framework ~104 + từ điển/layout/webpack ~23 + chunk
+  màn chi tiết 41,8 + nhóm công thức 11,3 + chunk giao diện nhỏ ~31. Về 180 kB phải bớt ~31 kB trên MỌI trang chi
+  tiết; tách bộ ví dụ 250 phiên (~13 kB) chỉ giúp 35 trang chuỗi. Cần chủ dự án chọn: nâng cổng, hay tái cấu trúc
+  màn chi tiết (khối dưới màn gập nạp trễ).
+- **Đợt 2, tái cấu trúc màn chi tiết (07/12/2026), phần không đổi màn: xong; phần còn lại chờ quyết.**
+  - Phát hiện khi đo bằng source map trên bản sao: `next/dynamic` với `ssr: true` KHÔNG bớt First Load JS. Khối nào
+    có trong HTML tĩnh thì Next nạp sẵn chunk của nó để hydrate (chunk bài tập ~5 kB nằm trên mọi trang dù đã sau
+    `QuizPanel`). Chỉ phần KHÔNG có trong HTML tĩnh (hiện sau một thao tác) mới đẩy ra được bằng `ssr: false`.
+  - Bài tập: tách `QuizBody.tsx` thành `QuizCard.tsx` (thẻ trên trang, có `QuizKhung` ghép thẻ với popup) và
+    `QuizPopup.tsx` (mọi trạng thái làm bài, mở khi bấm, nhận `lanBatDau`). `QuizBody` ghép tĩnh (test dùng);
+    `QuizTre.tsx` ghép với popup `dynamic(ssr: false)`, `QuizPanel` trỏ vào nó. Hành vi không đổi.
+  - Khung "?" (`GuideHintPanel` + `GuideBody`): `dynamic(ssr: false)` trong `FormulaDetail.tsx`.
+  - `useTickerList` (module `'use client'`) rời barrel `@/application`, sang `@/application/use-ticker-list`: layout
+    (server) import barrel, Next gom mọi module `'use client'` gặp trước khi tree-shake, nên khách Finbox và kho danh
+    sách mã (~3,3 kB) nằm trên MỌI trang, kể cả `/`. Ghi luật vào docblock barrel.
+  - `VariableField`: `SliderInput`, `Toggle`, `RadioGroup` qua `next/dynamic` (Registry: 0 công thức dùng ba loại).
+  - Đo (bản sao, `npm run size`): phí lưu ký 211,0 → 199,1 kB; `pe` 255,3 → 243,4; `beta` 264,7 → 252,9;
+    `/danh-muc/` 186,6 → 187,5 (chia chunk khác đi). Kiểm: `verify:static` 59/59, `check:chrome` 206/206.
+  - Còn đỏ 112 trang: 65 trang > 240 kB, 38 trang 220–240, 3 trang 200–220, 6 trang 180–200. Phần lớn nhất là
+    chunk biểu đồ 36,4 kB gzip (gom MỌI loại hình: đường, cột, vành khuyên, phân tán, thang đo, histogram,
+    thác nước), nạp sẵn ở mọi trang có biểu đồ vì biểu đồ dựng vào HTML tĩnh.
+  - Chờ chủ dự án chọn: (a) tách renderer biểu đồ theo loại bằng `next/dynamic` (~10 kB, màn không đổi, phải sửa
+    nhiều ca `charts.test.tsx` sang chờ bất đồng bộ); (b) đưa biểu đồ ra khỏi HTML tĩnh (`ssr: false` + khung giữ
+    chỗ, −36 kB, biểu đồ hiện sau khi trang tải: thấy được); (c) khối tĩnh Ví dụ/FAQ/Giải thích thành server
+    component (~6 kB, cần cách in hai ngôn ngữ); (d) nâng cổng. Chưa làm: tấm Lưu nạp trễ (~1,5 kB) vì phải sửa 9 ca
+    test ở vùng lưu XIRR mà phiên song song đang sửa.
+- **Đợt 1, bộ mẫu số thật (07/12/2026), xong, chờ chủ dự án xem:** chủ dự án chọn "Thay bằng số thật".
+  - `scripts/gen-preset-bars.mjs` (mới, `npm run gen:preset-bars`, chạy tay, cần mạng): 248 phiên thật của 27 mã từ
+    VNDirect api-finfo (giá chưa điều chỉnh, khối lượng khớp lệnh) và VN-Index từ dchart, cùng một dãy ngày
+    09/09/2025 → 08/09/2026. Sinh `src/data/preset-bars.generated.ts` (~69 kB gzip) và `vn-index-bars.generated.ts`.
+    3 phiên giá đóng cửa ATC nằm ngoài cao/thấp của phiên khớp liên tục: nới cao/thấp cho bao giá mở/đóng, có đếm.
+  - `samples.ts` đọc giá thật, bỏ PRNG, `isDraft: false`. Giá phiên cuối là giá ĐÓNG CỬA VNDirect, không phải
+    `priceVnd` Finbox (đọc lúc 11:36 giữa phiên): 22/27 mã lệch vài trăm ₫, danh sách trong docblock file sinh.
+  - Tách phần nhẹ `src/data/sample-light.ts` (VN-Index chỉ giá đóng, khuôn mã `SAMPLE_SHAPE_PRESET`,
+    `seriesMatchesVnIndex()`) cho màn chi tiết; giá 27 mã chỉ nạp trễ qua `import('@/application/sample-presets')`
+    khi bấm "Nạp mẫu" ở `/du-lieu/`.
+  - Beta: ghi chú `detail.draftMarketSeries` nay hiện khi ngày của chuỗi đang dùng KHÔNG khớp đuôi VN-Index (Beta ghép
+    theo vị trí), thay cho "VN-Index là số dựng".
+  - Test đảo có chủ đích: `provider.test.ts` (không mã nào là bản thảo, giá thật nhất quán cao/thấp, HPG 08/09/2026
+    đóng 21.850), `preset-inputs.test.ts` (giá vào lệnh là số thật, không công thức nào còn ô nhận giá dựng),
+    `FormulaDetail.test.tsx` (3 ca ghi chú Beta theo ngày).
+  - `verify:static` thêm check "giá thật của bộ mẫu nằm ở chunk nạp trễ": dấu là `v:[` + hai khối lượng đầu (Terser
+    viết lại số tròn và số lớn nên dãy dài hơn không còn nguyên văn).
+  - Kiểm: `npm run check` xanh (ca hướng dẫn đỏ ngẫu nhiên khi máy tải, chạy riêng xanh); bản sao: `verify:static`
+    59/59, `check:chrome` 206/206, `size`: trang chi tiết không đổi (phí lưu ký 211,0 kB), `/du-lieu/` vẫn dưới cổng.
+  - Còn của Đợt 1 (cần chủ dự án): bình duyệt 111 diễn giải + bản EN hướng dẫn, các mục REVIEW-3 còn chờ, khớp ví dụ
+    của 11 receiver chuỗi.
+
+## Các mục chờ duyệt của đợt kiểm thử lại: chủ dự án giao tự chọn phương án (07/12/2026)
+
+**Trạng thái: code + test xong, chờ chủ dự án xác nhận.** `npm test` 5876 pass (một ca hướng dẫn đỏ ngẫu nhiên khi chạy cả bộ vì máy tải, chạy riêng xanh), lint, typecheck, format xanh. Chưa build lại, chưa chạy `check:chrome`.
+
+- **R8 Treynor (đổi số):** ví dụ dùng beta bằng 1 của chính VN-Index thay cho beta 0,9043 của FPT: 6,61 → 5,98 %/năm (5,9818). Sửa tiêu đề, ghi chú, nguồn, Thay số (`vi-du/items.ts`, bỏ link FPT dùng để hồi quy beta), FAQ.
+- **R19 Tổng lợi suất tái đầu tư (đổi số):** g của VN-Index tính theo số ngày thật (30/09/2024 → 28/08/2026 = 697 ngày, quy năm 365): 19,29 → 20,27%/năm. Kết quả 176,65 → 188,20%, phần giá tăng 141,56 → 151,64%, sau thuế cổ tức 174,8 → 186,28%. Chọn số ngày thật thay vì "2 năm tròn" (19,27%) để người tính lại bằng tay ra đúng số.
+- **R7 Graham, R11 lãi danh nghĩa, R20 ROC (chỉ chữ):** R7 mô tả ô EPS nói Graham gốc dùng EPS bình quân 3 năm, ô nhận đúng số nhập. R11 mô tả ô lãi suất của `tiet-kiem-muc-tieu` và `so-ky-dca` nói đây là lãi danh nghĩa chia 12 rồi ghép tháng. R20 thêm một dòng nguồn nói dạng tỷ số quanh 100 và dạng % quanh 0 là một đường lệch 100 điểm (chưa tra được sách Murphy, không đổi phép tính).
+- **XIRR không lưu được:** bảng dòng tiền người dùng đã điền dở thì cho lưu (`daNhapBangDongTien` trong `FormulaDetail.tsx`, bản lưu cất kết quả null và bảng nguyên vẹn); bảng còn trống thì vẫn khoá. Đảo một ca test cũ ("không nạp mã … vẫn khoá"). Nếu chủ dự án muốn giữ luật 25/11 chặt hơn, bỏ biến này là hoàn nguyên.
+- **R9 Tỷ số thông tin: KHÔNG làm.** Đổi chuẩn từ một con số sang chuỗi VN-Index là đổi hợp đồng nhập liệu (bỏ ô `benchmarkReturn`, hỏng bản lưu cũ, ví dụ VN-Index so với chính nó cho độ lệch 0). `note` của spec đã nói rõ đây là bản rút gọn.
+- **`size` đỏ: KHÔNG làm.** Nâng cổng lên 200 kB không làm xanh (trang chi tiết 211–246 kB); tách `example.dataset` thành `import()` (~13 kB) chạm các file nhóm chuỗi mà phiên khác đang sửa.
+- File đổi: `risk-ratios.ts`, `performance.ts`, `personal.ts`, `planning.ts`, `valuation-multiples.ts`, `technical-trend.ts`, `vi-du/items.ts`, `hoi-dap/items/{risk-ratios,performance}.ts`, `FormulaDetail.tsx` + test.
+
+## Danh mục: thêm nhiều lô mua cho cùng một mã (07/12/2026)
+
+**Trạng thái: code + test xong, chờ chủ dự án xác nhận.** Báo lỗi: "Không thêm được cùng một mã lần thứ hai, nên không ghi được nhiều lô mua" (Thêm mới > Chọn mã > FPT: nút Chọn khoá, nhãn "Đã có"). Đảo quyết định 10/10/2026; hướng đã chọn: một dòng/mã, mỗi lần mua là một lô có ngày và giá riêng.
+
+- `src/core/portfolio.ts`: `HoldingLot`, `Holding.lots?`, `tongHopLo()`, `loCuaMa()`; XIRR và kiểm ngày đọc từng lô.
+- `src/application/portfolio-store.ts`: `parseLots`, `addHolding` thêm lô (không cộng dồn im lặng), `removeLot`, `MAX_LOTS`, `updateHolding` không xoá lô của mã nhiều lô; export qua `index.ts`.
+- `src/app/danh-muc/PortfolioScreen.tsx` + `.module.css`: sheet chỉ khoá mã chờ; câu báo "thêm một lô mua mới", nhãn nút "Thêm lô mua"; Sửa mã nhiều lô hiện danh sách lô có nút X; lỗi đủ `MAX_LOTS`.
+- i18n vi/en: `portfolio.lotNote`, `formAddLot`, `formAddLotOpen`, `lotsTitle`, `lotRemove`, `errFullLots`.
+- Test: `portfolio.test.ts` (tổng hợp, XIRR theo lô tính tay 143,4%), `portfolio-store.test.ts`, `PortfolioScreen.test.tsx` (ca tái hiện của tester, 3 ca cũ về khoá được đảo).
+- CLAUDE.md: đoạn "A ticker already in the portfolio…" viết lại.
+
+**Còn lại:** chưa chạy `check:chrome` (cần build trên bản sao vì dev giữ :3000); cột "Ngày mua" của bảng vẫn hiện ngày sớm nhất, chưa ghi "N lô"; sửa số của riêng một lô = bỏ lô rồi thêm lại.
+
 ## Kiểm thử lại 111 công thức - Pha 0: đường chuẩn (01/12/2026)
 
 **Trạng thái: xong Pha 0, chưa sang Pha 1.** Kế hoạch: `C:\Users\daoqu\.claude\plans\vi-t-plan-cho-vi-c-snuggly-aurora.md`. Chưa đổi file nào của dự án.

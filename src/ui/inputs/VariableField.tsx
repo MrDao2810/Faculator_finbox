@@ -1,15 +1,24 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
 
 import type { ControlType, Level, VariableSpec } from '@/application';
 
 import { ButtonGroup } from './ButtonGroup';
 import { NumberInput } from './NumberInput';
-import { RadioGroup } from './RadioGroup';
 import { SelectInput } from './SelectInput';
-import { SliderInput } from './SliderInput';
-import { Toggle } from './Toggle';
+
+/*
+ * Ba điều khiển KHÔNG công thức nào còn khai báo (07/12/2026, đếm trên Registry: 0 `slider`, 0
+ * `toggle`, 0 `radio` — `sliderVar()` trả ô số từ 16/11/2026) đi qua `next/dynamic`. Import tĩnh
+ * thì chúng nằm trên lượt tải đầu của 111 trang chi tiết (~1,8 kB gzip, đo trên bản build) dù không
+ * trang nào vẽ. Với `next/dynamic` (giữ `ssr` mặc định), chunk chỉ được nạp sẵn ở trang thật sự dựng
+ * chúng lúc build, nên một công thức mới khai báo lại `slider` vẫn ra đúng HTML và hydrate đúng.
+ */
+const SliderInput = dynamic(async () => (await import('./SliderInput')).SliderInput);
+const Toggle = dynamic(async () => (await import('./Toggle')).Toggle);
+const RadioGroup = dynamic(async () => (await import('./RadioGroup')).RadioGroup);
 
 export interface VariableFieldProps {
   spec: VariableSpec;

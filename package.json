@@ -30,6 +30,8 @@
     "gen:ticker-coverage": "node scripts/gen-ticker-coverage.mjs",
     "//gen:ticker-names-en": "Chạy TAY, cần mạng: tên tiếng Anh của mọi mã Finbox cho chế độ EN, lấy từ VNDirect (api-finfo). Không nằm trong npm run check/CI.",
     "gen:ticker-names-en": "node scripts/gen-ticker-names-en.mjs",
+    "//gen:preset-bars": "Chạy TAY, cần mạng: 248 phiên giá thật của bộ mẫu và VN-Index, lấy từ VNDirect (api-finfo, dchart). Không nằm trong npm run check/CI.",
+    "gen:preset-bars": "node scripts/gen-preset-bars.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm run test",

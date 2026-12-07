@@ -40,10 +40,19 @@ The remaining work plan lives in the external "WBS v7" estimate and the SRS, ref
 the code by requirement IDs (FR-xx, NFR-xx, CON-xx, LDR-xx, WF-xx wireframe screens). Progress log:
 `TASK.md` — newest entry first.
 
-**What blocks v0.1 is content, not code**, and two items remain: `src/data/samples.ts` is
-fabricated (seeded PRNG, `isDraft: true` — never remove those draft markers while the numbers are
-invented; three tests pin the flag), and the 111 explanations have not been peer-reviewed. The
-third item is closed — the 7 tax/fee constants were checked against the source legal texts and
+**What blocks v0.1 is content, not code**, and one item remains: the 111 explanations have not
+been peer-reviewed. **`src/data/samples.ts` is real data since 07/12/2026** (the owner chose "thay
+bằng số thật"): fundamentals from Finbox as before, and the 248 price sessions of all 27 sample tickers
+plus the VN-Index from VNDirect (`npm run gen:preset-bars`, by hand, network; unadjusted prices,
+matched volume, one shared date run `PRESET_BAR_DATES` ending 08/09/2026). `isDraft` is `false` and
+three tests were inverted on purpose. Two things are easy to break: (1) the stock prices are ~69 kB
+gzip (`preset-bars.generated.ts`), so `samples.ts` / `SAMPLE_DATA` may only be reached lazily (the
+`/du-lieu/` "Nạp mẫu" button `import()`s `@/application/sample-presets`); the detail screen reads the
+LIGHT half instead (`src/data/sample-light.ts`: VN-Index closes 2 kB, a shape preset for "can a ticker
+fill a field", `seriesMatchesVnIndex()`), and `verify:static` fails if any page preloads the price
+chunk; (2) the last close is VNDirect's closing price, not Finbox's `priceVnd` (read at 11:36 mid-session,
+22/27 tickers differ). `detail.draftMarketSeries` now shows on Beta only when the loaded series' dates do
+not line up with the VN-Index (Beta pairs by position). The third item is closed — the 7 tax/fee constants were checked against the source legal texts and
 signed off on 17/08/2026, so `schedules.ts` no longer carries a draft label; `src/core/market/README.md`
 keeps the evidence trail and names the three constants most likely to expire next.
 
@@ -319,6 +328,15 @@ and what is easy to break:
 - **`xirr()` lives in `src/core/xirr.ts`**, re-exported by `formulas/returns.ts`: `/danh-muc/` imported it from the
   group file and shipped the spec of the whole group (9,7 kB gzip). `how-to.test.ts` now also reads helper functions
   a group file imports from a sibling module (`../xirr`), so a `calcEvidence` snippet may live there.
+- **`next/dynamic` with the default `ssr: true` does NOT shrink First Load JS for a block that is in the static
+  HTML** (measured 07/12/2026 with source maps): Next preloads the chunk of every dynamic component rendered at
+  build time, so it can hydrate. The quiz chunk sat on every detail page behind `QuizPanel` for that reason. Only a
+  part that appears AFTER an action can leave the first load, with `ssr: false`: the quiz popup (`QuizPopup`, behind
+  `QuizTre`; the page card is `QuizCard`), the "?" guide panel (`GuideHintPanel` in `FormulaDetail`). A control no
+  page renders at build time (`SliderInput`, `Toggle`, `RadioGroup` in `VariableField`) can stay `ssr: true`.
+  And **no `'use client'` module may be re-exported from the `@/application` barrel**: the root layout (server)
+  imports the barrel and Next collects every client module it meets before tree-shaking, so `useTickerList` there
+  put the Finbox client on every page (now `@/application/use-ticker-list`).
 - `verify:static` holds all of it: no detail page mentions `app/cong-thuc/page-`, `pe`'s chunks carry no
   `rsi-wilder`/`ty-so-sharpe` code, and the English dictionary is one chunk no HTML references.
 
@@ -953,23 +971,23 @@ Two rules about the form and the picker, unchanged by the redesign:
     follows, grey; from 1024px both stay bordered chips beside the name). ETF rows ~50px with the name on one
     line at 390 and 430 (two at most at 360); rows without a label stay 40px. Both screens' pickers follow
     (same component). `ticker-picker-css.test.ts` pins it.
-- **A ticker already in the portfolio cannot be added again** (10/10/2026). `TickerPickerSheet`
-  locks the "Chọn" button of every code in `heldCodes` and the "đã có" label beside it is the
-  button's `aria-describedby`; the second lock reason (no fundamentals, 06/10) stacks, so the
-  attribute is a **list** of ids. This reverses the earlier fix for the same complaint, and the
-  reversal is the point: re-adding a held code made `addHolding()` **merge** quantities and
-  recompute the average cost — correct behaviour ("buying more"), but it used to happen silently,
-  so the screen explained it in words instead (a note under the ticker field, plus "Cộng thêm"
-  labels on the sheet row and the submit button). The owner: _"mã nào đã thêm rồi thì không cho
-  thêm nữa chứ không phải hiển button 'Cộng thêm' làm gì"_. So the cure moved from prose to a
-  closed door, and `portfolio.mergeNote`, `portfolio.formMerge`, `portfolio.formMergeOpen` and
-  `ticker.pickHeld` are all gone (tombstones in `vi.ts`), as is `mergingInto` — `submitLabel`'s
-  table is 2×2 now. `addHolding()` still merges and is now the only place that does, so bringing a
-  held code back into the add form means rebuilding the submit label in the same round. Two knock-on
-  facts: changing a held holding's numbers is reachable **only** through the row's Sửa button, and
-  the add form's code never has a quote (`quotes` holds held codes only), so `hasPrice` reads a
-  missing quote as "don't know" rather than "no price" — otherwise every add would hide 8 formulas
-  under a sentence claiming a lookup that never happened.
+- **A ticker already in the portfolio CAN be added again, as a new BUY LOT (07/12/2026), reversing the
+  10/10/2026 lock.** A tester reported "không ghi được nhiều lô mua": the picker's "Chọn" of a held
+  code was locked ("Đã có"), so a second purchase meant averaging the cost by hand and losing each
+  lot's date. The 10/10 lock existed because `addHolding()` merged silently; the owner chose the
+  other cure this time: **one row per ticker, but each purchase is a lot with its own date and
+  price.** `Holding.lots` (optional, `HoldingLot` in `core/portfolio.ts`) holds the lots, and
+  `quantity` / `costPrice` / `buyDate` stay as the DERIVED totals (`tongHopLo()`: sum, weighted
+  average cost, earliest date), so valuation, weight, sort and beta read nothing new. Only XIRR reads
+  lot by lot (`loCuaMa()`), including the missing/future-date checks. No `lots` (every pre-07/12
+  save) or one lot means the old shape; the key `ffb.portfolio.v1` did not change.
+  Rules: the picker locks only **pending** codes now (`heldCodes` prop = the pending set; a pending
+  code has no lot, its path is the row click), the add form says "{code} đã có … thêm một lô mua mới"
+  and the button reads "Thêm lô mua" / "Thêm lô và mở công thức" (`themLo`), never silent merging;
+  Sửa on a multi-lot holding hides the three total fields and lists the lots with an X each
+  (`removeLot()`), because overwriting the totals would erase the dates; one lot left drops
+  `lots`. `MAX_LOTS` = 50 per ticker (`portfolio.errFullLots`). Changing a single lot's figures
+  is: remove it, add it again. Do not bring the silent merge or the lock back without asking.
 
 **Tickers brought in from a Finbox watchlist are "pending" rows of the Mã table, kept in a SECOND store**
 (13/10/2026). The owner wants the tickers a user saved in their Finbox account to land in `/danh-muc/`, and

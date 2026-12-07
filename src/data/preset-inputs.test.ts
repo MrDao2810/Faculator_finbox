@@ -135,18 +135,28 @@ describe('số cổ phiếu — hai khoá, hai đơn vị', () => {
    * `presetInputs()` VẪN điền (bộ mẫu bày ra tình huống "mua đầu kỳ, bán phiên gần nhất"),
    * `presetRealKeys()` thì không — và giao diện chỉ được gắn nhãn theo cái thứ hai.
    */
-  it('bộ mẫu bản thảo: chân giá vào ĐƯỢC điền nhưng KHÔNG tính là số thật của mã', () => {
+  /*
+   * ĐẢO ngày 07/12/2026: 248 phiên của bộ mẫu là giá thật (VNDirect), nên `bars[0].close` là giá đóng
+   * cửa thật của phiên đầu, không còn là phiên dựng. Cờ `synthetic` chỉ bật cho bộ `isDraft`.
+   */
+  it('bộ mẫu số thật: chân giá vào là giá đóng cửa thật của phiên đầu, tính là số thật của mã', () => {
     const hpr = moduleOf('hpr').spec;
 
-    expect(FPT.isDraft).toBe(true);
-    // Vẫn có số để tính — ô không bị bỏ trống.
+    expect(FPT.isDraft).toBe(false);
     expect(presetInputs(FPT, hpr).startPrice).toBe(FIRST_CLOSE);
 
     const real = presetRealKeys(FPT, hpr);
-    expect(real.has('startPrice')).toBe(false);
-    // Chân giá HIỆN TẠI thì thật: `makeBars()` neo đúng phiên cuối vào thị giá thật.
+    expect(real.has('startPrice')).toBe(true);
     expect(real.has('endPrice')).toBe(true);
     expect(real.has('dividend')).toBe(true);
+  });
+
+  it('bộ bản thảo (isDraft) thì chân giá vào vẫn ĐƯỢC điền nhưng KHÔNG tính là số thật', () => {
+    const nhap = { ...FPT, isDraft: true };
+    const hpr = moduleOf('hpr').spec;
+
+    expect(presetInputs(nhap, hpr).startPrice).toBe(FIRST_CLOSE);
+    expect(presetRealKeys(nhap, hpr).has('startPrice')).toBe(false);
   });
 
   it('preset LIVE (1 phiên, không phải bản thảo) thì mọi ô điền được đều là số thật', () => {
@@ -163,22 +173,15 @@ describe('số cổ phiếu — hai khoá, hai đơn vị', () => {
    * Quét toàn Registry để con số này không lặng lẽ phình ra: mỗi công thức lọt vào đây là một màn
    * hình có ô mang số dựng, và giao diện phải kể tên ô ấy trong dải "điền được N/M ô".
    */
-  it('đúng 7 công thức có ô nhận giá dựng — ghim lại để không ai thêm âm thầm', () => {
+  /* ĐẢO ngày 07/12/2026: bộ mẫu hết số dựng, nên danh sách rỗng; bảy mã cũ nay nhận giá thật. */
+  it('không công thức nào còn ô nhận giá dựng từ bộ mẫu — ghim lại để không ai thêm âm thầm', () => {
     const bip = FORMULA_MODULES.filter((formula) => {
       const dien = Object.keys(presetInputs(FPT, formula.spec));
       const that = presetRealKeys(FPT, formula.spec);
       return dien.some((key) => !that.has(key));
     }).map((formula) => formula.spec.id);
 
-    expect(bip.sort()).toEqual([
-      'co-lenh-rui-ro',
-      'gia-hoa-von',
-      'hpr',
-      'loi-nhuan-rong',
-      'loi-suat-quy-nam-theo-ngay',
-      'phi-giao-dich-mua',
-      'roi-rong',
-    ]);
+    expect(bip).toEqual([]);
   });
 
   it('vốn hoá nạp từ bộ mẫu ra đúng con số tính tay', () => {

@@ -9,7 +9,12 @@
  * Phần React (context, hook) KHÔNG nằm ở đây mà có đường dẫn riêng, để trang chạy phía
  * máy chủ như `sitemap.ts` không phải kéo theo React:
  *   @/application/preferences-context · @/application/use-online-status · @/application/use-list-params
- *   @/application/use-list-url-state · @/application/list-url-sync
+ *   @/application/use-list-url-state · @/application/list-url-sync · @/application/use-ticker-list
+ *
+ * Module 'use client' nào lọt vào đây là nằm trên lượt tải đầu của MỌI trang, vì layout (server)
+ * import barrel này và Next gom mọi module 'use client' nó gặp TRƯỚC khi tree-shake. Đo 07/12/2026:
+ * `useTickerList` re-export ở đây kéo khách Finbox và kho danh sách mã (~3,3 kB gzip) vào cả trang /
+ * lẫn 111 trang chi tiết; tách ra đường riêng thì hết.
  *
  * Khung "cách tính" của 111 công thức cũng có đường riêng, `@/application/how-to`, nhưng vì lý do
  * ngược lại: nó CHỈ được đọc lúc build (`page.tsx`), và xuất qua đây là đẩy toàn bộ chữ của nó vào
@@ -111,8 +116,14 @@ export {
 export type { FlowChain, FlowStep } from '@/core/flow-chain';
 
 // ── Danh mục cá nhân — WF-06 (gói 3.4.1) ────────────────────────────────────
-export type { Holding, HoldingValue, PortfolioSummary, PriceState } from '@/core/portfolio';
-export { summarisePortfolio, valueHoldings } from '@/core/portfolio';
+export type {
+  Holding,
+  HoldingLot,
+  HoldingValue,
+  PortfolioSummary,
+  PriceState,
+} from '@/core/portfolio';
+export { loCuaMa, summarisePortfolio, tongHopLo, valueHoldings } from '@/core/portfolio';
 
 // ── Phép tính đã lưu — tab "Công thức" của WF-06 ────────────────────────────
 export type { DisplayCalcNameInput, SuggestCalcNameInput } from '@/core/saved-calc-name';
@@ -218,6 +229,8 @@ export {
   PICK_COUNT,
   PRESET_CONTRACT_VERSION,
   SAMPLE_DATA,
+  SAMPLE_SHAPE_PRESET,
+  VN_INDEX_BARS,
   WF10_CODES,
   createStaticProvider,
   defaultPresetPicks,
@@ -227,6 +240,7 @@ export {
   presetFillableKeys,
   presetInputs,
   presetRealKeys,
+  seriesMatchesVnIndex,
 } from '@/data';
 
 // ── Số liệu thị trường lúc chạy — gói "Danh mục dùng số liệu thật" ──────────
@@ -248,7 +262,6 @@ export {
 } from '@/data';
 
 export type { TickerListStatus, UseTickerListResult } from './use-ticker-list';
-export { useTickerList } from './use-ticker-list';
 
 export type { CachedTickerList } from './ticker-list-store';
 export {
@@ -643,10 +656,12 @@ export {
 
 export {
   MAX_HOLDINGS,
+  MAX_LOTS,
   PORTFOLIO_KEY,
   addHolding,
   parseHoldings,
   removeHolding,
+  removeLot,
   serializeHoldings,
   updateHolding,
 } from './portfolio-store';

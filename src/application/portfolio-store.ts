@@ -8,7 +8,8 @@
  * đang giữ mã gì, bao nhiêu tiền. Không có tài khoản, không có backend, không gửi đi đâu.
  */
 
-import type { Holding } from '@/core/portfolio';
+import { tongHopLo } from '@/core/portfolio';
+import type { Holding, HoldingLot } from '@/core/portfolio';
 
 /** Đổi khoá khi cấu trúc đổi, để bản cũ trong máy không làm hỏng bản mới. */
 export const PORTFOLIO_KEY = 'ffb.portfolio.v1';
@@ -16,9 +17,31 @@ export const PORTFOLIO_KEY = 'ffb.portfolio.v1';
 /** Trần số mã. Danh mục cá nhân dài hơn thế thì màn một cột không còn đọc nổi. */
 export const MAX_HOLDINGS = 50;
 
+/** Trần số lô của MỘT mã — chặn một bản lưu hỏng phình vô hạn. */
+export const MAX_LOTS = 50;
+
 /** Số hữu hạn hay `null`. Thứ gì khác đều thành `null` chứ không thành 0. */
 function numberOrNull(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+/** Đọc mảng lô; lô nào thiếu số lượng hay giá hợp lệ thì bỏ. */
+function parseLots(value: unknown): HoldingLot[] {
+  if (!Array.isArray(value)) return [];
+  const lots: HoldingLot[] = [];
+  for (const item of value) {
+    if (typeof item !== 'object' || item === null) continue;
+    const record = item as Record<string, unknown>;
+    const quantity = numberOrNull(record.quantity);
+    const costPrice = numberOrNull(record.costPrice);
+    if (quantity === null || quantity <= 0 || costPrice === null || costPrice <= 0) continue;
+    lots.push({
+      quantity,
+      costPrice,
+      buyDate: typeof record.buyDate === 'string' ? record.buyDate.trim().slice(0, 10) : '',
+    });
+  }
+  return lots.slice(0, MAX_LOTS);
 }
 
 /**
@@ -61,15 +84,25 @@ export function parseHoldings(raw: string | null | undefined): Holding[] {
 
     const name = typeof record.name === 'string' ? record.name.trim().slice(0, 80) : '';
 
+    /*
+     * Các lô (07/12/2026): bỏ lô sai, không điền 0. Có từ hai lô hợp lệ thì ba số tổng hợp lấy từ
+     * lô (bản lưu không tự mâu thuẫn); còn một lô hay không lô nào thì coi như không có `lots`.
+     */
+    const lots = parseLots(record.lots);
+    const gop = lots.length >= 2 ? tongHopLo(lots) : null;
+
     clean.push({
       code,
       // Bản lưu cũ không có `name`; bỏ hẳn trường thay vì ghi chuỗi rỗng, để `?? code` ở màn
       // phân biệt được "chưa từng biết tên" với "tên rỗng".
       ...(name === '' ? {} : { name }),
-      quantity,
-      costPrice,
-      buyDate: typeof record.buyDate === 'string' ? record.buyDate.trim().slice(0, 10) : '',
+      quantity: gop?.quantity ?? quantity,
+      costPrice: gop?.costPrice ?? costPrice,
+      buyDate:
+        gop?.buyDate ??
+        (typeof record.buyDate === 'string' ? record.buyDate.trim().slice(0, 10) : ''),
       beta: numberOrNull(record.beta),
+      ...(gop === null ? {} : { lots }),
     });
 
     if (clean.length >= MAX_HOLDINGS) break;
@@ -95,9 +128,11 @@ export function serializeHoldings(holdings: ReadonlyArray<Holding>): string {
 /**
  * Thêm một mã.
  *
- * Mã đã có thì **cộng dồn số lượng và tính lại giá vốn bình quân** chứ không tạo dòng thứ hai:
- * mua thêm FPT là vẫn một khoản nắm giữ FPT, và hai dòng cùng mã sẽ làm tỷ trọng khó đọc.
- * Ngày mua giữ ngày sớm nhất — đó là lúc khoản đầu tư này bắt đầu, và XIRR cần đúng mốc đó.
+ * Mã đã có thì **thêm một LÔ mới** vào mã ấy (07/12/2026): vẫn một dòng trong bảng, nhưng mỗi lần
+ * mua giữ ngày và giá riêng của nó. Trước đó hàm này cộng dồn số lượng, bình quân giá vốn và chỉ
+ * giữ ngày sớm nhất — người dùng mất ngày từng lần mua và XIRR tính trên một mốc duy nhất.
+ * Ba số `quantity` / `costPrice` / `buyDate` của dòng là số TỔNG HỢP của các lô (`tongHopLo`).
+ * Quá `MAX_LOTS` lô thì từ chối im lặng, như trần số mã; màn chặn trước để nói được lý do.
  */
 export function addHolding(list: ReadonlyArray<Holding>, holding: Holding): Holding[] {
   const code = holding.code.trim().toUpperCase();
@@ -106,11 +141,22 @@ export function addHolding(list: ReadonlyArray<Holding>, holding: Holding): Hold
   const existing = list.find((item) => item.code === code);
   if (existing === undefined) {
     if (list.length >= MAX_HOLDINGS) return [...list];
-    return [...list, { ...holding, code }];
+    const { lots: _bo, ...rest } = holding;
+    return [...list, { ...rest, code }];
   }
 
-  const quantity = existing.quantity + holding.quantity;
-  const cost = existing.quantity * existing.costPrice + holding.quantity * holding.costPrice;
+  const oldLots: ReadonlyArray<HoldingLot> =
+    existing.lots !== undefined && existing.lots.length > 0
+      ? existing.lots
+      : [{ quantity: existing.quantity, costPrice: existing.costPrice, buyDate: existing.buyDate }];
+  if (oldLots.length >= MAX_LOTS) return [...list];
+
+  const lots: HoldingLot[] = [
+    ...oldLots,
+    { quantity: holding.quantity, costPrice: holding.costPrice, buyDate: holding.buyDate },
+  ];
+  const gop = tongHopLo(lots);
+  if (gop === null) return [...list];
 
   return list.map((item) =>
     item.code === code
@@ -119,18 +165,30 @@ export function addHolding(list: ReadonlyArray<Holding>, holding: Holding): Hold
           // Tên mới ghi đè tên cũ nếu lần thêm này có; bản lưu cũ chưa có tên thì nhờ đây mà
           // được điền vào, không phải xoá đi thêm lại.
           ...(holding.name === undefined ? {} : { name: holding.name }),
-          quantity,
-          costPrice: cost / quantity,
-          buyDate:
-            existing.buyDate !== '' &&
-            (holding.buyDate === '' || existing.buyDate < holding.buyDate)
-              ? existing.buyDate
-              : holding.buyDate,
+          ...gop,
+          lots,
           // Beta mới ghi đè beta cũ nếu có; không có thì giữ nguyên cái đang dùng.
           beta: holding.beta ?? item.beta ?? null,
         }
       : item,
   );
+}
+
+/**
+ * Bỏ một lô của một mã (theo vị trí). Còn một lô thì dòng trở lại dạng không có `lots`; mã chỉ có
+ * một lô (hoặc vị trí sai) thì trả bản sao nguyên vẹn — muốn bỏ cả mã thì dùng `removeHolding`.
+ */
+export function removeLot(list: ReadonlyArray<Holding>, code: string, index: number): Holding[] {
+  const target = code.trim().toUpperCase();
+  return list.map((item) => {
+    if (item.code !== target || item.lots === undefined || item.lots.length < 2) return item;
+    if (!Number.isInteger(index) || index < 0 || index >= item.lots.length) return item;
+    const lots = item.lots.filter((_, i) => i !== index);
+    const gop = tongHopLo(lots);
+    if (gop === null) return item;
+    const { lots: _cu, ...rest } = item;
+    return { ...rest, ...gop, ...(lots.length >= 2 ? { lots } : {}) };
+  });
 }
 
 /**
@@ -152,7 +210,22 @@ export function updateHolding(
   const target = code.trim().toUpperCase();
   if (!soLuongHopLe(next.quantity) || next.costPrice <= 0) return [...list];
 
-  return list.map((item) => (item.code === target ? { ...next, code: target } : item));
+  /*
+   * Mã nhiều lô không sửa bằng ba ô tổng hợp: ghi đè sẽ xoá ngày từng lô. Chỉ tên và beta đổi được;
+   * số lượng, giá, ngày sửa bằng cách bỏ lô rồi thêm lại.
+   */
+  return list.map((item) => {
+    if (item.code !== target) return item;
+    if (item.lots !== undefined && item.lots.length >= 2) {
+      return {
+        ...item,
+        ...(next.name === undefined ? {} : { name: next.name }),
+        beta: next.beta ?? null,
+      };
+    }
+    const { lots: _bo, ...rest } = next;
+    return { ...rest, code: target };
+  });
 }
 
 /** Bỏ một mã khỏi danh mục. */

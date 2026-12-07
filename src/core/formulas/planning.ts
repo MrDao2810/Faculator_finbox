@@ -1347,8 +1347,8 @@ export const SO_KY_DCA: FormulaModule = {
         0.1,
         {
           description: {
-            vi: 'Lợi suất bình quân năm kỳ vọng của kênh đầu tư.',
-            en: 'The expected average annual return of the investment channel.',
+            vi: 'Lợi suất bình quân năm kỳ vọng của kênh đầu tư. Đây là lãi suất danh nghĩa theo năm: màn chia cho 12 rồi ghép từng tháng, nên lợi suất thực nhận trong một năm cao hơn con số nhập một chút.',
+            en: 'The expected average annual return of the investment channel. This is a nominal yearly rate: the screen divides it by 12 and compounds month by month, so the return actually earned over a year is slightly higher than the figure entered.',
           },
         },
       ),

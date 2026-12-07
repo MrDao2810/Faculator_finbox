@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { normalizeVi, useTickerList } from '@/application';
+import { normalizeVi } from '@/application';
 import type { TickerRef } from '@/application';
+import { useTickerList } from '@/application/use-ticker-list';
 import { useCompanyName, useT } from '@/application/preferences-context';
 import type { TickerCoverage } from '@/application/ticker-coverage';
 import { Badge, BottomSheet, Button } from '@/ui/primitives';

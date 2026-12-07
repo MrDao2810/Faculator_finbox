@@ -37,9 +37,30 @@ describe('bộ số liệu mẫu', () => {
     }
   });
 
-  it('TẤT CẢ đều đánh dấu là bản thảo — chưa ai đối chiếu báo cáo thật (R-01)', () => {
-    expect(SAMPLE_PRESETS.every((p) => p.isDraft)).toBe(true);
-    expect(hasDraftData()).toBe(true);
+  /*
+   * ĐẢO ngày 07/12/2026: ca này ghim `isDraft: true` cho tới khi số liệu hết bịa. Từ ngày ấy cả số liệu
+   * cơ bản (Finbox) lẫn 248 phiên giá (VNDirect) đều là số thật — xem docblock `samples.ts`.
+   */
+  it('KHÔNG mã nào còn là bản thảo: số cơ bản và chuỗi giá đều là số thật (R-01)', () => {
+    expect(SAMPLE_PRESETS.some((p) => p.isDraft)).toBe(false);
+    expect(hasDraftData()).toBe(false);
+  });
+
+  it('giá thật: mỗi phiên thấp ≤ mở, đóng ≤ cao; mọi mã chung một dãy ngày, phiên cuối là giá đóng cửa', () => {
+    const ngay = SAMPLE_PRESETS[0]?.bars.map((bar) => bar.date).join();
+    for (const preset of SAMPLE_PRESETS) {
+      expect(preset.bars.map((bar) => bar.date).join(), preset.code).toBe(ngay);
+      for (const bar of preset.bars) {
+        const { open, high, low, close } = bar;
+        expect(open !== null && high !== null && low !== null, preset.code).toBe(true);
+        if (open === null || high === null || low === null) continue;
+        expect(low, `${preset.code} ${bar.date}`).toBeLessThanOrEqual(Math.min(open, close));
+        expect(high, `${preset.code} ${bar.date}`).toBeGreaterThanOrEqual(Math.max(open, close));
+      }
+    }
+    // HPG đóng cửa 21.850 ₫ phiên 08/09/2026 (VNDirect), đối chiếu tay lúc sinh file.
+    const hpg = SAMPLE_PRESETS.find((p) => p.code === 'HPG')?.bars.at(-1);
+    expect(hpg).toMatchObject({ date: '2026-09-08', close: 21_850 });
   });
 
   it('đủ 248 phiên, đúng con số ghi trên dòng mô tả', () => {
@@ -192,15 +213,18 @@ describe('hợp đồng dữ liệu mẫu có phiên bản (SW-05, LDR-05)', () 
   });
 });
 
-describe('chuỗi VN-Index tự nói ra mình là số tự dựng (FR-06)', () => {
+describe('chuỗi VN-Index tự nói ra mình có phải số tự dựng không (FR-06)', () => {
   /*
    * Cờ này là thứ duy nhất cho người dùng biết vế THỊ TRƯỜNG của phép hồi quy Beta là số bịa.
    * Chuỗi ấy luôn nằm sẵn trong `ctx.marketSeries` nên không có thao tác nào ("Nạp mẫu"…) để họ
    * nhận ra, khác hẳn bộ mẫu bốn mã.
    */
-  it('bộ đang dùng trong sản phẩm khai là bản thảo, vì VN_INDEX_BARS còn là PRNG', () => {
-    expect(SAMPLE_DATA.vnIndexIsDraft()).toBe(true);
-    expect(hasDraftMarketSeries()).toBe(true);
+  /* ĐẢO ngày 07/12/2026: `VN_INDEX_BARS` là VN-Index thật (VNDirect), không còn PRNG. */
+  it('bộ đang dùng trong sản phẩm KHÔNG còn khai bản thảo: VN_INDEX_BARS là số thật', () => {
+    expect(SAMPLE_DATA.vnIndexIsDraft()).toBe(false);
+    expect(hasDraftMarketSeries()).toBe(false);
+    // VN-Index đóng cửa phiên 08/09/2026 là một con số dương, cùng ngày với phiên cuối của bộ mẫu.
+    expect(VN_INDEX_BARS.at(-1)?.date).toBe('2026-09-08');
   });
 
   it('nguồn thật thì tắt được cờ ở đúng một chỗ, không phải sửa giao diện', () => {

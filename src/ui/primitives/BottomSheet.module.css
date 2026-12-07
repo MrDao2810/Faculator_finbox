@@ -235,7 +235,7 @@
  *
  * - Tiêu đề: căn giữa theo trục dọc, đệm 16px cả trên lẫn dưới. Nút X ăn lề âm 12px trên và dưới nên
  *   chỉ chiếm 20px, đúng một dòng tiêu đề, mà vùng chạm vẫn đủ 44px (nằm gọn trong 16px đệm). Đầu
- *   hộp 65 → 53px. Lề ngang của X không đổi, nên dạng "quay lại" (`.back`) vẫn đúng bên.
+ *   hộp 65 → 53px. Lề ngang của X không đổi.
  * - Thân: đệm trên 20 → 12px, bằng khoảng từ ô tìm xuống dòng đầu (`margin-bottom` của `.search`).
  *
  * Đổi cả nhóm `.panelCenter` chứ không riêng tấm chọn mã: ở khổ này chúng là ba hộp chồng lên nhau ở
@@ -286,14 +286,6 @@
   .close:hover {
     background: var(--color-sunken);
   }
-}
-
-/*
- * Dạng "quay lại": cùng nút ấy nhưng đứng ở mép TRÁI, nên lề âm phải đổi bên — giữ nguyên
- * `margin-right` âm thì mũi tên bị kéo sát vào tiêu đề.
- */
-.back {
-  margin: calc(-1 * var(--space-2)) 0 0 calc(-1 * var(--space-2));
 }
 
 /* Chỉ phần thân cuộn; tiêu đề và hàng nút luôn nhìn thấy. */

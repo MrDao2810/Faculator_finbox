@@ -699,18 +699,18 @@ export const TONG_LOI_SUAT_TAI_DAU_TU: FormulaModule = {
     },
     example: {
       title: {
-        vi: 'Giữ 5 năm: giá tăng 19,29%/năm, cổ tức 2,75%/năm đem mua thêm cổ phiếu',
-        en: 'Held five years: 19.29%/year price growth with a 2.75%/year dividend buying more shares',
+        vi: 'Giữ 5 năm: giá tăng 20,27%/năm, cổ tức 2,75%/năm đem mua thêm cổ phiếu',
+        en: 'Held five years: 20.27%/year price growth with a 2.75%/year dividend buying more shares',
       },
-      inputs: { priceGrowth: 19.29, dividendYield: 2.75, years: 5 },
-      expected: 176.6492,
+      inputs: { priceGrowth: 20.27, dividendYield: 2.75, years: 5 },
+      expected: 188.2011,
       note: {
-        vi: 'So với số vốn bỏ ra lúc đầu: sau 5 năm số tiền thành gấp 2,77 lần, tức tăng 176,65%, trong đó riêng phần giá tăng cho 141,56%, còn lại là phần cổ tức đóng góp, kể cả lãi của số cổ phiếu mua thêm. Con số giả định giá tăng đều 19,29% mỗi năm suốt 5 năm và tính cổ tức trước thuế, trừ 5% thuế cổ tức thì còn 174,8%.',
-        en: 'Compared with the money put in at the start: after five years it has grown to 2.77 times, a 176.65% gain, of which price growth alone gives 141.56% and the rest is the contribution of dividends, including the gains on the shares bought with it. It assumes the price rises a steady 19.29% a year and counts the dividend before tax, and after the 5% dividend tax it drops to 174.8%.',
+        vi: 'So với số vốn bỏ ra lúc đầu: sau 5 năm số tiền thành gấp 2,88 lần, tức tăng 188,2%, trong đó riêng phần giá tăng cho 151,64%, còn lại là phần cổ tức đóng góp, kể cả lãi của số cổ phiếu mua thêm. Con số giả định giá tăng đều 20,27% mỗi năm suốt 5 năm và tính cổ tức trước thuế, trừ 5% thuế cổ tức thì còn 186,28%.',
+        en: 'Compared with the money put in at the start: after five years it has grown to 2.88 times, a 188.2% gain, of which price growth alone gives 151.64% and the rest is the contribution of dividends, including the gains on the shares bought with it. It assumes the price rises a steady 20.27% a year and counts the dividend before tax, and after the 5% dividend tax it drops to 186.28%.',
       },
       source: {
-        vi: 'Mức tăng giá lấy theo VN-Index giai đoạn 9/2024–8/2026, tỷ suất cổ tức lấy theo FPT tại thị giá 11/09/2026; hai nguồn ghép lại để minh hoạ tác động tái đầu tư.',
-        en: 'Price growth taken from the VN-Index over 9/2024–8/2026 and the dividend yield from FPT at its 2026-09-11 price; two sources combined to illustrate the reinvestment effect.',
+        vi: 'Mức tăng giá lấy theo VN-Index từ 30/09/2024 đến 28/08/2026 (697 ngày, quy năm theo 365 ngày), tỷ suất cổ tức lấy theo FPT tại thị giá 11/09/2026; hai nguồn ghép lại để minh hoạ tác động tái đầu tư.',
+        en: 'Price growth taken from the VN-Index from 2024-09-30 to 2026-08-28 (697 days, annualized on 365 days) and the dividend yield from FPT at its 2026-09-11 price; two sources combined to illustrate the reinvestment effect.',
       },
     },
     tests: [

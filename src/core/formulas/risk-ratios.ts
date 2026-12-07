@@ -1029,20 +1029,20 @@ export const TY_SO_TREYNOR: FormulaModule = {
     },
     example: {
       title: {
-        vi: 'VN-Index 250 phiên tới 15/09/2026, beta 0,9043 và lãi suất phi rủi ro 4,57%/năm',
-        en: 'The VN-Index over 250 sessions to 2026-09-15, beta 0.9043 and risk-free rate 4.57%/year',
+        vi: 'VN-Index 250 phiên tới 15/09/2026, beta bằng 1 và lãi suất phi rủi ro 4,57%/năm',
+        en: 'The VN-Index over 250 sessions to 2026-09-15, beta of 1 and risk-free rate 4.57%/year',
       },
-      inputs: { riskFree: 4.57, sessionsPerYear: 250, beta: 0.9043 },
+      inputs: { riskFree: 4.57, sessionsPerYear: 250, beta: 1 },
       series: VNINDEX_PHIEN,
       dataset: VNINDEX_2026,
-      expected: 6.6148,
+      expected: 5.9818,
       note: {
-        vi: 'So với phần lãi bình quân của VN-Index vượt lãi suất phi rủi ro, 5,98% một năm: 6,61% cao hơn chỉ vì phần ấy được chia cho beta 0,9043 của FPT thay vì beta bằng 1 của VN-Index. Lãi và beta phải của cùng một danh mục, nên 6,61% không cho thấy danh mục nào được trả công hơn thị trường, tính đúng cho VN-Index chỉ 5,98%.',
-        en: "Compared with the VN-Index's average return over the risk-free rate, 5.98% a year: the 6.61% is higher only because that return is divided by FPT's beta of 0.9043 instead of the VN-Index's own beta of 1. Return and beta must come from the same portfolio, so 6.61% does not show any portfolio being paid better than the market, and computed correctly for the VN-Index the ratio is only 5.98%.",
+        vi: 'So với mức không của một khoản chỉ lãi ngang lãi suất phi rủi ro: 5,98% một năm là phần VN-Index lãi hơn lãi suất phi rủi ro 4,57%, tính trên mỗi đơn vị beta. Beta của chính VN-Index bằng 1, nên ghép beta của cổ phiếu khác vào lãi của chỉ số sẽ cho con số không còn cùng một danh mục.',
+        en: 'Compared with zero, the figure for an investment that only matches the risk-free rate: 5.98% a year is how much the VN-Index earned above the 4.57% risk-free rate, per unit of beta. The VN-Index’s own beta is 1, so pairing another stock’s beta with the index’s return would give a figure that no longer describes one portfolio.',
       },
       source: {
-        vi: 'Chuỗi VN-Index 250 phiên 12/09/2025 → 15/09/2026 (VNDirect); lợi suất trái phiếu chính phủ kỳ hạn 10 năm, chốt 15/09/2026; beta FPT theo VN-Index, 55 phiên 24/06/2026 → 11/09/2026.',
-        en: 'VN-Index series of 250 sessions 2025-09-12 → 2026-09-15 (VNDirect); 10-year government bond yield, locked in 2026-09-15; FPT beta against the VN-Index over 55 sessions 2026-06-24 → 2026-09-11.',
+        vi: 'Chuỗi VN-Index 250 phiên 12/09/2025 → 15/09/2026 (VNDirect); lợi suất trái phiếu chính phủ kỳ hạn 10 năm, chốt 15/09/2026; beta của chính VN-Index bằng 1.',
+        en: 'VN-Index series of 250 sessions 2025-09-12 → 2026-09-15 (VNDirect); 10-year government bond yield, locked in 2026-09-15; the VN-Index’s own beta is 1.',
       },
     },
     tests: [

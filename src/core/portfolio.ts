@@ -44,6 +44,52 @@ export interface Holding {
    * mục báo thiếu chứ không lặng lẽ coi mã đó bằng 1.
    */
   beta?: number | null;
+  /**
+   * Các lô mua (07/12/2026). Có mặt khi một mã được mua nhiều lần; vắng nghĩa là một lô duy nhất
+   * chính là `quantity` / `costPrice` / `buyDate` ở trên.
+   *
+   * Khi có `lots`, ba trường tổng hợp trên là SUY RA từ đây (`tongHopLo()`), để mọi chỗ đang đọc
+   * `quantity × costPrice` (định giá, tỷ trọng, sort) không đổi. Riêng XIRR đọc từng lô, vì mỗi lô
+   * có ngày mua thật của nó — gộp lại là mất đúng thứ cần cho dòng tiền.
+   */
+  lots?: ReadonlyArray<HoldingLot>;
+}
+
+/** Một lô mua của một mã. */
+export interface HoldingLot {
+  quantity: number;
+  /** Giá mua một cổ phiếu của lô này, ₫. */
+  costPrice: number;
+  /** ISO 'YYYY-MM-DD', hoặc '' khi chưa biết. */
+  buyDate: string;
+}
+
+/**
+ * Tổng hợp các lô thành ba số của `Holding`: tổng số lượng, giá vốn bình quân gia quyền và ngày
+ * mua sớm nhất (một lô không có ngày không làm mất ngày của lô khác; không lô nào có ngày thì '').
+ * Danh sách rỗng trả `null` — không bịa ra một khoản nắm giữ 0.
+ */
+export function tongHopLo(
+  lots: ReadonlyArray<HoldingLot>,
+): { quantity: number; costPrice: number; buyDate: string } | null {
+  if (lots.length === 0) return null;
+  let quantity = 0;
+  let cost = 0;
+  let earliest = '';
+  for (const lot of lots) {
+    quantity += lot.quantity;
+    cost += lot.quantity * lot.costPrice;
+    if (lot.buyDate !== '' && (earliest === '' || lot.buyDate < earliest)) earliest = lot.buyDate;
+  }
+  if (quantity <= 0) return null;
+  return { quantity, costPrice: cost / quantity, buyDate: earliest };
+}
+
+/** Các lô của một mã; mã không ghi lô thì chính nó là một lô. */
+export function loCuaMa(holding: Holding): ReadonlyArray<HoldingLot> {
+  return holding.lots !== undefined && holding.lots.length > 0
+    ? holding.lots
+    : [{ quantity: holding.quantity, costPrice: holding.costPrice, buyDate: holding.buyDate }];
 }
 
 export interface HoldingValue {
@@ -388,7 +434,9 @@ export function summarisePortfolio(
   }
 
   // ── XIRR toàn danh mục ────────────────────────────────────────────────────
-  const badDates = holdings.filter((holding) => !isIsoDate(holding.buyDate)).map((h) => h.code);
+  const badDates = holdings
+    .filter((holding) => loCuaMa(holding).some((lot) => !isIsoDate(lot.buyDate)))
+    .map((h) => h.code);
 
   /*
    * Ngày mua nằm SAU ngày định giá là dữ liệu vô lý, nhưng XIRR vẫn ra một con số: dòng tiền
@@ -397,7 +445,11 @@ export function summarisePortfolio(
    * nó trôi ra màn — đúng loại "số sai mà trông có lý" mà FR-06 muốn tránh.
    */
   const futureBuys = holdings
-    .filter((holding) => isIsoDate(holding.buyDate) && isIsoDate(asOf) && holding.buyDate > asOf)
+    .filter((holding) =>
+      loCuaMa(holding).some(
+        (lot) => isIsoDate(lot.buyDate) && isIsoDate(asOf) && lot.buyDate > asOf,
+      ),
+    )
     .map((holding) => holding.code);
 
   let rate: CalcOutput;
@@ -459,10 +511,12 @@ export function summarisePortfolio(
      * Đây là cách đọc chuẩn của "lợi suất theo dòng tiền thực" trên một danh mục còn mở.
      */
     const cashflows = [
-      ...holdings.map((holding) => ({
-        date: holding.buyDate,
-        amount: -(holding.quantity * holding.costPrice),
-      })),
+      ...holdings.flatMap((holding) =>
+        loCuaMa(holding).map((lot) => ({
+          date: lot.buyDate,
+          amount: -(lot.quantity * lot.costPrice),
+        })),
+      ),
       { date: asOf, amount: totalValue.value },
     ];
 

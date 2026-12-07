@@ -21,6 +21,7 @@ import {
   ROUTES,
   SAVED_CALCS_KEY,
   SERIES_USE_KEY,
+  VN_INDEX_BARS,
   WORKING_SERIES_KEY,
   formatIsoDate,
   groupOfFormula,
@@ -1345,20 +1346,49 @@ describe('WF-03 — hằng số thuế & phí phải hiện ra, không được 
   });
 
   /*
-   * Chuỗi VN-Index trong bộ mẫu là PRNG, và bốn mã mẫu cũng là PRNG ĐỘC LẬP với nó — beta hồi quy
-   * từ chúng rơi về gần 0. Khác mọi ca "số liệu mẫu" khác ở một điểm quyết định: chuỗi này luôn
-   * nằm sẵn trong `ctx.marketSeries`, người dùng không bấm "Nạp mẫu" lần nào, nên trước đợt này
-   * không có MỘT dấu hiệu nào trên màn cho biết vế thị trường là số bịa. Đó là ca FR-06 rõ nhất
-   * còn lại: một con số sai trông hoàn toàn hợp lệ.
-   *
-   * Từ 23/09/2026 câu cảnh báo thôi gọi tên chuỗi VN-Index — chủ dự án rút nó về một câu ai đọc
-   * cũng hiểu (xem `vi.ts`). Ca kiểm này vẫn ghim đúng điều cũ: có cảnh báo hay không, và ở đâu.
+   * Đổi luật ngày 07/12/2026. Trước đó chuỗi VN-Index mặc định là PRNG và câu cảnh báo luôn bật trên
+   * Beta. Nay VN-Index mặc định là số thật (VNDirect, 09/09/2025 → 08/09/2026), nên điều còn sai được
+   * chỉ là GHÉP LỆCH NGÀY: Beta ghép hai chuỗi theo vị trí, một chuỗi giá kết thúc ở ngày khác cho ra
+   * một Beta trông như thật. Câu cảnh báo bật đúng ca ấy, và chỉ ca ấy.
    */
-  it('công thức hồi quy với VN-Index có câu cảnh báo số liệu chỉ để minh hoạ (FR-06)', () => {
+  function napChuoiBeta(rows: ReadonlyArray<{ date: string; close: number }>): void {
+    window.localStorage.setItem(
+      PRICE_SERIES_KEY,
+      serializeStoredSeries({
+        code: '',
+        rows: rows.map((row) => ({ ...row, open: null, high: null, low: null, volume: null })),
+      }),
+    );
+    window.sessionStorage.setItem(SERIES_USE_KEY, 'beta');
+  }
+
+  it('chuỗi giá lệch ngày với VN-Index thì Beta có câu cảnh báo số liệu chỉ để minh hoạ (FR-06)', () => {
+    napChuoiBeta([
+      { date: '2026-11-02', close: 70_000 },
+      { date: '2026-11-03', close: 71_000 },
+      { date: '2026-11-04', close: 72_000 },
+    ]);
     render(<Man spec={specOf('beta')} />);
 
     const khoi = screen.getByRole('region', { name: t('detail.inputs') });
     expect(within(khoi).getByText(t('detail.draftMarketSeries'))).not.toBeNull();
+  });
+
+  it('chuỗi giá cùng ngày với VN-Index (kể cả gõ dd/mm/yyyy) thì không cảnh báo', () => {
+    const duoi = VN_INDEX_BARS.slice(-3);
+    napChuoiBeta(
+      duoi.map((bar, i) => ({
+        date: i === 0 ? bar.date.split('-').reverse().join('/') : bar.date,
+        close: 70_000 + i * 1000,
+      })),
+    );
+    render(<Man spec={specOf('beta')} />);
+    expect(screen.queryByText(t('detail.draftMarketSeries'))).toBeNull();
+  });
+
+  it('Beta chưa có chuỗi giá thì không cảnh báo — chưa có gì để ghép lệch', () => {
+    render(<Man spec={specOf('beta')} />);
+    expect(screen.queryByText(t('detail.draftMarketSeries'))).toBeNull();
   });
 
   it('công thức không đụng chuỗi chỉ số thì không mang dòng ấy — P/E phải sạch', () => {
@@ -1374,6 +1404,10 @@ describe('WF-03 — hằng số thuế & phí phải hiện ra, không được 
    * cũng không ai đọc.
    */
   it('đang chạy trên chuỗi chỉ số THẬT của ví dụ thì không còn cảnh báo số tự dựng', async () => {
+    napChuoiBeta([
+      { date: '2026-11-02', close: 70_000 },
+      { date: '2026-11-03', close: 71_000 },
+    ]);
     render(<Man spec={specOf('beta')} />);
     expect(screen.getByText(t('detail.draftMarketSeries'))).not.toBeNull();
 
@@ -3299,10 +3333,33 @@ describe('WF-03 — lưu phép tính vào danh mục', () => {
       ]);
     });
 
-    it('không nạp mã, không dùng mẫu: kết quả lỗi vẫn khoá Lưu', async () => {
+    /*
+     * 07/12/2026: XIRR không có ô nhập nào, số liệu là bảng dòng tiền. Bảng người dùng đã điền dở thì
+     * lưu được (bản lưu cất kết quả null, bảng nguyên vẹn); bảng còn TRỐNG thì kết quả lỗi vẫn khoá Lưu.
+     */
+    it('không nạp mã nhưng đã điền dở bảng dòng tiền: vẫn lưu được', async () => {
       seedXirr(undefined);
       render(<Man spec={specOf('xirr')} />);
       expect(await screen.findByDisplayValue('11/11/2026')).not.toBeNull();
+
+      await userEvent.click(screen.getByRole('button', { name: t('detail.saveToPortfolio') }));
+      const nut = screen.getByRole('button', { name: t('save.submit') }) as HTMLButtonElement;
+      expect(nut.disabled).toBe(false);
+      await userEvent.click(nut);
+
+      const moiNhat = parseSavedCalcs(window.localStorage.getItem(SAVED_CALCS_KEY)).find(
+        (item) => item.id !== 'xirr-1',
+      );
+      expect(moiNhat?.resultValue).toBeNull();
+      expect(moiNhat?.cashflows).toEqual([
+        { date: '2026-11-11', amount: -100_000_000 },
+        { date: '2026-11-25', amount: null },
+      ]);
+    });
+
+    it('bảng dòng tiền còn trống, không nạp mã: kết quả lỗi vẫn khoá Lưu', async () => {
+      window.history.replaceState({}, '', '/cong-thuc/xirr/');
+      render(<Man spec={specOf('xirr')} />);
 
       await userEvent.click(screen.getByRole('button', { name: t('detail.saveToPortfolio') }));
       expect(

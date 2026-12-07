@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment } from 'react';
 
 import type { FormulaSpec, Preset, PresetPick } from '@/application';
 import {
@@ -10,7 +10,6 @@ import {
   usePreferences,
   useT,
 } from '@/application/preferences-context';
-import type { TickerCoverage } from '@/application/ticker-coverage';
 import { Badge, BottomSheet, Button } from '@/ui/primitives';
 
 import { useCalcText, useValueText } from '../i18n/units';
@@ -46,21 +45,6 @@ export interface PresetSheetProps {
    * câu `noTickerNote` và dòng phụ để trống.
    */
   wantsSeries?: boolean;
-  /**
-   * Mở sheet chọn mã toàn thị trường (`TickerPickerSheet`).
-   *
-   * Tuỳ chọn: nơi nào không có đường sang thì bỏ, sheet vẫn dùng được như cũ. Màn chi tiết
-   * công thức thì luôn truyền — xem docblock ngay dưới.
-   */
-  onBrowseMarket?: () => void;
-  /**
-   * Ngày ISO của màn — bật con số trên nút sang kho lớn ("Danh sách 1.100 mã khác →").
-   *
-   * Cùng vai trò và cùng lý do truyền NGÀY như `TickerPickerSheetProps.markUnusableAsOf`: con số
-   * đọc từ đúng bảng mã mà sheet kia dùng để khoá nút "Chọn", và bảng ấy cũ đi mỗi kỳ báo cáo.
-   * Vắng mặt thì nút giữ nhãn không số.
-   */
-  marketAsOf?: string;
 }
 
 /** Số ô nhiều nhất kể ra ở một dòng. Quá ba thì dòng dài hơn khung điện thoại và mất tác dụng. */
@@ -128,8 +112,6 @@ export function PresetSheet({
   picks,
   spec,
   wantsSeries = false,
-  onBrowseMarket,
-  marketAsOf,
 }: PresetSheetProps) {
   const t = useT();
   const pick = usePick();
@@ -138,34 +120,6 @@ export function PresetSheet({
   const valueText = useValueText();
   const tenCongTy = useCompanyName();
   const tenNganh = useIndustryName();
-
-  /**
-   * Bảng mã có số liệu dùng được — nạp TRỄ khi sheet mở, đúng lối `TickerPickerSheet` đang nạp.
-   *
-   * `null` ở lượt render đầu, khi không bật (`marketAsOf` vắng) và khi nạp hỏng. Cả ba ca nút đều
-   * giữ nhãn không số: thiếu con số thì người dùng chỉ không được báo trước, còn in sai con số là
-   * hứa một danh sách không có thật.
-   */
-  const [coverage, setCoverage] = useState<TickerCoverage | null>(null);
-  const canDem = open && marketAsOf !== undefined && onBrowseMarket !== undefined;
-
-  useEffect(() => {
-    if (!canDem || marketAsOf === undefined) return;
-
-    let huy = false;
-    void (async () => {
-      try {
-        const { tickerCoverage } = await import('@/application/ticker-coverage');
-        if (!huy) setCoverage(tickerCoverage(marketAsOf));
-      } catch {
-        // Không nạp được bảng thì thôi đếm — xem docblock của `coverage`.
-      }
-    })();
-
-    return () => {
-      huy = true;
-    };
-  }, [canDem, marketAsOf]);
 
   /* Cảnh báo bản thảo xét trên CẢ BỘ: nó nói về nguồn dữ liệu, không về mấy dòng đang hiện. */
   const anyDraft = picks.some((item) => item.preset.isDraft);
@@ -254,38 +208,7 @@ export function PresetSheet({
     };
   }
 
-  /**
-   * Số mã KHÁC bốn mã phía trên mà công thức đang xem dùng được — `null` thì nút giữ nhãn không số.
-   *
-   * Chủ dự án, 13/10/2026: nút từng chỉ nói "Tìm mã khác trong toàn thị trường →", mà bấm vào thì
-   * không phải mã nào cũng dùng được — *"chỗ này cần có thêm text ghi rõ có bao nhiêu mã có thể áp
-   * dụng được vào công thức đang dùng ví dụ như: Danh sách 60 mã khác"*.
-   *
-   * "Dùng được" ở đây là ĐÚNG luật sheet kia đang áp: mã có trong bảng số liệu cơ bản thì nút
-   * "Chọn" của nó mở, mã không có thì khoá (`khoaNutChon` ở `TickerPickerSheet`). Đếm theo một
-   * bảng khác là in ra con số mà sheet kế tiếp không giữ.
-   *
-   * Ba ca KHÔNG in số, mỗi ca vì con số sẽ sai:
-   *  - bảng đã cũ (`stale`): sheet kia mở khoá mọi mã, không còn ranh giới nào để đếm;
-   *  - công thức không dùng số của mã nào (không xếp hạng được, cũng không ăn chuỗi giá) — câu
-   *    dẫn phía trên vừa nói bốn mã không đổi được ô nào, in "1.100 mã" ngay dưới là cãi nó;
-   *  - không có công thức (màn bảng dữ liệu WF-05).
-   *
-   * Trừ đi những mã mẫu đang bày phía trên: nhãn nói "mã KHÁC", và bốn mã ấy cũng nằm trong bảng.
-   */
-  function soMaKhac(): number | null {
-    if (coverage === null || coverage.stale) return null;
-    if (spec === undefined || !(ranked || wantsSeries)) return null;
-
-    const dangBay = picks.filter((item) =>
-      coverage.codes.has(item.preset.code.toUpperCase()),
-    ).length;
-    const conLai = coverage.codes.size - dangBay;
-    return conLai > 0 ? conLai : null;
-  }
-
   const dan = cauDan();
-  const maKhac = soMaKhac();
 
   return (
     /*
@@ -426,29 +349,6 @@ export function PresetSheet({
           </li>
         ))}
       </ul>
-
-      {/*
-        Lối sang kho mã lớn. Đặt DƯỚI danh sách chứ không thành ô tìm ở trên: bốn mã này là
-        thứ dùng được ngay cho cả công thức chuỗi, còn kho lớn đổi lại độ phủ bằng chuỗi giá
-        một phiên — nên nó là lối rẽ có điều kiện, không phải mặc định.
-      */}
-      {onBrowseMarket !== undefined && (
-        <div className={styles.browse}>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              onClose();
-              onBrowseMarket();
-            }}
-          >
-            {maKhac === null
-              ? t('preset.browseMarket')
-              : t('preset.browseMarketCount').replace('{n}', valueText(maKhac, ''))}
-          </Button>
-          {/* Câu "Toàn bộ mã đang giao dịch… chỉ có MỘT phiên giá" đã gỡ — chủ dự án chốt. */}
-        </div>
-      )}
 
       {/*
         Chân sheet "Sau khi nạp, ô nào mã có số thì vẫn sửa được…" cũng đã gỡ.

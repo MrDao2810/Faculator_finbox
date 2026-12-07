@@ -1068,6 +1068,40 @@ check(
 );
 
 /*
+ * Giá thật của bộ mẫu (~69 kB gzip, `src/data/preset-bars.generated.ts`, 07/12/2026) chỉ được nạp TRỄ,
+ * lúc bấm "Nạp mẫu" ở `/du-lieu/`. Dấu nhận: `v:[` cùng HAI khối lượng đầu tiên của file sinh, viết
+ * y nguyên trong JS đã nén. Chỉ hai số vì Terser viết lại số tròn (7447000 thành 7447e3) và số lớn
+ * (sang hex), nên một dãy dài hơn không còn nguyên văn. Có đúng một chunk mang nó, và không HTML nào
+ * tham chiếu chunk ấy.
+ */
+const giaMau = readFileSync('src/data/preset-bars.generated.ts', 'utf8');
+const haiSoDau = /v: \[\s*([\d,\s]+?)\]/
+  .exec(giaMau)?.[1]
+  ?.split(',')
+  .slice(0, 2)
+  .map((so) => so.trim())
+  .join(',');
+const DAU_GIA_MAU = haiSoDau === undefined ? undefined : `v:[${haiSoDau},`;
+const chunkGiaMau =
+  DAU_GIA_MAU === undefined
+    ? []
+    : readdirSync('out/_next/static/chunks', { recursive: true })
+        .filter((f) => String(f).endsWith('.js'))
+        .filter((f) =>
+          readFileSync(join('out/_next/static/chunks', String(f)), 'utf8').includes(DAU_GIA_MAU),
+        )
+        .map((f) => String(f).replaceAll('\\', '/'));
+const trangNapSanGiaMau = ['out/du-lieu/index.html', 'out/cong-thuc/beta/index.html']
+  .concat(['out/cong-thuc/pe/index.html', 'out/cong-thuc/index.html'])
+  .filter((page) => existsSync(page))
+  .filter((page) => chunkGiaMau.some((f) => readFileSync(page, 'utf8').includes(f)));
+check(
+  'giá thật của bộ mẫu nằm ở chunk nạp trễ, không trang nào nạp sẵn nó',
+  chunkGiaMau.length === 1 && trangNapSanGiaMau.length === 0,
+  `${String(chunkGiaMau.length)} chunk chứa giá mẫu · ${trangNapSanGiaMau.length === 0 ? 'không trang nào tham chiếu' : trangNapSanGiaMau.join(' · ')}`,
+);
+
+/*
  * Khối chuỗi công thức (WF-04, gói 5.2.3) — hai tính chất chỉ nhìn thấy được trên bản build.
  *
  * 1. Khối KHÔNG được có trong HTML tĩnh. Nó chỉ hiện ở chế độ Nâng cao, mà chế độ đọc từ

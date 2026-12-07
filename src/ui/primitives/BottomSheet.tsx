@@ -26,16 +26,6 @@ export interface BottomSheetProps {
   footer?: ReactNode;
   className?: string;
   /**
-   * Hình dạng của nút thoát — `'close'` (mặc định) là dấu × ở mép phải, `'back'` là mũi tên ‹
-   * ở mép TRÁI, trước tiêu đề.
-   *
-   * Không phải chuyện trang trí: sheet này mở đè lên một sheet khác thì đóng nó là QUAY LẠI chỗ
-   * cũ, và người dùng phải đọc được điều đó trước khi bấm. Dấu × ở mép phải hứa "thoát ra màn
-   * hình" — bấm xong lại thấy sheet trước hiện lên thì đó là một bất ngờ, dù là bất ngờ dễ chịu.
-   * Mũi tên bên trái là quy ước ai cũng đọc được, và vị trí trái/phải tự nó đã nói hướng đi.
-   */
-  dismiss?: 'close' | 'back';
-  /**
    * `'tall'` ghim chiều cao tấm ở mức trần thay vì để nó co theo nội dung.
    *
    * Dành cho sheet có ô lọc ngay trong thân: ở đó số dòng đổi theo từng ký tự người dùng gõ, nên
@@ -99,7 +89,6 @@ export function BottomSheet({
   children,
   footer,
   className,
-  dismiss = 'close',
   size = 'auto',
   placement = 'bottom',
   width = 'regular',
@@ -170,13 +159,6 @@ export function BottomSheet({
         <header className={styles.header}>
           {!centered && <div className={styles.grabber} aria-hidden="true" />}
 
-          {/*
-            Nút thoát đứng TRƯỚC tiêu đề ở dạng 'back' và SAU ở dạng 'close' — thứ tự trong DOM
-            khớp thứ tự trên màn, nên bàn phím và trình đọc màn hình gặp nó đúng lúc mắt gặp.
-            Ép bằng CSS `order` thì hai luồng ấy lệch nhau.
-          */}
-          {dismiss === 'back' && <DismissButton kind="back" onClick={onClose} />}
-
           <div className={styles.titles}>
             {titleAside === undefined ? (
               heading
@@ -189,7 +171,7 @@ export function BottomSheet({
             {subtitle !== undefined && <p className={styles.subtitle}>{subtitle}</p>}
           </div>
 
-          {dismiss === 'close' && <DismissButton kind="close" onClick={onClose} />}
+          <DismissButton onClick={onClose} />
         </header>
 
         <div className={styles.body}>{children}</div>
@@ -201,26 +183,19 @@ export function BottomSheet({
 }
 
 /**
- * Nút thoát của sheet, hai dạng.
+ * Nút thoát (×) của sheet. Dạng thứ hai "quay lại" (‹ bên trái, prop `dismiss`) đã gỡ ngày 07/12/2026:
+ * không nơi nào dùng từ 21/10/2026.
  *
- * Nhãn cho trình đọc màn hình đổi theo dạng, không chỉ biểu tượng: "Đóng" và "Quay lại" là hai
- * lời hứa khác nhau về việc sắp xảy ra, và người không nhìn thấy mũi tên chỉ có nhãn để dựa vào.
- *
- * Nhãn đi qua `useT()` (15/10/2026), cùng nếp `Switch`. Trước đó hai chữ gõ thẳng ở đây với lý do
+ * Nhãn đi qua `useT()` (15/10/2026), cùng nếp `Switch`. Trước đó chữ gõ thẳng ở đây với lý do
  * "primitive không đọc i18n", và hệ quả đo được trên Chrome ở chế độ EN: mọi sheet của sản phẩm
  * vẫn đọc "Đóng" cho người dùng trình đọc màn hình.
  */
-function DismissButton({ kind, onClick }: { kind: 'close' | 'back'; onClick: () => void }) {
+function DismissButton({ onClick }: { onClick: () => void }) {
   const t = useT();
-  const back = kind === 'back';
 
   return (
-    <button
-      type="button"
-      className={back ? `${styles.close} ${styles.back}` : styles.close}
-      onClick={onClick}
-    >
-      <span className="visually-hidden">{t(back ? 'sheet.back' : 'sheet.close')}</span>
+    <button type="button" className={styles.close} onClick={onClick}>
+      <span className="visually-hidden">{t('sheet.close')}</span>
       <svg
         width="18"
         height="18"
@@ -232,7 +207,7 @@ function DismissButton({ kind, onClick }: { kind: 'close' | 'back'; onClick: () 
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        {back ? <path d="M15 5l-7 7 7 7" /> : <path d="M6 6l12 12M18 6 6 18" />}
+        <path d="M6 6l12 12M18 6 6 18" />
       </svg>
     </button>
   );

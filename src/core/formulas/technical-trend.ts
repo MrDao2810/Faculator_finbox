@@ -48,6 +48,14 @@ const SOURCE_MURPHY_OSC: FormulaSource = {
   },
 };
 
+/** ROC: Murphy trình bày tỷ số giá quanh 100, màn dùng phần trăm thay đổi quanh 0 (R20, 07/12/2026). */
+const SOURCE_ROC_QUY_UOC: FormulaSource = {
+  label: {
+    vi: 'Quy ước hiển thị: dạng tỷ số quanh 100 (giá nay ÷ giá cũ × 100) và dạng phần trăm thay đổi quanh 0 (giá nay ÷ giá cũ − 1, nhân 100) là cùng một đường, lệch nhau đúng 100 điểm. Màn dùng dạng quanh 0',
+    en: 'Display convention: the ratio form around 100 (current price ÷ old price × 100) and the percent-change form around 0 (current price ÷ old price − 1, times 100) are the same line, exactly 100 points apart. The screen uses the form around 0',
+  },
+};
+
 const SOURCE_WILDER: FormulaSource = {
   label: {
     vi: 'J. Welles Wilder - New Concepts in Technical Trading Systems (Trend Research, 1978), phần Relative Strength Index',
@@ -1335,7 +1343,7 @@ export const ROC_TOC_DO_THAY_DOI: FormulaModule = {
         expectedWarning: 'MISSING_SERIES',
       },
     ],
-    source: [SOURCE_MURPHY_OSC],
+    source: [SOURCE_MURPHY_OSC, SOURCE_ROC_QUY_UOC],
   },
   calc: (v, ctx) => {
     const period = Math.round(v('period'));

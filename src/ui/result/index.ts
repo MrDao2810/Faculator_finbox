@@ -41,8 +41,6 @@ export type { MarkSource, SourceMarkProps } from './SourceMark';
  * chức năng nào mà thẻ bước của `ChainBody` không có sẵn. Lý do đầy đủ ở docblock `ChainBody.tsx`.
  */
 
-export { StatTile } from './StatTile';
-export type { StatTileProps } from './StatTile';
 export { coChoNgat } from './number-breaks';
 
 export { FaqBlock, FAQ_HIEN_TRUOC } from './FaqBlock';

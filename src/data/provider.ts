@@ -37,11 +37,10 @@ export function createStaticProvider(
   presets: ReadonlyArray<Preset> = SAMPLE_PRESETS,
   vnIndexBars: ReadonlyArray<DailyBar> = VN_INDEX_BARS,
   /*
-   * Mặc định `true` vì `VN_INDEX_BARS` đang là PRNG (xem docblock của nó ở `samples.ts`). Đây là
-   * tham số chứ không phải hằng số trong thân hàm để test truyền được chuỗi thật kèm `false`, và
-   * để ngày có nguồn thật thì chỉ sửa đúng chỗ khởi tạo `SAMPLE_DATA` bên dưới.
+   * Mặc định `false` từ 07/12/2026: `VN_INDEX_BARS` là VN-Index thật (VNDirect, xem `sample-light.ts`).
+   * Trước đó là `true` vì chuỗi ấy là PRNG. Vẫn là tham số để test truyền được chuỗi dựng kèm `true`.
    */
-  vnIndexIsDraft = true,
+  vnIndexIsDraft = false,
 ): DataProvider {
   assertContract(presets);
 
@@ -68,7 +67,7 @@ export function createStaticProvider(
   };
 }
 
-/** Provider dùng trong sản phẩm. Đang trỏ vào bộ số liệu bản thảo tự dựng. */
+/** Provider dùng trong sản phẩm: bộ mẫu số thật (Finbox + VNDirect, xem `samples.ts`). */
 export const SAMPLE_DATA: DataProvider = createStaticProvider();
 
 /** Bộ mẫu hiện có còn là bản thảo hay không — giao diện đọc cờ này để hiện cảnh báo. */

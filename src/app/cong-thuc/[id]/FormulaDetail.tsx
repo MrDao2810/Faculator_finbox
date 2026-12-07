@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 /*
  * `useRouter` an toàn với `output: 'export'`; thứ KHÔNG được dùng ở màn này là `useSearchParams`
@@ -34,8 +35,9 @@ import {
   SERIES_BEFORE_KEY,
   SERIES_USE_KEY,
   ROUTES,
-  SAMPLE_DATA,
+  SAMPLE_SHAPE_PRESET,
   SAVED_CALCS_KEY,
+  VN_INDEX_BARS,
   WORKING_SERIES_KEY,
   addRepeatGroup,
   addSavedCalc,
@@ -58,7 +60,6 @@ import {
   guidePath,
   formatIsoDate,
   formatValueWithUnit,
-  hasDraftMarketSeries,
   isTickerCode,
   needsPriceSeries,
   parseActiveTicker,
@@ -73,6 +74,7 @@ import {
   parseSavedCalcs,
   parseStoredSeries,
   parseWorkingSeries,
+  parseSeriesDate,
   presetInputs,
   presetRealKeys,
   putDraft,
@@ -90,6 +92,7 @@ import {
   savedCalcId,
   savedCalcsPath,
   scheduleOrDefault,
+  seriesMatchesVnIndex,
   serializeActiveTicker,
   serializeFormulaUsage,
   serializeQuizProgress,
@@ -158,7 +161,7 @@ import {
 } from '@/ui/screens';
 
 import { FormulaNotationCard } from './FormulaNotationCard';
-import { GuideHintPanel, type GuideHintPanelState } from './GuideHintPanel';
+import type { GuideHintPanelState } from './GuideHintPanel';
 import { notationForLocale } from './notation-types';
 import type { NotationView } from './notation-types';
 import { PasteImportPanel } from './PasteImportPanel';
@@ -195,15 +198,25 @@ const MemoVariableField = memo(VariableField);
 const KHONG_CAU_HOI: ReadonlyArray<QuizItem> = [];
 
 /**
+ * Khung "?" của khối Số liệu và khối Biểu đồ, nạp TRỄ (07/12/2026). Khung chỉ dựng sau khi bấm
+ * nút "?" nên không có trong HTML tĩnh; `ssr: false` vì thế không đổi HTML nào, mà lấy được thân
+ * khung (`GuideHintPanel`, `GuideBody`, phần điền số `dienCau`) ra khỏi lượt tải đầu của mọi trang
+ * chi tiết: ~3,8 kB gzip đo trên bản build. Với `ssr: true` Next vẫn tải sẵn chunk để hydrate.
+ */
+const GuideHintPanel = dynamic(async () => (await import('./GuideHintPanel')).GuideHintPanel, {
+  ssr: false,
+});
+
+/**
  * Chuỗi giá đóng cửa VN-Index — tính MỘT LẦN ngoài component.
  *
  * Khác `bars`/`series` vốn phụ thuộc trạng thái người dùng (đã dán chuỗi hay chưa, đang xem mã
  * nào), đây là một chuỗi CỐ ĐỊNH (FR-17) nên luôn có mặt trong `ctx` — công thức Beta không cần
  * người dùng làm gì thêm để có `ctx.marketSeries`.
  */
-const VN_INDEX_CLOSES = SAMPLE_DATA.vnIndex()
-  .map((bar) => bar.close)
-  .filter((close): close is number => typeof close === 'number' && close > 0);
+const VN_INDEX_CLOSES = VN_INDEX_BARS.map((bar) => bar.close).filter(
+  (close): close is number => typeof close === 'number' && close > 0,
+);
 
 /**
  * Ở lại bao lâu thì tính là một lượt dùng thật, tính bằng mili giây.
@@ -1600,6 +1613,26 @@ export function FormulaDetail({
     };
   }, [asOf, applyWorkingSeries]);
 
+  /*
+   * Chuỗi giá đang dùng có cùng NGÀY với VN-Index mặc định không (07/12/2026). Beta ghép hai chuỗi
+   * theo vị trí, nên lệch ngày là một Beta trông như thật mà sai — câu `detail.draftMarketSeries` bật
+   * đúng ca ấy. Trước ngày đó câu ấy bật vì VN-Index mặc định là PRNG; nay nó là số thật, nên điều
+   * còn phải nói chỉ là "không cùng ngày". Chỉ xét các phiên có giá đóng cửa, đúng tập `ctx.series`.
+   */
+  const chuoiKhopVnIndex = useMemo(() => {
+    if (bars === null) return false;
+    const ngay: string[] = [];
+    for (const bar of bars) {
+      if (typeof bar.close !== 'number' || bar.close <= 0) continue;
+      const d = parseSeriesDate(bar.date);
+      if (d === null || d.year === null) return false;
+      ngay.push(
+        `${String(d.year)}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`,
+      );
+    }
+    return seriesMatchesVnIndex(ngay);
+  }, [bars]);
+
   const ctx = useMemo<CalcContext>(
     () => ({
       asOf,
@@ -1850,8 +1883,9 @@ export function FormulaDetail({
     if (formula === undefined) return false;
     if (wantsSeries || spec.id === 'xirr') return true;
 
-    const mau = SAMPLE_DATA.list()[0];
-    return mau !== undefined && Object.keys(presetInputs(mau, spec)).length > 0;
+    // Khuôn FPT nhẹ (`SAMPLE_SHAPE_PRESET`), không phải `SAMPLE_DATA`: bộ mẫu số thật nặng ~69 kB
+    // và chỉ `/du-lieu/` được nạp nó (07/12/2026, xem `src/data/sample-light.ts`).
+    return Object.keys(presetInputs(SAMPLE_SHAPE_PRESET, spec)).length > 0;
   }, [formula, wantsSeries, spec]);
 
   /*
@@ -2593,8 +2627,20 @@ export function FormulaDetail({
    * Lưu: bản lưu cất `resultValue: null`, Danh mục in `_ _`, mở lại là đúng bộ số để sửa tiếp. Chuỗi tự
    * dán (`paste`) không tính: đó không phải một trong hai tính năng ấy.
    */
+  /*
+   * XIRR (07/12/2026): công thức này không có ô nhập nào, số liệu là bảng dòng tiền, và bảng mới mở ra
+   * chỉ có hai dòng trống nên kết quả luôn là `_ _` cho tới khi đủ dòng hợp lệ, nút Lưu khoá mà không
+   * một lời (câu `save.errNoResult` đã bỏ 21/10). Một bảng người dùng đã tự điền dở dang là "số liệu
+   * bên trong do người dùng thay đổi" của chính câu chủ dự án trích trên, nên cũng cho lưu để sửa tiếp.
+   */
+  const daNhapBangDongTien =
+    spec.id === 'xirr' && cashflowRows.some((row) => row.date !== '' || row.amount !== null);
   const daDungMau =
-    loadedPreset !== null || stickyTicker !== null || exampleLoaded || nguonChuoi === 'example';
+    loadedPreset !== null ||
+    stickyTicker !== null ||
+    exampleLoaded ||
+    nguonChuoi === 'example' ||
+    daNhapBangDongTien;
 
   function openSaveSheet(): void {
     try {
@@ -3867,11 +3913,14 @@ export function FormulaDetail({
           chụp màn lại. Điều kiện bật nay xét thêm override, và câu chữ nói đúng nửa còn lại:
           chuỗi giá của bộ mẫu mới là phần chưa thật.
         */}
-              {usesMarketSeries && marketSeriesOverride === null && hasDraftMarketSeries() && (
-                <p className={styles.seriesShortNote} role="note">
-                  {t('detail.draftMarketSeries')}
-                </p>
-              )}
+              {usesMarketSeries &&
+                marketSeriesOverride === null &&
+                bars !== null &&
+                !chuoiKhopVnIndex && (
+                  <p className={styles.seriesShortNote} role="note">
+                    {t('detail.draftMarketSeries')}
+                  </p>
+                )}
 
               {/*
           Mức thuế & phí đang áp — thuộc về đầu vào: cùng là thứ quyết định con số ở khối Kết quả,

@@ -10,25 +10,6 @@ import { PasteImportSheet } from './PasteImportSheet';
 import { PresetSheet } from './PresetSheet';
 
 /**
- * Bảng mã có số liệu dùng được — bản giả, cùng lý do và cùng khuôn `TickerPickerSheet.test.tsx`:
- * file sinh thật đổi mỗi lần chạy `npm run gen:ticker-coverage`, nên ghim con số của nó là ghim
- * một ca test vào lịch công bố báo cáo của doanh nghiệp.
- *
- * 1.202 mã: FPT, HPG (hai trong bốn mã mẫu) và 1.200 mã bịa. VNM, MWG cố ý KHÔNG có trong bảng —
- * để phép trừ "những mã mẫu đang bày phía trên" phải đếm đúng số mã TRÙNG, không trừ cứng bốn.
- */
-const docBangMa = vi.hoisted(() =>
-  vi.fn((asOf: string) => ({
-    codes: new Set(['FPT', 'HPG', ...Array.from({ length: 1200 }, (_, i) => `M${String(i)}`)]),
-    fetchedAt: '2026-09-08T00:00:00.000Z',
-    // 2027 cách 2026-09-08 hơn 100 ngày — bật nhánh "bảng đã cũ".
-    stale: asOf.startsWith('2027'),
-  })),
-);
-
-vi.mock('@/application/ticker-coverage', () => ({ tickerCoverage: docBangMa }));
-
-/**
  * jsdom chưa cài đặt <dialog>.showModal(). Vá hai hàm này để sheet mở ra được — chỉ là
  * hạn chế của môi trường test, trình duyệt thật có sẵn.
  */
@@ -219,91 +200,6 @@ describe('PresetSheet — WF-10', () => {
   });
 
   /*
-   * ── Nút sang kho lớn nói ra BAO NHIÊU mã dùng được (13/10/2026) ────────────────────────────
-   *
-   * Chủ dự án: *"chỗ này cần có thêm text ghi rõ có bao nhiêu mã có thể áp dụng được vào công thức
-   * đang dùng ví dụ như: Danh sách 60 mã khác"*. Con số đọc từ đúng bảng mà sheet chọn mã dùng để
-   * khoá nút "Chọn", trừ những mã mẫu đang bày phía trên.
-   */
-  it('nút sang kho lớn in số mã khác mà công thức dùng được, trừ mã mẫu đang bày', async () => {
-    const formula = findFormulaModule('sma-n-phien');
-    if (formula === undefined) throw new Error('Không tìm thấy công thức SMA.');
-
-    const picks = pickPresetsFor(formula, SAMPLE_DATA.list(), { asOf: '2026-09-07' });
-    // Bốn mã bày ra là FPT, HPG, VNM, MWG; bảng giả chỉ có hai mã đầu → 1.202 − 2 = 1.200.
-    expect(picks.map((item) => item.preset.code)).toEqual(['FPT', 'HPG', 'VNM', 'MWG']);
-
-    render(
-      <PresetSheet
-        open
-        onClose={vi.fn()}
-        onLoad={vi.fn()}
-        picks={picks}
-        spec={formula.spec}
-        wantsSeries
-        onBrowseMarket={vi.fn()}
-        marketAsOf="2026-10-13"
-      />,
-    );
-
-    expect(await screen.findByRole('button', { name: 'Danh sách 1.200 mã khác →' })).not.toBeNull();
-    expect(screen.queryByRole('button', { name: /toàn thị trường/ })).toBeNull();
-  });
-
-  /*
-   * Ba ca con số sẽ SAI nên nút giữ nhãn không số — lý do từng ca ở `PresetSheet.soMaKhac`. Mỗi
-   * ca chờ bảng về rồi mới soi: soi ngay thì ca nào cũng xanh, vì lượt render đầu chưa có bảng.
-   */
-  it.each([
-    {
-      ten: 'công thức không dùng số của mã nào',
-      id: 'lai-kep',
-      wantsSeries: false,
-      asOf: '2026-10-13',
-    },
-    { ten: 'bảng mã đã cũ', id: 'sma-n-phien', wantsSeries: true, asOf: '2027-06-01' },
-  ])('$ten thì nút giữ nhãn không số', async ({ id, wantsSeries, asOf }) => {
-    const formula = findFormulaModule(id);
-    if (formula === undefined) throw new Error(`Không tìm thấy công thức ${id}.`);
-    docBangMa.mockClear();
-
-    render(
-      <PresetSheet
-        open
-        onClose={vi.fn()}
-        onLoad={vi.fn()}
-        picks={pickPresetsFor(formula, SAMPLE_DATA.list(), { asOf: '2026-09-07' })}
-        spec={formula.spec}
-        wantsSeries={wantsSeries}
-        onBrowseMarket={vi.fn()}
-        marketAsOf={asOf}
-      />,
-    );
-
-    await waitFor(() => {
-      expect(docBangMa).toHaveBeenCalled();
-    });
-    expect(screen.getByRole('button', { name: /toàn thị trường/ })).not.toBeNull();
-    expect(screen.queryByRole('button', { name: /Danh sách/ })).toBeNull();
-  });
-
-  it('không truyền ngày của màn thì không nạp bảng mã, nút giữ nhãn không số', () => {
-    docBangMa.mockClear();
-    render(
-      <PresetSheet
-        open
-        onClose={vi.fn()}
-        onLoad={vi.fn()}
-        picks={noFormula}
-        onBrowseMarket={vi.fn()}
-      />,
-    );
-
-    expect(docBangMa).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: /toàn thị trường/ })).not.toBeNull();
-  });
-
-  /*
    * ── Ô tìm đã bị BỎ, và đó là điểm chính của bản vá ─────────────────────────────────────
    *
    * Kho này có đúng bốn mã. Một ô tìm ở đây hứa một kho mã, gõ mã thứ năm thì ra "không có mã
@@ -320,30 +216,7 @@ describe('PresetSheet — WF-10', () => {
     }
   });
 
-  /* Vế "và nói rõ nó chỉ có một phiên giá" đã rời ca này cùng `preset.browseMarketNote` — gỡ theo
-     yêu cầu chủ dự án. Phần còn lại của ca vẫn nguyên giá trị: lối sang kho lớn phải mở đúng chỗ,
-     và sheet mẫu phải đóng trước khi sheet kia mở. */
-  it('mở sẵn lối sang kho mã toàn thị trường', async () => {
-    const onClose = vi.fn();
-    const onBrowseMarket = vi.fn();
-    render(
-      <PresetSheet
-        open
-        onClose={onClose}
-        onLoad={vi.fn()}
-        picks={noFormula}
-        onBrowseMarket={onBrowseMarket}
-      />,
-    );
-
-    await userEvent.click(screen.getByRole('button', { name: /toàn thị trường/ }));
-
-    expect(onBrowseMarket).toHaveBeenCalledTimes(1);
-    // Đóng sheet mẫu trước khi mở sheet kia — hai bottom sheet chồng nhau là một cái bẫy focus.
-    expect(onClose).toHaveBeenCalled();
-  });
-
-  it('không truyền onBrowseMarket thì không hiện lối rẽ nào', () => {
+  it('không còn lối sang kho mã toàn thị trường (gỡ 07/12/2026, không màn nào mở nó nữa)', () => {
     render(<PresetSheet open onClose={vi.fn()} onLoad={vi.fn()} picks={noFormula} />);
     expect(screen.queryByRole('button', { name: /toàn thị trường/ })).toBeNull();
   });

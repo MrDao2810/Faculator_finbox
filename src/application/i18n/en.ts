@@ -52,7 +52,6 @@ export const en: Partial<Record<keyof typeof vi, string>> = {
   'lang.switchToVi': 'Switch to Vietnamese',
 
   'sheet.close': 'Close',
-  'sheet.back': 'Back',
 
   'offline.title': 'Working offline',
   'offline.detail':
@@ -180,7 +179,6 @@ export const en: Partial<Record<keyof typeof vi, string>> = {
   /* Dòng phụ dưới tên con số trong thẻ bước: "result of <formula>, used in <formula>". */
   'chain.resultOf': 'result of',
   'chain.usedFor': 'used in',
-  'stat.eyebrow': 'METRIC',
 
   'detail.loadPreset': 'Load sample',
   /* `detail.preset` bỏ cùng bản tiếng Việt — xem lý do ở `vi.ts`. */
@@ -297,8 +295,6 @@ export const en: Partial<Record<keyof typeof vi, string>> = {
   'preset.cannotCompute': 'no result with this ticker',
   'preset.lastPrice': 'Latest session price',
   'preset.statements': 'Financial statements',
-  'preset.browseMarket': 'Find another ticker across the market →',
-  'preset.browseMarketCount': 'List of {n} other tickers →',
   'preset.draftTag': 'fabricated price history',
   'preset.draftExport':
     'Input numbers come from a fabricated sample dataset, not yet checked against real statements.',
@@ -376,6 +372,13 @@ export const en: Partial<Record<keyof typeof vi, string>> = {
   /* Nhãn trần, bỏ "(leave blank if unknown)" cùng bản tiếng Việt — xem lý do ở `vi.ts`. */
   'portfolio.formBeta': 'Beta',
   'portfolio.formSubmit': 'Add to portfolio',
+  'portfolio.lotNote':
+    '{code} is already in the portfolio. Saving adds a new buy lot, keeping its own date and price.',
+  'portfolio.formAddLot': 'Add buy lot',
+  'portfolio.formAddLotOpen': 'Add lot and open the formula',
+  'portfolio.lotsTitle': 'Buy lots',
+  'portfolio.lotRemove': 'Remove lot',
+  'portfolio.errFullLots': 'This ticker already has {max} lots. Remove one before adding another.',
   'portfolio.formCancel': 'Cancel',
   /* Vế "beta là gì" thêm cùng bản tiếng Việt — xem lý do ở `vi.ts`. */
   'portfolio.betaHint':

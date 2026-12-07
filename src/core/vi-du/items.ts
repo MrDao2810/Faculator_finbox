@@ -2413,8 +2413,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       {
         kyHieu: 'g',
         moTa: {
-          vi: 'là mức tăng bình quân mỗi năm của VN-Index giai đoạn 9/2024 đến 8/2026: 19,29%',
-          en: "is the VN-Index's average yearly gain over 9/2024 to 8/2026: 19.29%",
+          vi: 'là mức tăng bình quân mỗi năm của VN-Index từ 30/09/2024 đến 28/08/2026, quy năm theo 365 ngày: 20,27%',
+          en: "is the VN-Index's average yearly gain from 2024-09-30 to 2026-08-28, annualized on 365 days: 20.27%",
         },
       },
       {
@@ -2433,8 +2433,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       },
     ],
     thaySo: {
-      vi: '(((1 + 19,29 ÷ 100) × (1 + 2,75 ÷ 100))^5 − 1) × 100',
-      en: '(((1 + 19.29 ÷ 100) × (1 + 2.75 ÷ 100))^5 − 1) × 100',
+      vi: '(((1 + 20,27 ÷ 100) × (1 + 2,75 ÷ 100))^5 − 1) × 100',
+      en: '(((1 + 20.27 ÷ 100) × (1 + 2.75 ÷ 100))^5 − 1) × 100',
     },
     nguon: [
       {
@@ -3405,8 +3405,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
   },
   'ty-so-treynor': {
     tinh: {
-      vi: 'tỷ số Treynor của VN-Index, 250 phiên tới 15/09/2026, với beta của FPT',
-      en: "the VN-Index's Treynor ratio over the 250 sessions through 2026-09-15, using FPT's beta",
+      vi: 'tỷ số Treynor của VN-Index, 250 phiên tới 15/09/2026, với beta bằng 1',
+      en: "the VN-Index's Treynor ratio over the 250 sessions through 2026-09-15, with a beta of 1",
     },
     gan: [
       {
@@ -3433,14 +3433,14 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
       {
         kyHieu: '\\beta_p',
         moTa: {
-          vi: 'là beta của FPT theo VN-Index, hồi quy trên 55 phiên từ 24/06 đến 11/09/2026: 0,9043',
-          en: "is FPT's beta against the VN-Index, regressed over the 55 sessions from 2026-06-24 to 2026-09-11: 0.9043",
+          vi: 'là beta của chính VN-Index so với VN-Index, luôn bằng 1: 1',
+          en: "is the VN-Index's own beta against the VN-Index, always 1: 1",
         },
       },
     ],
     thaySo: {
-      vi: '(0,041803 − 0,017876) × 250 ÷ 0,9043',
-      en: '(0.041803 − 0.017876) × 250 ÷ 0.9043',
+      vi: '(0,041803 − 0,017876) × 250 ÷ 1',
+      en: '(0.041803 − 0.017876) × 250 ÷ 1',
     },
     nguon: [
       {
@@ -3448,13 +3448,6 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
         nhan: {
           vi: 'Lợi suất trái phiếu chính phủ kỳ hạn 10 năm 4,57%, bản tin ngày 14/09/2026',
           en: '10-year government bond yield of 4.57%, report dated 2026-09-14',
-        },
-      },
-      {
-        url: 'https://cafef.vn/du-lieu/lich-su-giao-dich-fpt-1.chn?start%44ate=24/06/2026&end%44ate=11/09/2026',
-        nhan: {
-          vi: 'Giá đóng cửa FPT 55 phiên từ 24/06 đến 11/09/2026, dữ liệu để hồi quy beta 0,9043',
-          en: 'FPT closes, 55 sessions from 2026-06-24 to 2026-09-11, the data behind the 0.9043 beta',
         },
       },
     ],

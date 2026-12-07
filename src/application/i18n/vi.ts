@@ -66,7 +66,7 @@ export const vi = {
    * thẳng trong primitive, nên ở EN trình đọc màn hình vẫn đọc "Đóng" — đo 15/10/2026.
    */
   'sheet.close': 'Đóng',
-  'sheet.back': 'Quay lại',
+  /* `sheet.back` ("Quay lại") gỡ 07/12/2026 cùng dạng nút ‹ của `BottomSheet`. */
 
   // Trạng thái mạng — FR-23
   'offline.title': 'Hoạt động ngoại tuyến',
@@ -399,7 +399,7 @@ export const vi = {
   'chain.resultOf': 'kết quả của',
   'chain.usedFor': 'dùng cho',
   'chain.openStep': 'Mở màn riêng của bước này',
-  'stat.eyebrow': 'CHỈ SỐ',
+  /* `stat.eyebrow` ("CHỈ SỐ") gỡ 07/12/2026 cùng `StatTile`. */
 
   // Màn chi tiết công thức — WF-03, gói 3.2.1
   'detail.loadPreset': 'Nạp mẫu',
@@ -800,19 +800,9 @@ export const vi = {
   'preset.lastPrice': 'Giá phiên gần nhất',
   /* Chữ thay cho "BCTC" ở đầu kỳ báo cáo khi dựng lại dòng nguồn của sheet ở EN (`PresetSheet`). */
   'preset.statements': 'BCTC',
-  /* Lối sang kho mã lớn. Cố ý không chép số mã vào câu: con số đó do nguồn quyết, chép vào
-     đây là để nó rữa trong im lặng. */
-  'preset.browseMarket': 'Tìm mã khác trong toàn thị trường →',
-  /*
-   * Cùng cái nút ấy khi ĐẾM ĐƯỢC số mã công thức đang xem dùng được (13/10/2026, chủ dự án:
-   * *"cần có thêm text ghi rõ có bao nhiêu mã có thể áp dụng được vào công thức đang dùng ví dụ
-   * như: Danh sách 60 mã khác"*). `{n}` là số mã có số liệu trong bảng mà sheet chọn mã dùng để
-   * khoá nút "Chọn", trừ những mã mẫu đang bày ngay phía trên — luật đếm ở `PresetSheet.soMaKhac`.
-   *
-   * Câu trên vẫn giữ cho ca KHÔNG đếm được (bảng chưa về, bảng đã cũ, công thức không dùng số của
-   * mã): ở đó "toàn thị trường" là điều duy nhất nói được mà không sai.
-   */
-  'preset.browseMarketCount': 'Danh sách {n} mã khác →',
+  /* `preset.browseMarket` ("Tìm mã khác trong toàn thị trường →") và `preset.browseMarketCount`
+     ("Danh sách {n} mã khác →") đã gỡ ngày 07/12/2026: nút ấy chỉ hiện khi màn truyền `onBrowseMarket`,
+     và từ 09/11/2026 không màn nào truyền (Nạp mẫu ở màn chi tiết mở thẳng sheet chọn mã). */
   /*
    * Nhãn bản thảo nay nói ĐÚNG NỬA nào là số tự dựng.
    *
@@ -1090,6 +1080,18 @@ export const vi = {
    */
   'portfolio.formBeta': 'Beta',
   'portfolio.formSubmit': 'Thêm vào danh mục',
+  /*
+   * Thêm LÔ MUA cho mã đã có (07/12/2026). Đảo quyết định 10/10/2026 ("mã nào đã thêm rồi thì không
+   * cho thêm nữa"): lần ấy cộng dồn im lặng và mất ngày từng lần mua; nay mỗi lần là một lô có ngày
+   * và giá riêng, và form nói trước điều đó bằng `portfolio.lotNote` + nhãn nút riêng.
+   */
+  'portfolio.lotNote':
+    '{code} đã có trong danh mục. Lưu sẽ thêm một lô mua mới, giữ riêng ngày và giá.',
+  'portfolio.formAddLot': 'Thêm lô mua',
+  'portfolio.formAddLotOpen': 'Thêm lô và mở công thức',
+  'portfolio.lotsTitle': 'Các lô mua',
+  'portfolio.lotRemove': 'Bỏ lô',
+  'portfolio.errFullLots': 'Mã này đã đủ {max} lô. Bỏ bớt một lô trước khi thêm lô mới.',
   'portfolio.formCancel': 'Huỷ',
   /*
    * Câu này phải NÓI BETA LÀ GÌ trước, rồi mới nói vì sao người dùng phải tự nhập. Vế cuối từng là

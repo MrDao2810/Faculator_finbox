@@ -230,8 +230,8 @@ export const HOI_DAP_RISK_RATIOS: Readonly<Record<string, ReadonlyArray<CauHoiTh
       },
       tuSoan: true,
       traLoi: {
-        vi: 'Tử số là phần lãi vượt lãi suất phi rủi ro tính theo năm: chênh lệch bình quân một phiên nhân thẳng với Số phiên trong một năm. Beta là hệ số không đơn vị nên kết quả giữ đơn vị %/năm. Ví dụ VN-Index 250 phiên với lãi suất 4,57% có phần vượt 5,98%/năm, chia beta 0,9043 ra 6,61%/năm.',
-        en: 'The numerator is the yearly return above the risk-free rate: the average per-session gap multiplied straight by Sessions per year. Beta is a unitless coefficient, so the result keeps the %/year unit. In the VN-Index example of 250 sessions at a 4.57% rate, the excess is 5.98%/year, and dividing by a beta of 0.9043 gives 6.61%/year.',
+        vi: 'Tử số là phần lãi vượt lãi suất phi rủi ro tính theo năm: chênh lệch bình quân một phiên nhân thẳng với Số phiên trong một năm. Beta là hệ số không đơn vị nên kết quả giữ đơn vị %/năm. Ví dụ VN-Index 250 phiên với lãi suất 4,57% có phần vượt 5,98%/năm, chia cho beta bằng 1 của chính chỉ số vẫn ra 5,98%/năm.',
+        en: 'The numerator is the yearly return above the risk-free rate: the average per-session gap multiplied straight by Sessions per year. Beta is a unitless coefficient, so the result keeps the %/year unit. In the VN-Index example of 250 sessions at a 4.57% rate, the excess is 5.98%/year, and dividing by the index’s own beta of 1 leaves 5.98%/year.',
       },
     },
   ],

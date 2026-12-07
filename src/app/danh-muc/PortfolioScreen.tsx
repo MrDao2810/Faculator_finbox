@@ -19,6 +19,7 @@ import {
   FORMULA_SUMMARIES,
   MARKET_FEED,
   MAX_HOLDINGS,
+  MAX_LOTS,
   PENDING_KEY,
   PORTFOLIO_KEY,
   PORTFOLIO_SORT_KEY,
@@ -29,6 +30,7 @@ import {
   SAVED_CALCS_KEY,
   SAVED_SORT_KEY,
   addHolding,
+  removeLot,
   calcNameKey,
   displayCalcName,
   effectiveHoldingSort,
@@ -1444,7 +1446,10 @@ export function PortfolioScreen() {
     const quantity = parseViNumber(
       locale === 'en' ? englishNumberToVi(form.quantity, 'CP') : form.quantity,
     );
-    const costPrice = parseViNumber(form.costPrice);
+    /* Cùng lý do với ô số lượng: ở EN `60,000` là 60.000 ₫, không phải 60 ₫ (sửa 07/12/2026). */
+    const costPrice = parseViNumber(
+      locale === 'en' ? englishNumberToVi(form.costPrice, '₫') : form.costPrice,
+    );
     const betaTyped = form.beta.trim();
     const typedBeta = betaTyped === '' ? null : parseViNumber(betaTyped);
     /*
@@ -1507,6 +1512,10 @@ export function PortfolioScreen() {
     const isNewCode = editing === null && !holdings.some((holding) => holding.code === code);
     const otherRows = holdings.length + pending.filter((item) => item !== code).length;
     if (isNewCode && otherRows >= MAX_HOLDINGS) next.form = t('portfolio.errFull');
+    const dangCo = editing === null ? holdings.find((holding) => holding.code === code) : undefined;
+    if (dangCo !== undefined && (dangCo.lots?.length ?? 1) >= MAX_LOTS) {
+      next.form = t('portfolio.errFullLots').replace('{max}', String(MAX_LOTS));
+    }
 
     if (Object.keys(next).length > 0) {
       setErrors(next);
@@ -1584,16 +1593,13 @@ export function PortfolioScreen() {
    */
 
   /**
-   * Mã đã có một dòng trong bảng — sheet chọn mã dán nhãn "đã có" và khoá nút của chúng.
+   * Mã sheet chọn mã phải KHOÁ: chỉ các mã chờ số liệu (07/12/2026).
    *
-   * Gồm cả mã chờ số liệu: chúng đã đứng trong bảng, và luật 10/10/2026 là "mã nào đã thêm rồi thì
-   * không cho thêm nữa". Đường đi của một mã chờ là bấm vào dòng của nó để nhập số, không phải thêm
-   * lại từ sheet.
+   * Mã đang NẮM GIỮ không khoá nữa: chọn lại nó là thêm một lô mua mới (ngày và giá riêng, `addHolding`),
+   * đảo quyết định 10/10/2026 theo báo lỗi "không ghi được nhiều lô mua". Mã chờ thì vẫn khoá: nó
+   * chưa có lô nào, đường đi của nó là bấm vào dòng để nhập số, không phải thêm lại từ sheet.
    */
-  const heldCodes = useMemo(
-    () => new Set([...holdings.map((holding) => holding.code), ...pending]),
-    [holdings, pending],
-  );
+  const heldCodes = useMemo(() => new Set(pending), [pending]);
 
   /** Mã đang nhập ở form, đã chuẩn hoá. `null` khi chưa chọn mã nào. */
   const formCode = form.code.trim() === '' ? null : form.code.trim().toUpperCase();
@@ -1620,12 +1626,31 @@ export function PortfolioScreen() {
    * (xem bia mộ `mergingInto` ở trên), nhưng dạng bảng là thứ làm một chỗ hổng lộ ra bằng mắt, và
    * câu hỏi "nút này hứa đúng việc nó làm chưa" thì không hết.
    */
+  /** Dòng đang Sửa, khi nó có từ hai lô: ba ô tổng hợp ẩn đi, thay bằng danh sách lô. */
+  const editingLots =
+    editing === null
+      ? undefined
+      : holdings.find((holding) => holding.code === editing && (holding.lots?.length ?? 0) >= 2)
+          ?.lots;
+  const removeLotAt = useCallback(
+    (code: string, index: number): void => {
+      docLaiKho();
+      setHoldings((current) => removeLot(current, code, index));
+    },
+    [docLaiKho],
+  );
+  const themLo =
+    editing === null &&
+    completing === null &&
+    formCode !== null &&
+    holdings.some((holding) => holding.code === formCode);
   const submitLabel = useMemo(() => {
     const open = plannedFormula !== null;
     if (editing !== null) return t(open ? 'portfolio.formSaveOpen' : 'portfolio.formSave');
     if (completing !== null) return t(open ? 'portfolio.formSaveOpen' : 'portfolio.formComplete');
+    if (themLo) return t(open ? 'portfolio.formAddLotOpen' : 'portfolio.formAddLot');
     return t(open ? 'portfolio.formSubmitOpen' : 'portfolio.formSubmit');
-  }, [plannedFormula, editing, completing, t]);
+  }, [plannedFormula, editing, completing, themLo, t]);
 
   /**
    * Tên công thức đang chọn ở form. `null` khi chưa chọn.
@@ -2756,66 +2781,101 @@ export function PortfolioScreen() {
                             {errors.code}
                           </span>
                         )}
+                        {themLo && formCode !== null && (
+                          <span className={styles.fieldHint}>
+                            {t('portfolio.lotNote').replace('{code}', formCode)}
+                          </span>
+                        )}
                         {/*
-                  Không còn câu "Mã này đã có trong danh mục. Thêm nữa sẽ cộng dồn số lượng…" —
+                  Câu "Mã này đã có trong danh mục. Thêm nữa sẽ cộng dồn số lượng…" từng bị bỏ —
                   chủ dự án chốt bỏ 10/10/2026 cùng lượt với việc khoá nút chọn của mã đang giữ.
                   Câu ấy giải thích một việc nay không xảy ra được nữa; nguyên văn và lý do ở bia
                   mộ `portfolio.mergeNote` trong `vi.ts`.
                 */}
                       </div>
 
-                      <Input
-                        label={t('portfolio.formQuantity')}
-                        type="text"
-                        /* Bàn phím điện thoại chỉ có chữ số: số cổ phiếu không có phần lẻ (09/11/2026). */
-                        inputMode="numeric"
-                        value={form.quantity}
-                        error={errors.quantity}
-                        onChange={(event) => {
-                          const text = filterTypedValue(event, keepViNumberChars);
-                          setField('quantity', text);
-                          /* Báo ngay lúc gõ dấu thập phân; xoá dấu đi thì `setField` gỡ câu lỗi. */
-                          if (coDauThapPhan(text, locale === 'en')) {
-                            setErrors((current) => ({
-                              ...current,
-                              quantity: t('portfolio.errQuantityWhole'),
-                            }));
-                          }
-                        }}
-                        onKeyDown={guardFilteredDelete}
-                        onBlur={(event) => {
-                          resetFilteredDelete(event.currentTarget);
-                        }}
-                      />
+                      {editingLots !== undefined && editing !== null && (
+                        <div className={styles.lotList}>
+                          <span className={styles.codeLabel}>{t('portfolio.lotsTitle')}</span>
+                          <ul>
+                            {editingLots.map((lot, index) => (
+                              <li key={`${lot.buyDate}-${String(index)}`} className={styles.lotRow}>
+                                <span>
+                                  {lot.buyDate === '' ? '_ _' : formatIsoDate(lot.buyDate)}
+                                </span>
+                                <span>{formatNumber(lot.quantity, { maxDecimals: 0 })}</span>
+                                <span>{formatNumber(lot.costPrice, { maxDecimals: 2 })}</span>
+                                <button
+                                  type="button"
+                                  className={styles.lotRemove}
+                                  aria-label={`${t('portfolio.lotRemove')} ${String(index + 1)}`}
+                                  onClick={() => {
+                                    removeLotAt(editing, index);
+                                  }}
+                                >
+                                  ×
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {editingLots === undefined && (
+                        <>
+                          <Input
+                            label={t('portfolio.formQuantity')}
+                            type="text"
+                            /* Bàn phím điện thoại chỉ có chữ số: số cổ phiếu không có phần lẻ (09/11/2026). */
+                            inputMode="numeric"
+                            value={form.quantity}
+                            error={errors.quantity}
+                            onChange={(event) => {
+                              const text = filterTypedValue(event, keepViNumberChars);
+                              setField('quantity', text);
+                              /* Báo ngay lúc gõ dấu thập phân; xoá dấu đi thì `setField` gỡ câu lỗi. */
+                              if (coDauThapPhan(text, locale === 'en')) {
+                                setErrors((current) => ({
+                                  ...current,
+                                  quantity: t('portfolio.errQuantityWhole'),
+                                }));
+                              }
+                            }}
+                            onKeyDown={guardFilteredDelete}
+                            onBlur={(event) => {
+                              resetFilteredDelete(event.currentTarget);
+                            }}
+                          />
 
-                      <Input
-                        label={t('portfolio.formCostPrice')}
-                        type="text"
-                        inputMode="decimal"
-                        value={form.costPrice}
-                        error={errors.costPrice}
-                        onChange={(event) => {
-                          setField('costPrice', filterTypedValue(event, keepViNumberChars));
-                        }}
-                        onKeyDown={guardFilteredDelete}
-                        onBlur={(event) => {
-                          resetFilteredDelete(event.currentTarget);
-                        }}
-                      />
+                          <Input
+                            label={t('portfolio.formCostPrice')}
+                            type="text"
+                            inputMode="decimal"
+                            value={form.costPrice}
+                            error={errors.costPrice}
+                            onChange={(event) => {
+                              setField('costPrice', filterTypedValue(event, keepViNumberChars));
+                            }}
+                            onKeyDown={guardFilteredDelete}
+                            onBlur={(event) => {
+                              resetFilteredDelete(event.currentTarget);
+                            }}
+                          />
 
-                      {/*
+                          {/*
               Ô CHỮ in ngày/tháng/năm, không phải `type="date"` (13/10/2026). Chủ dự án chụp cột
               "Ngày mua" in `03/10/2026` còn ô này in `10/03/2026`: ô của trình duyệt vẽ theo ngôn
               ngữ của trình duyệt, không theo `formatIsoDate()` của bảng. Xem `DateInput.tsx`.
             */}
-                      <DateField
-                        label={t('portfolio.formBuyDate')}
-                        value={form.buyDate}
-                        error={errors.buyDate}
-                        onChange={(next) => {
-                          setField('buyDate', next);
-                        }}
-                      />
+                          <DateField
+                            label={t('portfolio.formBuyDate')}
+                            value={form.buyDate}
+                            error={errors.buyDate}
+                            onChange={(next) => {
+                              setField('buyDate', next);
+                            }}
+                          />
+                        </>
+                      )}
 
                       {/*
               Ô nhập beta chỉ có ở chế độ Nâng cao — FR-09.

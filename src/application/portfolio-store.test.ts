@@ -7,6 +7,7 @@ import {
   addHolding,
   parseHoldings,
   removeHolding,
+  removeLot,
   serializeHoldings,
   updateHolding,
 } from './portfolio-store';
@@ -87,7 +88,7 @@ describe('addHolding', () => {
     ]);
   });
 
-  it('mua thêm cùng mã thì cộng dồn và tính lại giá vốn bình quân', () => {
+  it('mua thêm cùng mã thì thêm MỘT LÔ: tổng hợp đúng, giữ ngày và giá từng lô', () => {
     // 500 CP giá 78.000 + 500 CP giá 82.000 → 1.000 CP giá vốn 80.000.
     const list = addHolding(
       [holding({ quantity: 500, costPrice: 78_000 })],
@@ -97,14 +98,76 @@ describe('addHolding', () => {
     expect(list).toHaveLength(1);
     expect(list[0]?.quantity).toBe(1_000);
     expect(list[0]?.costPrice).toBe(80_000);
+    expect(list[0]?.buyDate).toBe('2025-01-02');
+    expect(list[0]?.lots).toEqual([
+      { quantity: 500, costPrice: 78_000, buyDate: '2025-01-02' },
+      { quantity: 500, costPrice: 82_000, buyDate: '2025-06-01' },
+    ]);
   });
 
-  it('giữ ngày mua sớm nhất — đó mới là lúc khoản đầu tư bắt đầu', () => {
-    const list = addHolding(
-      [holding({ buyDate: '2025-01-02' })],
-      holding({ buyDate: '2025-06-01' }),
-    );
-    expect(list[0]?.buyDate).toBe('2025-01-02');
+  it('lô thứ ba nối tiếp hai lô đã có', () => {
+    let list = [holding()];
+    list = addHolding(list, holding({ quantity: 100, costPrice: 80_000, buyDate: '2025-03-01' }));
+    list = addHolding(list, holding({ quantity: 100, costPrice: 90_000, buyDate: '2025-04-01' }));
+    expect(list[0]?.lots).toHaveLength(3);
+    expect(list[0]?.quantity).toBe(700);
+  });
+
+  it('bản lưu cũ không có lots vẫn đọc được và vẫn thêm lô được', () => {
+    const parsed = parseHoldings(serializeHoldings([holding()]));
+    expect(parsed[0]?.lots).toBeUndefined();
+    expect(addHolding(parsed, holding({ buyDate: '2025-02-02' }))[0]?.lots).toHaveLength(2);
+  });
+
+  it('parse: lô hỏng bị bỏ, còn một lô hợp lệ thì coi như không có lots', () => {
+    const raw = JSON.stringify([
+      {
+        code: 'FPT',
+        quantity: 1,
+        costPrice: 1,
+        lots: [
+          { quantity: 100, costPrice: 50, buyDate: '2025-01-02' },
+          { quantity: 0, costPrice: 50, buyDate: '2025-02-02' },
+        ],
+      },
+    ]);
+    expect(parseHoldings(raw)[0]?.lots).toBeUndefined();
+  });
+
+  it('parse: từ hai lô hợp lệ thì ba số tổng hợp lấy từ lô', () => {
+    const raw = JSON.stringify([
+      {
+        code: 'FPT',
+        quantity: 1,
+        costPrice: 1,
+        lots: [
+          { quantity: 100, costPrice: 50, buyDate: '2025-02-02' },
+          { quantity: 100, costPrice: 70, buyDate: '2025-01-02' },
+        ],
+      },
+    ]);
+    expect(parseHoldings(raw)[0]).toMatchObject({
+      quantity: 200,
+      costPrice: 60,
+      buyDate: '2025-01-02',
+    });
+  });
+
+  it('removeLot: còn một lô thì bỏ trường lots; mã một lô thì không đổi', () => {
+    const hai = addHolding([holding()], holding({ quantity: 100, buyDate: '2025-03-01' }));
+    const mot = removeLot(hai, 'FPT', 1);
+    expect(mot[0]?.lots).toBeUndefined();
+    expect(mot[0]?.quantity).toBe(500);
+    expect(removeLot(mot, 'FPT', 0)).toEqual(mot);
+    expect(removeLot(hai, 'FPT', 9)).toEqual(hai);
+  });
+
+  it('updateHolding trên mã nhiều lô không xoá ngày từng lô', () => {
+    const hai = addHolding([holding()], holding({ quantity: 100, buyDate: '2025-03-01' }));
+    const sua = updateHolding(hai, 'FPT', { quantity: 1, costPrice: 1, buyDate: '', beta: 0.9 });
+    expect(sua[0]?.lots).toHaveLength(2);
+    expect(sua[0]?.quantity).toBe(600);
+    expect(sua[0]?.beta).toBe(0.9);
   });
 
   it('bỏ qua mã rỗng hoặc số lượng không dương', () => {

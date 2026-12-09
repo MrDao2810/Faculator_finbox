@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import type { VariableSpec } from '@/core/types';
 
-import { SHARE_INPUTS_PARAM, decodeShareInputs, encodeShareInputs } from './share-inputs';
+import {
+  SHARE_INPUTS_PARAM,
+  decodeShareCashflows,
+  decodeShareInputs,
+  encodeShareCashflows,
+  encodeShareInputs,
+} from './share-inputs';
 
 /** Ba biến đủ để chạm mọi luật: có miền, không miền, và một biến để thử khoá lạ. */
 const VARS: ReadonlyArray<VariableSpec> = [
@@ -110,5 +116,38 @@ describe('decodeShareInputs()', () => {
     const packed = encodeShareInputs(VARS, { principal: 5_000_000, rate: 12.5, years: 7 });
 
     expect(encodeURIComponent(packed)).toBe(packed);
+  });
+});
+
+describe('dòng tiền XIRR trong link (?dt=)', () => {
+  it('vòng tròn khép kín, số âm và số thập phân đi qua được', () => {
+    const rows = [
+      { date: '2025-01-01', amount: -10_000_000 },
+      { date: '2026-01-01', amount: 11_000_000.5 },
+    ];
+    const packed = encodeShareCashflows(rows);
+    expect(packed).toBe('2025-01-01_-10000000~2026-01-01_11000000.5');
+    expect(encodeURIComponent(packed)).toBe(packed);
+    expect(decodeShareCashflows(packed)).toEqual(rows);
+  });
+
+  it('dòng dở giữ phần có, không đoán: số trống là null, ngày gõ dở bị bỏ', () => {
+    const packed = encodeShareCashflows([
+      { date: '2025-01-01', amount: null },
+      { date: '03/10', amount: 5 },
+      { date: '', amount: null },
+    ]);
+    expect(packed).toBe('2025-01-01_~_5');
+    expect(decodeShareCashflows(packed)).toEqual([
+      { date: '2025-01-01', amount: null },
+      { date: '', amount: 5 },
+    ]);
+  });
+
+  it('chuỗi rỗng, null và rác đều cho mảng rỗng', () => {
+    expect(decodeShareCashflows('')).toEqual([]);
+    expect(decodeShareCashflows(null)).toEqual([]);
+    expect(decodeShareCashflows('~~abc~_')).toEqual([]);
+    expect(decodeShareCashflows('2025-01-01_NaN')).toEqual([{ date: '2025-01-01', amount: null }]);
   });
 });

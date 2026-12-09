@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { MARKET_CONFIG, emptyCashflowRow, fail, scheduleOrDefault } from '@/application';
@@ -318,12 +318,18 @@ describe('LoanScheduleBody — WF-14', () => {
     expect(screen.getByText('1.789,7 triệu ₫')).not.toBeNull();
   });
 
-  it('bảng rút gọn chứ không đổ hết 240 dòng ra DOM', () => {
+  it('mở đầu thu gọn: 3 kỳ đầu, hàng "…", kỳ cuối; "Xem cả bảng" mở bảng rút gọn cũ', () => {
+    // Phản hồi 08/12/2026: bảng 20 năm trải ~50 hàng cạnh khối Số liệu 4 ô.
     const { container } = render(<LoanScheduleBody inputs={WF14} />);
-    const rows = container.querySelectorAll('tbody tr');
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(5);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Xem cả bảng' }));
+    const rows = container.querySelectorAll('tbody tr');
     expect(rows.length).toBeLessThan(60);
     expect(rows.length).toBeGreaterThan(20);
+    expect(screen.getByRole('button', { name: 'Thu gọn' }).getAttribute('aria-expanded')).toBe(
+      'true',
+    );
   });
 
   it('NÓI RÕ đã rút gọn bao nhiêu kỳ, không cắt im lặng', () => {
@@ -375,6 +381,7 @@ describe('LoanScheduleBody — WF-14', () => {
 
   it('bảng ngắn không bị rút gọn thì không có hàng "…" nào', () => {
     const { container } = render(<LoanScheduleBody inputs={{ ...WF14, years: 1 }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Xem cả bảng' }));
     expect(container.querySelectorAll('tbody tr td[colspan]')).toHaveLength(0);
   });
 });

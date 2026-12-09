@@ -8,6 +8,7 @@ import {
   chainGroupsOf,
   DISCLAIMER_VI,
   FORMULAS,
+  formatNumber,
   FORMULA_GROUPS,
   FORMULA_USAGE_KEY,
   FORMULA_VISIT_KEY,
@@ -3094,6 +3095,47 @@ describe('WF-03 — lưu phép tính vào danh mục', () => {
    * thật của Finbox (KHÔNG `synthetic`, xem docblock `presetFromSnapshot()`), và nó được đeo nhãn
    * của mã như ô "Giá bán". Luật bỏ nhãn cho giá dựng vẫn ở tầng Data, kiểm ở `preset-inputs`.
    */
+  /*
+   * 08/12/2026, chủ dự án: gõ số vào một ô rồi nạp mã, ô mã không cấp được vẫn giữ số đã gõ mà
+   * đeo dòng phụ "dữ liệu mẫu" — _"vô lý"_. Ô khoá phải về số mặc định, đúng như dòng phụ nói.
+   */
+  it('nạp mã: ô mã không cấp được về số mặc định, không giữ số tự gõ', async () => {
+    const spec = specOf('gia-muc-tieu');
+    const bien = spec.variables.find((v) => v.key !== 'eps');
+    if (bien === undefined) throw new Error('thiếu ô thứ hai');
+    render(<Man spec={spec} />);
+
+    const ten = new RegExp(bien.label.vi.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    fireEvent.change(oNhap(ten), { target: { value: '99' } });
+    fireEvent.blur(oNhap(ten));
+    expect((oNhap(ten) as HTMLInputElement).value).toBe('99');
+
+    await napMa();
+
+    expect((oNhap(ten) as HTMLInputElement).value).toBe(formatNumber(bien.defaultValue));
+  });
+
+  it('nạp mã trên lợi nhuận ròng: Khối lượng và Thời gian nắm giữ tự gõ về lại số mặc định', async () => {
+    const spec = specOf('loi-nhuan-rong');
+    render(<Man spec={spec} />);
+    for (const ten of [/Khối lượng/, /Thời gian nắm giữ/]) {
+      fireEvent.change(oNhap(ten), { target: { value: '77' } });
+      fireEvent.blur(oNhap(ten));
+      expect((oNhap(ten) as HTMLInputElement).value).toBe('77');
+    }
+
+    await napMa();
+
+    for (const [ten, khoa] of [
+      [/Khối lượng/, 'quantity'],
+      [/Thời gian nắm giữ/, 'months'],
+    ] as const) {
+      const bien = spec.variables.find((v) => v.key === khoa);
+      if (bien === undefined) throw new Error(`thiếu ô ${khoa}`);
+      expect((oNhap(ten) as HTMLInputElement).value).toBe(formatNumber(bien.defaultValue));
+    }
+  });
+
   it('chân giá vào của mã thật: phiên cũ nhất là số thật nên đeo nhãn của mã', async () => {
     render(<Man spec={specOf('loi-nhuan-rong')} />);
 
@@ -3234,6 +3276,34 @@ describe('WF-03 — lưu phép tính vào danh mục', () => {
     expect(screen.getByText(/25\/08\/2026/)).not.toBeNull();
     expect((oNhap(/Giá thị trường/) as HTMLInputElement).value).toBe('50.000');
     expect(screen.getByTestId('result-text').textContent).toBe('10 lần');
+  });
+
+  /*
+   * Lỗi báo 08/12/2026: nút Chia sẻ của XIRR cho link `/cong-thuc/xirr/` trơ trọi, người nhận thấy
+   * bảng trống. Bảng dòng tiền là toàn bộ đầu vào của XIRR nên phải đi theo link (`?dt=`).
+   */
+  it('Chia sẻ XIRR mang bảng dòng tiền, và mở link đó dựng lại đúng bảng', async () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/cong-thuc/xirr/?dt=2025-01-01_-10000000~2026-01-01_11000000',
+    );
+    const { unmount } = render(<Man spec={specOf('xirr')} />);
+    expect(await screen.findByDisplayValue('01/01/2025')).not.toBeNull();
+    expect(screen.getByTestId('result-text').textContent).toBe('10 %/năm');
+
+    await userEvent.click(screen.getByRole('button', { name: t('detail.shareLink') }));
+    const link = await navigator.clipboard.readText();
+    expect(new URL(link).searchParams.get('dt')).toBe('2025-01-01_-10000000~2026-01-01_11000000');
+    unmount();
+  });
+
+  it('Chia sẻ XIRR khi bảng còn trống thì link không mang ?dt=', async () => {
+    window.history.replaceState({}, '', '/cong-thuc/xirr/');
+    render(<Man spec={specOf('xirr')} />);
+    await userEvent.click(screen.getByRole('button', { name: t('detail.shareLink') }));
+    const link = await navigator.clipboard.readText();
+    expect(new URL(link).searchParams.has('dt')).toBe(false);
   });
 
   /*

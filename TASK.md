@@ -4,6 +4,24 @@
 
 Theo dõi tiến độ theo bảng Estimate WBS v7. Mỗi đợt một mục.
 
+## Nạp mã: ô khoá "dữ liệu mẫu" về số mặc định (08/12/2026)
+
+- Rà các lối nạp số khác cùng lỗi (giữ số tự gõ ở ô không được cấp): "Xem ví dụ minh hoạ" (`applyExample`), mở phép tính đã lưu (`?luu=`), mở link chia sẻ (`?so=`). Cả ba nay trộn `defaultInputs(spec)` trước số được nạp. Đo: mọi ví dụ có chuỗi giá đều điền đủ ô, nên ở lối ví dụ đây là chốt an toàn; `?luu=`/`?so=` chạy lúc mở màn. Thêm test đúng thao tác chủ dự án trên `loi-nhuan-rong` (Khối lượng + Thời gian nắm giữ), đỏ trên code cũ, xanh sau sửa. Trạng thái: chờ chủ dự án xác nhận.
+
+Phản hồi chủ dự án (`loi-nhuan-rong`): gõ số vào Khối lượng / Thời gian nắm giữ rồi nạp mã, hai ô mã không cấp được vẫn giữ số tự gõ nhưng bị khoá và đeo dòng phụ "dữ liệu mẫu". Trạng thái: done, chờ chủ dự án xem.
+
+- `FormulaDetail.tsx` (`applyPreset`): trộn `defaultInputs(spec)` trước `fromPreset`, nên ô khoá giữ đúng số mẫu.
+- `FormulaDetail.test.tsx`: case mới "nạp mã: ô mã không cấp được về số mặc định" (`gia-muc-tieu`).
+- Hệ quả: nạp mã xoá mọi số tự gõ ở ô mã không cấp; muốn giữ số riêng thì Bỏ mã rồi gõ lại.
+
+## Lịch trả nợ vay: bảng mở đầu thu gọn (08/12/2026)
+
+Phản hồi: "Bảng lịch trả nợ bị trải quá dài" (tái hiện ở 1440: bảng ~2.200px cạnh khối Số liệu 4 ô). Trạng thái: done, chờ chủ dự án xem.
+
+- `src/ui/screens/LoanScheduleBody.tsx`: mở đầu chỉ 3 kỳ đầu, hàng "…", kỳ cuối; nút "Xem cả bảng" / "Thu gọn" (`aria-expanded`) mở bảng rút gọn cũ (12 kỳ đầu + mốc cuối năm). Không nhớ qua trang, HTML tĩnh là bản thu gọn. Áp mọi độ rộng.
+- `LoanScheduleBody.module.css` (`.toggle`), `vi.ts`/`en.ts` (`loan.showAll`, `loan.showLess`, `loan.condensedShort.after`).
+- `screens.test.tsx`: hai case viết lại theo trạng thái thu gọn.
+
 ## Lộ trình phát triển sau 07/12/2026
 
 **Trạng thái: kế hoạch đã duyệt, đang ở Đợt 0.** Kế hoạch đầy đủ: `C:\Users\daoqu\.claude\plans\vi-t-plan-c-c-b-c-quizzical-toucan.md`.
@@ -75,6 +93,18 @@ nhập Finbox) · 6 dọn nợ kỹ thuật · 7 phát hành (tên miền, CI đ
     59/59, `check:chrome` 206/206, `size`: trang chi tiết không đổi (phí lưu ký 211,0 kB), `/du-lieu/` vẫn dưới cổng.
   - Còn của Đợt 1 (cần chủ dự án): bình duyệt 111 diễn giải + bản EN hướng dẫn, các mục REVIEW-3 còn chờ, khớp ví dụ
     của 11 receiver chuỗi.
+
+## Bảng dữ liệu OHLCV: nạp CSV vào đúng cột (09/12/2026)
+
+- **Lỗi:** nạp file CSV, đúng các trường nhưng không vào đúng cột. `headerKindOf()` (`src/core/paste-import.ts`) chỉ khớp tên cột nguyên văn. Tái hiện bằng 9 kiểu file thật: Investing ("Price" không thành giá đóng cửa), VNDirect ("Khối lượng khớp lệnh"), "KLGD", MetaStock (`<DTYYYYMMDD>`), và tiêu đề có đơn vị hoặc từ thừa ("Giá đóng cửa (nghìn đồng)", "Open Price") thì cả dòng tiêu đề bị coi là dữ liệu.
+- **Sửa:** sau khi khớp nguyên văn thì khớp theo từ khoá (bỏ phần trong ngoặc). Loại các cột cùng họ nhưng không phải số của phiên: điều chỉnh, thay đổi, giá trị, thoả thuận, mã. 5 ca mới ở `paste-import.test.ts`. Trạng thái: done, chờ xác nhận.
+- **Chưa làm:** số kiểu "1.00M" của Investing và ngày `20260102` của MetaStock vẫn do bộ đọc số/ngày xử lý như cũ.
+
+## XIRR: nút Chia sẻ mang bảng dòng tiền (08/12/2026)
+
+- **Lỗi:** link chia sẻ của XIRR chỉ là `/cong-thuc/xirr/`, người nhận thấy bảng trống (XIRR không có ô số nào, bảng dòng tiền là toàn bộ đầu vào, mà `?so=` chỉ gói `spec.variables`).
+- **Sửa:** tham số mới `?dt=ngàyISO_sốTiền~…` (`encodeShareCashflows` / `decodeShareCashflows` trong `src/application/share-inputs.ts`, xuất qua barrel). `FormulaDetail` gắn `?dt=` khi bấm Chia sẻ trên XIRR và đọc lại lúc mở màn, THAY hẳn bảng. Chỉ ngày ISO thật đi theo, số trống là rỗng (FR-06), trần 200 dòng. `cashflowRows` dời lên trên `shareLink`.
+- **Test:** 3 ca vòng tròn ở `share-inputs.test.ts`, 2 ca màn ở `FormulaDetail.test.tsx`. Trạng thái: done, chờ chủ dự án xác nhận. `typecheck` còn 2 lỗi `fireEvent` ở `screens.test.tsx`, file phiên khác đang sửa, không thuộc đợt này.
 
 ## Các mục chờ duyệt của đợt kiểm thử lại: chủ dự án giao tự chọn phương án (07/12/2026)
 

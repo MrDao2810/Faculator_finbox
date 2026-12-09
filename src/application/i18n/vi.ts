@@ -721,6 +721,9 @@ export const vi = {
   /* Nhãn đơn vị bảng. Bậc đơn vị ghép vào sau, lấy từ cài đặt (WF-13) chứ không viết cứng. */
   'loan.tableUnit': 'ĐVT:',
   // Hàng "…" thay cho những kỳ đã bỏ bớt. Trình đọc màn hình đọc câu này chứ không đọc ba dấu chấm.
+  'loan.showAll': 'Xem cả bảng',
+  'loan.showLess': 'Thu gọn',
+  'loan.condensedShort.after': 'kỳ: 3 kỳ đầu và kỳ cuối.',
   'loan.gapRow': 'đã bỏ bớt các kỳ ở giữa',
   'loan.colPeriod': 'KỲ',
   'loan.colPrincipal': 'GỐC',

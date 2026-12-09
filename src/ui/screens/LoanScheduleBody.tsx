@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import {
   SCHEDULE_GAP,
@@ -12,7 +12,7 @@ import {
 import { usePreferences, useT } from '@/application/preferences-context';
 
 import { UNIT_SCALE_KEYS } from '../i18n/keys';
-import { Table } from '@/ui/primitives';
+import { Button, Table } from '@/ui/primitives';
 
 import styles from './LoanScheduleBody.module.css';
 
@@ -25,6 +25,14 @@ const MILLION = 1_000_000;
 
 /** Số cột của bảng — hàng "…" phải trải đủ chừng này ô. */
 const COLUMN_COUNT = 4;
+
+/**
+ * Số kỳ đầu hiện khi bảng thu gọn (08/12/2026, phản hồi "Bảng lịch trả nợ bị trải quá dài"): bảng
+ * đầy đủ của khoản vay 20 năm ~50 hàng, cao ~2.000px cạnh khối Số liệu 4 ô. Thu gọn chỉ còn 3 kỳ
+ * đầu, hàng "…" và kỳ cuối; nút "Xem cả bảng" mở lại bảng cũ. Mở đầu luôn thu gọn, không nhớ qua
+ * trang, để HTML tĩnh khớp lần dựng đầu.
+ */
+const KY_DAU_THU_GON = 3;
 
 /**
  * Số chữ số thập phân theo bậc đơn vị.
@@ -53,6 +61,7 @@ export function LoanScheduleBody({ inputs }: LoanScheduleBodyProps) {
   const t = useT();
   const scale = findUnitScale(unitScale);
   const decimals = DECIMALS[scale.id] ?? 2;
+  const [moRong, setMoRong] = useState(false);
 
   /*
    * Dựng lịch trong `useMemo` (21/09/2026, đợt tối ưu hiệu năng).
@@ -86,7 +95,16 @@ export function LoanScheduleBody({ inputs }: LoanScheduleBodyProps) {
     return null;
   }
 
-  const { rows, cells, shownCount, totalInterest, totalPaid, firstPayment, skipped } = lich;
+  const { rows, totalInterest, totalPaid, firstPayment } = lich;
+  const thuGonDuoc = rows.length > KY_DAU_THU_GON + 1;
+  const thuGon = thuGonDuoc && !moRong;
+  const last = rows[rows.length - 1];
+  const cells: typeof lich.cells =
+    thuGon && last !== undefined
+      ? [...rows.slice(0, KY_DAU_THU_GON), SCHEDULE_GAP, last]
+      : lich.cells;
+  const shownCount = thuGon ? KY_DAU_THU_GON + 1 : lich.shownCount;
+  const skipped = rows.length - shownCount;
 
   return (
     <div className={styles.body}>
@@ -180,8 +198,20 @@ export function LoanScheduleBody({ inputs }: LoanScheduleBodyProps) {
         */}
         {skipped > 0 && (
           <p className={styles.condensed}>
-            {t('loan.condensed.before')} {shownCount}/{rows.length} {t('loan.condensed.after')}
+            {t('loan.condensed.before')} {shownCount}/{rows.length}{' '}
+            {t(thuGon ? 'loan.condensedShort.after' : 'loan.condensed.after')}
           </p>
+        )}
+        {thuGonDuoc && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className={styles.toggle}
+            aria-expanded={moRong}
+            onClick={() => setMoRong((v) => !v)}
+          >
+            {t(moRong ? 'loan.showLess' : 'loan.showAll')}
+          </Button>
         )}
       </section>
     </div>

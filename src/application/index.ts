@@ -499,7 +499,14 @@ export type { Locale, MessageKey } from './i18n';
 export { LOCALES, isLocale, missingKeys, pick, t } from './i18n';
 
 // ── Link chia sẻ mang theo bộ số liệu đang nhập ────────────────────────────
-export { SHARE_INPUTS_PARAM, decodeShareInputs, encodeShareInputs } from './share-inputs';
+export {
+  SHARE_CASHFLOWS_PARAM,
+  SHARE_INPUTS_PARAM,
+  decodeShareCashflows,
+  decodeShareInputs,
+  encodeShareCashflows,
+  encodeShareInputs,
+} from './share-inputs';
 
 /*
  * Bài hướng dẫn từng công thức (WF-21) — barrel chỉ xuất KIỂU, và đi thẳng tới module LÁ

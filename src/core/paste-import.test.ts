@@ -1005,3 +1005,44 @@ describe('parseCells() — báo ngay ô sai (26/11/2026)', () => {
     for (const loi of result.skipped) expect(loi.message).toBeTruthy();
   });
 });
+
+/*
+ * Lỗi báo 09/12/2026: nạp file CSV, đúng các trường mà không vào đúng cột. Tiêu đề thật của file tải
+ * về hiếm khi trùng nguyên văn tên cột của sản phẩm, nên bộ nhận tiêu đề phải khớp theo từ khoá.
+ */
+describe('tiêu đề CSV thật vào đúng cột của lưới', () => {
+  const vao = (text: string) => fitToSeriesColumns(splitPasteTable(text)).cells[0];
+
+  it('Investing: "Price" là giá đóng cửa, cột "Change %" là cột thừa', () => {
+    const text =
+      '"Date","Price","Open","High","Low","Vol.","Change %"\n"01/02/2026","25.8","25.4","26","25","1.00M","1%"';
+    expect(vao(text)?.slice(0, 5)).toEqual(['01/02/2026', '25.4', '26', '25', '25.8']);
+  });
+
+  it('"Khối lượng khớp lệnh" và "KLGD" là khối lượng', () => {
+    const a =
+      'Ngày,Mở cửa,Cao nhất,Thấp nhất,Đóng cửa,Khối lượng khớp lệnh\n02/01/2026,25400,26000,25000,25800,1000000';
+    const b = 'Ngay,Open,High,Low,Close,KLGD\n2026-01-02,25.4,26,25,25.8,1000000';
+    expect(vao(a)?.[5]).toBe('1000000');
+    expect(vao(b)?.[5]).toBe('1000000');
+  });
+
+  it('tiêu đề có đơn vị hoặc từ thừa vẫn được nhận là tiêu đề, không thành dòng dữ liệu', () => {
+    const text =
+      'Ngày giao dịch,Giá mở cửa (nghìn đồng),Giá cao nhất (nghìn đồng),Giá thấp nhất (nghìn đồng),Giá đóng cửa (nghìn đồng),Khối lượng (cp)\n02/01/2026,25.4,26,25,25.8,1000000';
+    expect(splitPasteTable(text).hasHeader).toBe(true);
+    expect(vao(text)).toEqual(['02/01/2026', '25.4', '26', '25', '25.8', '1000000']);
+  });
+
+  it('cột điều chỉnh, thay đổi, giá trị, thoả thuận không bị nhận nhầm là cột của phiên', () => {
+    const text =
+      'Ngày;Giá điều chỉnh;Giá đóng cửa;Thay đổi;KL khớp lệnh;GT khớp lệnh;KL thỏa thuận;Giá mở cửa;Giá cao nhất;Giá thấp nhất\n02/01/2026;25,7;25,8;0;1000000;9;5;25,4;26;25';
+    expect(vao(text)?.slice(0, 6)).toEqual(['02/01/2026', '25,4', '26', '25', '25,8', '1000000']);
+  });
+
+  it('MetaStock: <DTYYYYMMDD> là cột ngày, <Ticker> là cột thừa', () => {
+    const text =
+      '<Ticker>,<DTYYYYMMDD>,<Open>,<High>,<Low>,<Close>,<Vol>\nFPT,20260102,25.4,26,25,25.8,1000000';
+    expect(vao(text)?.slice(0, 6)).toEqual(['20260102', '25.4', '26', '25', '25.8', '1000000']);
+  });
+});

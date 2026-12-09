@@ -481,11 +481,42 @@ function looksLikeHeader(cells: ReadonlyArray<string>): boolean {
 
 /** Vai trò cột suy từ một ô tiêu đề, hoặc undefined nếu không nhận ra. */
 function headerKindOf(cell: string): ColumnKind | undefined {
-  const text = normalizeVi(cell)
-    .replace(/[^a-z0-9 ]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return HEADER_WORDS.find((entry) => entry.words.includes(text))?.kind;
+  const gon = (s: string): string =>
+    normalizeVi(s)
+      .replace(/[^a-z0-9 ]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const text = gon(cell);
+  const exact = HEADER_WORDS.find((entry) => entry.words.includes(text))?.kind;
+  if (exact !== undefined) return exact;
+
+  /*
+   * Khớp theo TỪ khoá (09/12/2026). File thật hiếm khi viết đúng nguyên văn "Mở cửa": "Giá đóng cửa
+   * (nghìn đồng)", "Open Price", "Khối lượng khớp lệnh", "KLGD", "Price" (Investing), "<DTYYYYMMDD>"
+   * (MetaStock). Khớp nguyên văn thì cột đó rơi xuống làm cột thừa, hoặc cả dòng tiêu đề bị coi là
+   * dữ liệu, và số nằm sai cột. Phần trong ngoặc là đơn vị nên bỏ trước khi xét.
+   */
+  const tokens = gon(cell.replace(/\([^)]*\)/g, ' ')).split(' ');
+  const has = (...words: string[]): boolean => words.some((word) => tokens.includes(word));
+  const joined = tokens.join(' ');
+
+  // Cột cùng họ nhưng KHÔNG phải số của phiên: điều chỉnh, thay đổi, giá trị, thoả thuận.
+  if (
+    has('adj', 'adjusted', 'change', 'chg', 'thay', 'gt', 'value', 'ticker', 'ma') ||
+    joined.includes('dieu chinh') ||
+    joined.includes('gia tri') ||
+    joined.includes('thoa thuan')
+  ) {
+    return undefined;
+  }
+
+  if (has('ngay', 'date', 'time') || tokens.some((word) => word.startsWith('dt'))) return 'date';
+  if (has('kl', 'klgd', 'vol', 'volume') || joined.includes('khoi luong')) return 'volume';
+  if (has('open', 'mo')) return 'open';
+  if (has('high', 'cao')) return 'high';
+  if (has('low', 'thap')) return 'low';
+  if (has('close', 'dong', 'price', 'gia', 'last')) return 'close';
+  return undefined;
 }
 
 /**

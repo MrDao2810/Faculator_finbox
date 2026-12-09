@@ -188,6 +188,10 @@
   color: var(--color-muted);
 }
 
+.toggle {
+  align-self: flex-start;
+}
+
 .condensed {
   margin: 0;
   font-size: var(--text-xs);

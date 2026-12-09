@@ -278,6 +278,9 @@ export const en: Partial<Record<keyof typeof vi, string>> = {
   /* Cùng khái niệm với tên công thức `lich-tra-no` — hai chỗ phải gọi đúng một tên. */
   'loan.schedule': 'Amortization schedule',
   'loan.tableUnit': 'Unit:',
+  'loan.showAll': 'Show the full table',
+  'loan.showLess': 'Collapse',
+  'loan.condensedShort.after': 'periods: the first 3 and the last one.',
   'loan.gapRow': 'periods in between omitted',
   'loan.colPeriod': 'PERIOD',
   'loan.colPrincipal': 'PRINCIPAL',

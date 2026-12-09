@@ -29,14 +29,65 @@
  *
  * ── Thứ link KHÔNG mang, và vì sao ────────────────────────────────────────────────────────────
  *
- * Chuỗi giá 248 phiên và bảng dòng tiền không đi vào URL. Một chuỗi như thế đã dài hơn 3.000 ký
- * tự, vượt trần thực tế của trình duyệt lẫn ô chat — mà cắt bớt để vừa thì con số người nhận thấy
- * sẽ khác con số người gửi thấy, đúng loại "số sai trông như số đúng" mà FR-06 tồn tại để chặn.
- * 35 công thức ăn chuỗi giá vì thế nhận link mang phần số RỜI, và màn phải nói ra điều đó.
+ * Chuỗi giá 248 phiên không đi vào URL. Một chuỗi như thế đã dài hơn 3.000 ký tự, vượt trần thực
+ * tế của trình duyệt lẫn ô chat — mà cắt bớt để vừa thì con số người nhận thấy sẽ khác con số
+ * người gửi thấy, đúng loại "số sai trông như số đúng" mà FR-06 tồn tại để chặn. 35 công thức ăn
+ * chuỗi giá vì thế nhận link mang phần số RỜI, và màn phải nói ra điều đó.
+ *
+ * Bảng dòng tiền của XIRR thì KHÁC (08/12/2026): nó là thứ DUY NHẤT XIRR nhập (công thức không
+ * có ô số nào), nên link thiếu nó là link người nhận mở ra thấy bảng trống. Bảng gõ tay chỉ vài
+ * chục dòng, mỗi dòng ~20 ký tự, nên đi riêng trong `?dt=` (xem `encodeShareCashflows`).
  */
 
 import { clampToSpec } from '@/core/calc-output';
+import type { CashflowRow } from '@/core/cashflow-series';
 import type { VariableSpec } from '@/core/types';
+
+/** Tên tham số mang bảng dòng tiền của XIRR: `ngàyISO_sốTiền~ngàyISO_sốTiền`. */
+export const SHARE_CASHFLOWS_PARAM = 'dt';
+
+/** Trần số dòng nhận từ link: cùng trần với bản lưu (`MAX_SAVED_CASHFLOWS`), chặn link hỏng. */
+const MAX_SHARE_CASHFLOWS = 200;
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Gói bảng dòng tiền. Chỉ ngày ISO thật mới đi theo (ngày gõ dở là chữ vô nghĩa với người nhận);
+ * số tiền trống để rỗng, không thành 0 (FR-06). Dòng trống hẳn bị bỏ.
+ */
+export function encodeShareCashflows(rows: ReadonlyArray<CashflowRow>): string {
+  return rows
+    .flatMap((row) => {
+      const date = ISO_DAY.test(row.date) ? row.date : '';
+      const amount = row.amount !== null && Number.isFinite(row.amount) ? String(row.amount) : '';
+      if (date === '' && amount === '') return [];
+      return [`${date}${KV_SEP}${amount}`];
+    })
+    .slice(0, MAX_SHARE_CASHFLOWS)
+    .join(PAIR_SEP);
+}
+
+/**
+ * Mở gói trên thành các dòng của bảng. Hỏng thì cho mảng rỗng, màn giữ bảng mặc định. Một dòng
+ * có ngày không phải ISO hoặc số không hữu hạn thì phần đó để trống, chứ không đoán.
+ */
+export function decodeShareCashflows(raw: string | null | undefined): CashflowRow[] {
+  if (raw === null || raw === undefined || raw.trim() === '') return [];
+  const rows: CashflowRow[] = [];
+  for (const pair of raw.split(PAIR_SEP)) {
+    const at = pair.indexOf(KV_SEP);
+    if (at < 0) continue;
+    const dateText = pair.slice(0, at);
+    const amountText = pair.slice(at + 1);
+    const date = ISO_DAY.test(dateText) ? dateText : '';
+    const parsed = amountText.trim() === '' ? NaN : Number(amountText);
+    const amount = Number.isFinite(parsed) ? parsed : null;
+    if (date === '' && amount === null) continue;
+    rows.push({ date, amount });
+    if (rows.length >= MAX_SHARE_CASHFLOWS) break;
+  }
+  return rows;
+}
 
 /** Tên tham số mang bộ số liệu. Tiếng Việt, cùng nếp `?ma=` và `?luu=` của chính màn chi tiết. */
 export const SHARE_INPUTS_PARAM = 'so';

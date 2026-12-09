@@ -46,9 +46,12 @@ import {
   chainMembersOf,
   constantsUsedBy,
   substitutionConstants,
+  SHARE_CASHFLOWS_PARAM,
   SHARE_INPUTS_PARAM,
+  decodeShareCashflows,
   decodeShareInputs,
   defaultInputs,
+  encodeShareCashflows,
   encodeShareInputs,
   datSoThaySo,
   giaTriKetQua,
@@ -667,6 +670,21 @@ export function FormulaDetail({
     };
   }, [shareDone]);
 
+  /*
+   * Bảng dòng tiền có ngày — riêng cho XIRR (`ctx.cashflows`). Sống ở ĐÂY, không trong thân
+   * riêng `XirrBody`, vì cùng một lý do `bars` sống ở đây: `output` và chuỗi chữ ẩn dưới khối
+   * Kết quả (dùng cho bộ kiểm) đều tính từ `ctx` của component này — để state ở con thì hai
+   * nơi tính ra hai số khác nhau cho cùng một công thức, đúng loại lỗi "hai chỗ nói hai chuyện"
+   * dự án đã né ở `historyPoints`/`ResultBlock`. Mặc định hai dòng trống — đúng số ít nhất
+   * XIRR cần, để người dùng thấy ngay khuôn bảng thay vì một danh sách rỗng.
+   *
+   * Khai báo SỚM (trước `shareLink`, 08/12/2026) vì link chia sẻ của XIRR đọc nó.
+   */
+  const [cashflowRows, setCashflowRows] = useState<ReadonlyArray<CashflowRow>>(() => [
+    emptyCashflowRow(),
+    emptyCashflowRow(),
+  ]);
+
   /**
    * Chia sẻ đường dẫn màn này KÈM bộ số đang nằm trong ô.
    *
@@ -702,6 +720,16 @@ export function FormulaDetail({
     if (packed === '') url.searchParams.delete(SHARE_INPUTS_PARAM);
     else url.searchParams.set(SHARE_INPUTS_PARAM, packed);
 
+    /*
+     * XIRR không có ô số nào, bảng dòng tiền là toàn bộ đầu vào: thiếu nó thì link chỉ là
+     * `/cong-thuc/xirr/` và người nhận mở ra thấy bảng trống. Công thức khác không mang `?dt=`.
+     */
+    url.searchParams.delete(SHARE_CASHFLOWS_PARAM);
+    if (spec.id === 'xirr') {
+      const flows = encodeShareCashflows(cashflowRows);
+      if (flows !== '') url.searchParams.set(SHARE_CASHFLOWS_PARAM, flows);
+    }
+
     const link = url.toString();
 
     void (async () => {
@@ -732,7 +760,7 @@ export function FormulaDetail({
       }
       window.prompt(t('detail.shareLink'), link);
     })();
-  }, [inputs, activeSpec.variables, t, pick, spec.name]);
+  }, [inputs, activeSpec.variables, cashflowRows, t, pick, spec.id, spec.name]);
   const [loadedPreset, setLoadedPreset] = useState<string | null>(null);
   /**
    * Mã vừa nạp có phải bộ mẫu BẢN THẢO không (`Preset.isDraft`) — để file xuất chỉ dán nhãn "số
@@ -953,19 +981,6 @@ export function FormulaDetail({
   const overridesRef = useRef<ChainOverrides>({});
 
   /*
-   * Bảng dòng tiền có ngày — riêng cho XIRR (`ctx.cashflows`). Sống ở ĐÂY, không trong thân
-   * riêng `XirrBody`, vì cùng một lý do `bars` sống ở đây: `output` và chuỗi chữ ẩn dưới khối
-   * Kết quả (dùng cho bộ kiểm) đều tính từ `ctx` của component này — để state ở con thì hai
-   * nơi tính ra hai số khác nhau cho cùng một công thức, đúng loại lỗi "hai chỗ nói hai chuyện"
-   * dự án đã né ở `historyPoints`/`ResultBlock`. Mặc định hai dòng trống — đúng số ít nhất
-   * XIRR cần, để người dùng thấy ngay khuôn bảng thay vì một danh sách rỗng.
-   */
-  const [cashflowRows, setCashflowRows] = useState<ReadonlyArray<CashflowRow>>(() => [
-    emptyCashflowRow(),
-    emptyCashflowRow(),
-  ]);
-
-  /*
    * Chuỗi giá cho công thức nhóm Kỹ thuật / Rủi ro (FR-12) đọc từ bảng WF-05 trong
    * localStorage — trong effect chứ không lúc khởi tạo state, vì HTML build sẵn không có
    * localStorage và lần render đầu ở máy khách phải giống hệt lúc build (bài học đợt 2).
@@ -1149,7 +1164,7 @@ export function FormulaDetail({
 
     // Trộn CHỒNG lên bộ mặc định chứ không thay hẳn: bản lưu cũ có thể thiếu ô mà công thức nay
     // mới thêm, và một ô trống sẽ thành "thiếu đầu vào" thay vì giữ giá trị mặc định của nó.
-    setInputs((current) => ({ ...current, ...saved.inputs }));
+    setInputs((current) => ({ ...current, ...defaultInputs(spec), ...saved.inputs }));
     /*
      * Bảng dòng tiền của XIRR (25/11/2026): lỗi báo về là Danh mục vẫn in kết quả mà mở lại thì bảng
      * trống, "Cần tối thiểu 2 dòng tiền". Bản lưu trước ngày này không có trường ấy, nên bảng vẫn
@@ -1194,6 +1209,7 @@ export function FormulaDetail({
       needsSeries: saved.needsSeries,
       seriesCount: saved.seriesCount ?? null,
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- spec đổi thì spec.id đổi; chỉ chạy lúc mở màn.
   }, [spec.id]);
 
   /*
@@ -1538,8 +1554,21 @@ export function FormulaDetail({
     const oCuaLink = resolveRepeatSpec(spec, { ...defaultInputs(spec), ...luotDau }).variables;
     const shared = oCuaLink === spec.variables ? luotDau : decodeShareInputs(oCuaLink, packed);
     if (Object.keys(shared).length === 0) return;
-    setInputs((current) => ({ ...current, ...shared }));
+    setInputs((current) => ({ ...current, ...defaultInputs(spec), ...shared }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy lúc mở màn, xem chú thích.
+  }, [spec.id]);
+
+  /*
+   * `?dt=` — bảng dòng tiền đi kèm link chia sẻ của XIRR (08/12/2026). Thay HẲN bảng hiện có (khác
+   * `?so=` trộn đè): bảng là một danh sách, trộn hai danh sách là ghép dòng của người gửi vào dòng
+   * của người nhận. Chạy một lần lúc mở màn, cùng lý do với `?so=`.
+   */
+  useEffect(() => {
+    if (spec.id !== 'xirr') return;
+    const flows = decodeShareCashflows(
+      new URLSearchParams(window.location.search).get(SHARE_CASHFLOWS_PARAM),
+    );
+    if (flows.length > 0) setCashflowRows(flows);
   }, [spec.id]);
 
   useEffect(() => {
@@ -2255,7 +2284,13 @@ export function FormulaDetail({
     });
 
     if (napDuocGi) {
-      setInputs((current) => ({ ...current, ...fromPreset }));
+      /*
+       * Ô mã KHÔNG cấp được số về lại số mặc định (08/12/2026). Trước đó chúng giữ số người dùng tự
+       * gõ, rồi bị khoá với dòng phụ "dữ liệu mẫu" — chủ dự án: _"nó lại giữ yên dữ liệu cũ mà tôi
+       * tự thêm xong bên dưới ghi dữ liệu mẫu ? vô lý"_. Dòng phụ nói ô đang giữ số mẫu, nên ô
+       * phải giữ đúng số mẫu.
+       */
+      setInputs((current) => ({ ...current, ...defaultInputs(spec), ...fromPreset }));
       /*
        * Ô đang nhận số từ công thức khác (chuỗi FR-15, chế độ Nâng cao) KHÔNG đọc `inputs`: lượt dựng
        * sau `linkedValues` đè lên. Nên số thật của mã phải đi qua đường Ghi đè, y như người dùng gõ
@@ -2527,7 +2562,7 @@ export function FormulaDetail({
     setLoadedPreset(null);
     setPresetFill(null);
     // Đặt ô nhập theo example.inputs (không qua setValue, không dính khoá).
-    setInputs((current) => ({ ...current, ...example.inputs }));
+    setInputs((current) => ({ ...current, ...defaultInputs(spec), ...example.inputs }));
     markUsed();
     editedRef.current = true;
 

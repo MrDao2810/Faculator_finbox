@@ -1779,8 +1779,8 @@ export const VI_DU_MUC: Readonly<Record<string, ViDuGiai>> = {
   },
   'gia-hoa-von': {
     tinh: {
-      vi: 'giá hoà vốn thực của 1.000 cổ phiếu FPT mua phiên 24/07/2026, giữ 2 tháng',
-      en: 'the true break-even price of 1000 FPT shares bought in the 2026-07-24 session and held for 2 months',
+      vi: 'giá hoà vốn thực của 1.000 cổ phiếu FPT mua phiên 24/07/2026, giữ 49 ngày (1,61 tháng)',
+      en: 'the true break-even price of 1000 FPT shares bought in the 2026-07-24 session and held for 49 days (1.61 months)',
     },
     gan: [
       {

@@ -3298,6 +3298,33 @@ describe('WF-03 — lưu phép tính vào danh mục', () => {
     unmount();
   });
 
+  /*
+   * Lỗi báo 09/12/2026: dòng tiền XIRR không được lưu khi tải lại trang. XIRR không có ô nhập nên
+   * bản nháp `ffb.draft.v1` rỗng; bảng có kho riêng (`ffb.cashflows.v1`).
+   */
+  it('XIRR giữ bảng dòng tiền qua F5, và vào lại từ màn khác thì về bảng trống', async () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/cong-thuc/xirr/?dt=2025-01-01_-10000000~2026-01-01_11000000',
+    );
+    const lan1 = render(<Man spec={specOf('xirr')} />);
+    expect(await screen.findByDisplayValue('01/01/2025')).not.toBeNull();
+    lan1.unmount();
+
+    // F5: URL không còn ?dt=, dấu lượt xem còn nguyên.
+    window.history.replaceState({}, '', '/cong-thuc/xirr/');
+    const lan2 = render(<Man spec={specOf('xirr')} />);
+    expect(await screen.findByDisplayValue('01/01/2025')).not.toBeNull();
+    expect(screen.getByTestId('result-text').textContent).toBe('10 %/năm');
+    lan2.unmount();
+
+    // Ghé màn khác rồi vào lại: một lượt mới, bảng về hai dòng trống.
+    sangManKhac();
+    render(<Man spec={specOf('xirr')} />);
+    expect(screen.queryByDisplayValue('01/01/2025')).toBeNull();
+  });
+
   it('Chia sẻ XIRR khi bảng còn trống thì link không mang ?dt=', async () => {
     window.history.replaceState({}, '', '/cong-thuc/xirr/');
     render(<Man spec={specOf('xirr')} />);

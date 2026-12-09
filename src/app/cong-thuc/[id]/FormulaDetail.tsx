@@ -24,6 +24,7 @@ import {
 
 import {
   ACTIVE_TICKER_KEY,
+  CASHFLOW_DRAFT_KEY,
   CHAIN_OVERRIDES_KEY,
   FORMULA_ORIGIN_KEY,
   FORMULA_USAGE_KEY,
@@ -73,6 +74,7 @@ import {
   sameChain,
   serializeStoredOverrides,
   parseQuizProgress,
+  parseCashflowDraft,
   parseInputDrafts,
   parseSavedCalcs,
   parseStoredSeries,
@@ -99,6 +101,7 @@ import {
   serializeActiveTicker,
   serializeFormulaUsage,
   serializeQuizProgress,
+  serializeCashflowDraft,
   serializeInputDrafts,
   serializeSavedCalcs,
   serializeStoredSeries,
@@ -330,6 +333,7 @@ function clearVisitStores(formulaId: string): void {
     window.sessionStorage.removeItem(SERIES_BEFORE_KEY);
     window.sessionStorage.removeItem(SERIES_USE_KEY);
     window.sessionStorage.removeItem(CHAIN_OVERRIDES_KEY);
+    window.sessionStorage.removeItem(CASHFLOW_DRAFT_KEY);
   } catch {
     // sessionStorage bị chặn — không có gì để xoá, phần dưới vẫn phải chạy.
   }
@@ -1570,6 +1574,38 @@ export function FormulaDetail({
     );
     if (flows.length > 0) setCashflowRows(flows);
   }, [spec.id]);
+
+  /*
+   * Bảng dòng tiền sống qua F5 trong một lượt xem (09/12/2026). XIRR không có ô nhập nên bản nháp
+   * `ffb.draft.v1` không cất được gì; bảng có kho riêng trong `sessionStorage`
+   * (`cashflow-draft-store.ts`), xoá cùng các kho khác của lượt xem ở `clearVisitStores()`.
+   * `?luu=` và `?dt=` thắng: người dùng vừa bấm vào đúng một bảng cụ thể.
+   */
+  const bangDongTienBanDau = useRef(cashflowRows);
+  useEffect(() => {
+    if (spec.id !== 'xirr') return;
+    const params = new URLSearchParams(window.location.search);
+    if ((params.get('luu') ?? '').trim() !== '' || params.has(SHARE_CASHFLOWS_PARAM)) return;
+    try {
+      const rows = parseCashflowDraft(window.sessionStorage.getItem(CASHFLOW_DRAFT_KEY));
+      if (rows.length > 0) setCashflowRows(rows);
+    } catch {
+      // sessionStorage bị chặn — bảng về hai dòng trống như trước.
+    }
+  }, [spec.id]);
+
+  useEffect(() => {
+    // Chưa ai đụng tới bảng thì không ghi: nếu ghi lúc mở trang, lượt đọc ở effect trên (và lượt
+    // chạy lại của Strict Mode) sẽ thấy kho đã bị xoá.
+    if (spec.id !== 'xirr' || cashflowRows === bangDongTienBanDau.current) return;
+    try {
+      const raw = serializeCashflowDraft(cashflowRows);
+      if (raw === null) window.sessionStorage.removeItem(CASHFLOW_DRAFT_KEY);
+      else window.sessionStorage.setItem(CASHFLOW_DRAFT_KEY, raw);
+    } catch {
+      // sessionStorage bị chặn hoặc đầy — mất bảng khi tải lại, đúng hành vi trước đợt này.
+    }
+  }, [cashflowRows, spec.id]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

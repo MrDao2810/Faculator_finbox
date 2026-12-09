@@ -1,5 +1,7 @@
 # TASK — Nền tảng kỹ thuật & khung điều hướng
 
+**Ví dụ giá hoà vốn ghi lệch số tháng (09/12/2026):** tiêu đề ví dụ ghi "giữ 49 ngày (1,61 tháng)" (đúng với `months: 1.61`), nhưng dòng Công thức ("để tính …", `src/core/vi-du/items.ts`) vẫn ghi "giữ 2 tháng", còn sót lại từ lần đổi 2 → 1,61. Rà cùng gốc thì thấy thêm FAQ của lợi suất quy năm (`hoi-dap/items/performance.ts`): câu này vẫn tính phí lưu ký 0,54 ₫ cho 2 tháng và giá mua 62.994,89 ₫, quy năm 185,39%; ghi chú ví dụ (`formulas/performance.ts`) cũng in 185,39%. Đã sửa cả ba chỗ, VI lẫn EN, theo 1,61 tháng: phí lưu ký 0,4347 ₫/CP, giá mua 62.994,78 ₫, quy năm 185,40% (tính lại bằng node). Test vi-du, hoi-dap, formulas, prose-audit, i18n đều xanh. Trạng thái: chờ xác nhận.
+
 **Rà song ngữ khối FAQ (10/11/2026):** đối chiếu 225 cặp VI/EN đã trả lời. Sửa 18 chỗ: bỏ mã nội bộ lộ ra màn (`DIVIDE_BY_ZERO`, `MEANINGLESS` ở `ev-sales`, `so-graham`) thành chữ thường; bỏ chữ "spec" (`ty-so-calmar`, `ty-so-thang-thua`); "reports meaningless" thành "reports a meaningless result"; 5 câu hỏi EN sai ngữ pháp; "hòa vốn" thành "hoà vốn" cho khớp sản phẩm. Chưa rà: chuỗi giao diện chung ngoài khối FAQ.
 
 Theo dõi tiến độ theo bảng Estimate WBS v7. Mỗi đợt một mục.
@@ -93,6 +95,13 @@ nhập Finbox) · 6 dọn nợ kỹ thuật · 7 phát hành (tên miền, CI đ
     59/59, `check:chrome` 206/206, `size`: trang chi tiết không đổi (phí lưu ký 211,0 kB), `/du-lieu/` vẫn dưới cổng.
   - Còn của Đợt 1 (cần chủ dự án): bình duyệt 111 diễn giải + bản EN hướng dẫn, các mục REVIEW-3 còn chờ, khớp ví dụ
     của 11 receiver chuỗi.
+
+## XIRR: bảng dòng tiền không mất khi tải lại trang (09/12/2026)
+
+- **Lỗi:** F5 trên XIRR thì bảng dòng tiền về hai dòng trống. Gốc: XIRR khai `variables: []` nên bản nháp `ffb.draft.v1` (chỉ cất số ở ô nhập, bộ rỗng bị bỏ) không có gì để cất; bảng là `useState` riêng.
+- **Sửa:** kho `ffb.cashflows.v1` trong `sessionStorage` (`src/application/cashflow-draft-store.ts`), giữ cả dòng đang gõ dở. `FormulaDetail` đọc lúc mở (nhường `?luu=` và `?dt=`), ghi khi bảng đổi, xoá cùng các kho khác của lượt xem trong `clearVisitStores()`. Vào lại từ màn khác thì về bảng trống như quy tắc lượt xem.
+- **Rà 111 công thức:** state do người dùng nhập ở màn chi tiết gồm ô nhập (bản nháp), chuỗi giá và VN-Index (`ffb.workingSeries.v1`), mã (`ffb.activeTicker.v1`), Ghi đè chuỗi móc nối (`ffb.chain.v1`) và bảng dòng tiền. Chỉ bảng dòng tiền chưa có kho; các body riêng (`LoanScheduleBody`, `FeeTaxBody`) chỉ có state mở/đóng. Không công thức nào khác bị lỗi tương tự.
+- **Trạng thái:** code và test xong (590 ca của `src/app/cong-thuc` + `src/application` xanh), chờ chủ dự án thử trên trình duyệt thật.
 
 ## Bảng dữ liệu OHLCV: nạp CSV vào đúng cột (09/12/2026)
 

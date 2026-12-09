@@ -108,8 +108,8 @@ export const HOI_DAP_PERFORMANCE: Readonly<Record<string, ReadonlyArray<CauHoiTh
       },
       tuSoan: true,
       traLoi: {
-        vi: 'Chưa, công thức chỉ dùng giá mua, giá bán và số ngày. Muốn tính sau phí, nhập giá mua đã cộng phí mua và phí lưu ký, giá bán đã trừ phí bán và thuế chuyển nhượng 0,1%, đều tính cho một cổ phiếu. Với phí môi giới mặc định 0,15% mỗi chiều và phí lưu ký 0,54 ₫ mỗi cổ phiếu cho 2 tháng, ví dụ FPT thành giá mua 62.994,89 ₫ và giá bán 72.518,25 ₫, quy năm còn 185,39% thay vì 194,05%.',
-        en: "No, the formula uses only the buy price, the sell price and the days held. To see it after costs, enter a buy price with the buy fee and the custody fee added and a sell price net of the sell fee and the 0.1% transfer tax, all per share. With the default 0.15% brokerage fee each way and a custody fee of 0.54 ₫ per share for 2 months, FPT's example becomes a 62,994.89 ₫ buy and a 72,518.25 ₫ sell, which annualizes to 185.39% instead of 194.05%.",
+        vi: 'Chưa, công thức chỉ dùng giá mua, giá bán và số ngày. Muốn tính sau phí, nhập giá mua đã cộng phí mua và phí lưu ký, giá bán đã trừ phí bán và thuế chuyển nhượng 0,1%, đều tính cho một cổ phiếu. Với phí môi giới mặc định 0,15% mỗi chiều và phí lưu ký 0,4347 ₫ mỗi cổ phiếu cho 49 ngày (1,61 tháng), ví dụ FPT thành giá mua 62.994,78 ₫ và giá bán 72.518,25 ₫, quy năm còn 185,40% thay vì 194,05%.',
+        en: "No, the formula uses only the buy price, the sell price and the days held. To see it after costs, enter a buy price with the buy fee and the custody fee added and a sell price net of the sell fee and the 0.1% transfer tax, all per share. With the default 0.15% brokerage fee each way and a custody fee of 0.4347 ₫ per share for 49 days (1.61 months), FPT's example becomes a 62,994.78 ₫ buy and a 72,518.25 ₫ sell, which annualizes to 185.40% instead of 194.05%.",
       },
     },
   ],

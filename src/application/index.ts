@@ -498,6 +498,12 @@ export {
 export type { Locale, MessageKey } from './i18n';
 export { LOCALES, isLocale, missingKeys, pick, t } from './i18n';
 
+export {
+  CASHFLOW_DRAFT_KEY,
+  parseCashflowDraft,
+  serializeCashflowDraft,
+} from './cashflow-draft-store';
+
 // ── Link chia sẻ mang theo bộ số liệu đang nhập ────────────────────────────
 export {
   SHARE_CASHFLOWS_PARAM,

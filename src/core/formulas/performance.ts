@@ -1707,8 +1707,8 @@ export const LOI_SUAT_QUY_NAM_THEO_NGAY: FormulaModule = {
       inputs: { buyPrice: 62_900, sellPrice: 72_700, days: 49 },
       expected: 194.0491,
       note: {
-        vi: 'So với mức tăng giá 15,58% của lần mua bán này: giá chỉ lên chừng ấy trong 49 ngày, nhưng nếu lặp lại nhịp đó liên tục đủ 365 ngày thì cả năm tăng 194,05%, vốn gấp 2,94 lần. Đó là mức tính trên giá, chưa trừ phí và thuế, trừ đi thì lần mua bán này còn lời 15,12% và quy năm còn 185,39%.',
-        en: 'Compared with the 15.58% price rise of this trade: the price rose only that much in 49 days, but repeating the same pace without a break for 365 days would make 194.05% over the year, 2.94 times the money. That is on price alone, before fees and taxes, and after them this trade gained 15.12%, which annualizes to 185.39%.',
+        vi: 'So với mức tăng giá 15,58% của lần mua bán này: giá chỉ lên chừng ấy trong 49 ngày, nhưng nếu lặp lại nhịp đó liên tục đủ 365 ngày thì cả năm tăng 194,05%, vốn gấp 2,94 lần. Đó là mức tính trên giá, chưa trừ phí và thuế, trừ đi thì lần mua bán này còn lời 15,12% và quy năm còn 185,40%.',
+        en: 'Compared with the 15.58% price rise of this trade: the price rose only that much in 49 days, but repeating the same pace without a break for 365 days would make 194.05% over the year, 2.94 times the money. That is on price alone, before fees and taxes, and after them this trade gained 15.12%, which annualizes to 185.40%.',
       },
       source: {
         vi: 'Giá đóng cửa FPT trên Investing.com, phiên 24/07/2026 và 11/09/2026.',

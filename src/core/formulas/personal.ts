@@ -129,15 +129,15 @@ export const TRA_GOP_NIEN_KIM: FormulaModule = {
       {
         latex: 'i',
         meaning: {
-          vi: 'lãi suất kỳ, mỗi kỳ là một tháng, bằng ô Lãi suất / năm chia 12, dạng thập phân',
-          en: 'monthly period rate, the Interest rate / year field ÷ 12, as a decimal',
+          vi: 'lãi suất một kỳ, mỗi kỳ là một tháng, dạng thập phân',
+          en: 'rate per period, each period one month, as a decimal',
         },
       },
       {
         latex: 'n',
         meaning: {
-          vi: 'số kỳ trả, bằng ô Kỳ hạn tính theo năm nhân 12',
-          en: 'number of periods, the Term field in years × 12',
+          vi: 'số kỳ trả, mỗi kỳ là một tháng',
+          en: 'number of payment periods, one per month',
         },
       },
       {
@@ -325,15 +325,15 @@ export const TRA_GOP_GOC_DEU: FormulaModule = {
       {
         latex: 'n',
         meaning: {
-          vi: 'số kỳ trả, bằng ô Kỳ hạn tính theo năm nhân 12',
-          en: 'number of periods, the Term field in years × 12',
+          vi: 'số kỳ trả, mỗi kỳ là một tháng',
+          en: 'number of payment periods, one per month',
         },
       },
       {
         latex: 'i',
         meaning: {
-          vi: 'lãi suất kỳ, mỗi kỳ là một tháng, bằng ô Lãi suất / năm chia 12, dạng thập phân',
-          en: 'monthly period rate, the Interest rate / year field ÷ 12, as a decimal',
+          vi: 'lãi suất một kỳ, mỗi kỳ là một tháng, dạng thập phân',
+          en: 'rate per period, each period one month, as a decimal',
         },
       },
     ],
@@ -510,8 +510,8 @@ export const LICH_TRA_NO: FormulaModule = {
       {
         latex: 'n',
         meaning: {
-          vi: 'số kỳ trả, bằng ô Kỳ hạn tính theo năm nhân 12',
-          en: 'number of periods, the Term field in years × 12',
+          vi: 'số kỳ trả, mỗi kỳ là một tháng',
+          en: 'number of payment periods, one per month',
         },
       },
     ],
@@ -1287,8 +1287,8 @@ export const TIET_KIEM_MUC_TIEU: FormulaModule = {
       {
         latex: 'i',
         meaning: {
-          vi: 'lãi suất kỳ, mỗi kỳ là một tháng, bằng ô Lãi suất kỳ vọng / năm chia 12, dạng thập phân',
-          en: 'monthly period rate, the Expected interest rate / year field ÷ 12, as a decimal',
+          vi: 'lãi suất một kỳ, mỗi kỳ là một tháng, dạng thập phân',
+          en: 'rate per period, each period one month, as a decimal',
         },
       },
       {

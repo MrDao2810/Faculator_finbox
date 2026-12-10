@@ -1033,6 +1033,23 @@ function readRows(
     }
 
     /*
+     * Ngày thiếu năm ('15/07', 10/12/2026, lỗi tester: lưới không báo, chỉ sau khi Nạp màn Chuỗi giá mới
+     * báo "Ngày cần ghi đủ năm"). `checkRow()` của WF-05 chặn dạng này (MISSING_YEAR), nên để nó lọt ở
+     * đây là cho Nạp một dòng chắc chắn bị báo lỗi ở màn sau. Báo ngay dưới ô, cùng câu với WF-05.
+     */
+    if (date !== '' && parseSeriesDate(date)?.year === null) {
+      skipped.push({
+        line: row.line,
+        reason: `ngày thiếu năm: '${date}'`,
+        short: 'thiếu năm',
+        column: 'date',
+        message: 'Ngày cần ghi đủ năm (dd/mm/yyyy), ngày/tháng thôi thì không biết thuộc năm nào.',
+        raw: preview,
+      });
+      continue;
+    }
+
+    /*
      * Ô giá mở, cao, thấp và khối lượng (26/11/2026, chủ dự án: một ô nhập thiếu hoặc sai thì phải báo
      * ngay dưới chính ô đó, không đợi nhập xong cả bảng). Trước đây ô không đọc được ('12a3') rơi về
      * `null` như ô để trống, nên một số sai im lặng biến thành "không có số". Ô để TRỐNG vẫn cho qua:

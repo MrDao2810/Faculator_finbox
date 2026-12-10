@@ -124,6 +124,7 @@ import type {
   CalcContext,
   CalcInputs,
   CalcOutput,
+  ExportData,
   CashflowRow,
   ChainInputs,
   ChainOverrides,
@@ -766,6 +767,16 @@ export function FormulaDetail({
     })();
   }, [inputs, activeSpec.variables, cashflowRows, t, pick, spec.id, spec.name]);
   const [loadedPreset, setLoadedPreset] = useState<string | null>(null);
+  /**
+   * Tên, ngày phiên giá cuối và ngày đối chiếu số liệu của mã nạp gần nhất, cho file PDF ghi rõ đang
+   * tính cho mã nào (10/12/2026, dòng 190 sheet Issue Faculator). Chỉ dùng khi `code` trùng mã đang hiện.
+   */
+  const thongTinMaRef = useRef<{
+    code: string;
+    name: string;
+    priceDate?: string;
+    fundamentalsAsOf?: string;
+  } | null>(null);
   /**
    * Mã vừa nạp có phải bộ mẫu BẢN THẢO không (`Preset.isDraft`) — để file xuất chỉ dán nhãn "số
    * liệu mẫu" khi đúng là thế.
@@ -1870,6 +1881,14 @@ export function FormulaDetail({
    * `chartType` để trạng thái cũ của công thức trước không lọt sang), bảng biến và giải thích luôn có.
    * File luôn tiếng Việt, nên hình công thức lấy bản gốc `notationGoc`, không theo ngôn ngữ đang xem.
    */
+  /** Mã đang nạp, kèm tên và ngày nếu lượt nạp ấy còn giữ, cho dòng "Mã cổ phiếu" của file PDF. */
+  function maTrongFile(): ExportData['ticker'] {
+    const code = loadedPreset ?? stickyTicker;
+    if (code === null || code === '') return null;
+    const info = thongTinMaRef.current;
+    return info !== null && info.code === code ? info : { code };
+  }
+
   async function xuatPdfNgay(): Promise<void> {
     if (dangXuat) return;
     setXuatLoi(false);
@@ -1894,6 +1913,7 @@ export function FormulaDetail({
           cashflows: cashflowRows,
           ctx,
           quiz: quiz?.items ?? null,
+          ticker: maTrongFile(),
         },
         formulaMathml: notationGoc.latexHtml,
       });
@@ -2335,6 +2355,15 @@ export function FormulaDetail({
       for (const [key, value] of Object.entries(fromPreset)) {
         if (linkedFields.has(key)) setOverride(spec.id, key, value);
       }
+      const phienCuoi = preset.bars[preset.bars.length - 1]?.date;
+      thongTinMaRef.current = {
+        code: preset.code,
+        name: preset.name,
+        ...(phienCuoi === undefined ? {} : { priceDate: phienCuoi }),
+        ...(preset.fundamentalsAsOf === undefined
+          ? {}
+          : { fundamentalsAsOf: preset.fundamentalsAsOf }),
+      };
       setLoadedPreset(preset.code);
       setLoadedDraft(preset.isDraft);
     }
@@ -2712,6 +2741,13 @@ export function FormulaDetail({
     exampleLoaded ||
     nguonChuoi === 'example' ||
     daNhapBangDongTien;
+  /*
+   * Một luật lưu cho cả nút ngoài màn lẫn nút trong tấm Lưu (10/12/2026, lỗi tester dòng 179 sheet Issue
+   * Faculator: XIRR bảng trống, nút "Lưu vào danh mục" vẫn bấm được rồi tấm mở ra với nút Lưu khoá). Có
+   * kết quả, hoặc đã nạp mã / dùng dữ liệu mẫu / tự điền bảng dòng tiền (`daDungMau`), thì lưu được; còn
+   * lại nút ngoài khoá luôn, lý do đã nằm ở thẻ Kết quả. Kho đầy KHÔNG khoá ở đây: tấm Lưu báo câu đó.
+   */
+  const luuDuoc = output.value !== null || daDungMau;
 
   function openSaveSheet(): void {
     try {
@@ -4328,7 +4364,9 @@ export function FormulaDetail({
         trang, và vùng chạm lấy trọn `--tap-min` thay vì dựa vào `::after` nới ra.
       */}
       <div className={styles.endActions}>
-        <Button onClick={openSaveSheet}>{t('detail.saveToPortfolio')}</Button>
+        <Button onClick={openSaveSheet} disabled={!luuDuoc}>
+          {t('detail.saveToPortfolio')}
+        </Button>
         <Button variant="secondary" onClick={cancelAndLeave}>
           {t('detail.cancel')}
         </Button>

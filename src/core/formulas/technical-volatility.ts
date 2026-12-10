@@ -1796,8 +1796,8 @@ export const DO_BIEN_DONG_LICH_SU: FormulaModule = {
       {
         latex: 'u_t',
         meaning: {
-          vi: 'lợi suất log phiên t, logarit tự nhiên của giá đóng cửa phiên t chia giá phiên trước',
-          en: 'log return of session t, the natural log of its close divided by the previous close',
+          vi: 'lợi suất log của phiên t',
+          en: 'log return of session t',
         },
       },
       {

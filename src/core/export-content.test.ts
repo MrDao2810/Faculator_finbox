@@ -421,3 +421,40 @@ describe('exportFileName()', () => {
     expect(exportFileName({ id: 'p/e ratio' })).toBe('faculator-p-e-ratio.pdf');
   });
 });
+
+/*
+ * Góp ý tester 10/12/2026 (dòng 190 sheet Issue Faculator): file xuất khi đang xem số liệu của một mã chỉ
+ * in "Giá thị trường (P) · EPS · Kết quả", người đọc không biết là cổ phiếu nào, giá ngày nào.
+ */
+describe('file ghi mã cổ phiếu và ngày giá đang tính', () => {
+  function bangMa(doc: ReturnType<typeof buildExportDocument>) {
+    return doc.blocks.find((b) => b.kind === 'table' && b.columns[0]?.title === 'Nguồn số liệu');
+  }
+
+  it('đã nạp mã: in mã, tên doanh nghiệp, ngày phiên giá và ngày số liệu tài chính', () => {
+    const doc = buildExportDocument(PE, ok(15.2, 'lần'), INPUTS, options(), {
+      ticker: {
+        code: 'FPT',
+        name: 'Công ty Cổ phần FPT',
+        priceDate: '2026-09-15',
+        fundamentalsAsOf: '2026-08-01',
+      },
+    });
+    const bang = bangMa(doc);
+    expect(bang?.kind === 'table' ? bang.rows : null).toEqual([
+      ['Mã cổ phiếu', 'FPT · Công ty Cổ phần FPT'],
+      ['Giá theo phiên ngày', '15/09/2026'],
+      ['Số liệu tài chính cập nhật ngày', '01/08/2026'],
+    ]);
+    // Đứng ngay dưới đề mục "Số liệu và kết quả", trước bảng số đã nhập.
+    const i = doc.blocks.findIndex((b) => b.kind === 'heading' && b.text === 'Số liệu và kết quả');
+    expect(doc.blocks[i + 1]).toBe(bang);
+  });
+
+  it('không nạp mã thì không có bảng ấy', () => {
+    expect(bangMa(buildExportDocument(PE, ok(15.2, 'lần'), INPUTS, options()))).toBeUndefined();
+    expect(
+      bangMa(buildExportDocument(PE, ok(15.2, 'lần'), INPUTS, options(), { ticker: null })),
+    ).toBeUndefined();
+  });
+});

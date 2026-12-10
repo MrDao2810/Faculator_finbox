@@ -989,3 +989,20 @@ describe('Thay số — ký hiệu nào nhận con số nào', () => {
     expect(sai, sai.join('\n')).toEqual([]);
   });
 });
+
+/*
+ * Lỗi tester 10/12/2026 (dòng 191 sheet Issue Faculator): lời giải câu P/E với EPS âm ghi "mã cảnh báo
+ * MEANINGLESS trong WarningCode", tên kiểu dữ liệu nội bộ lọt ra màn. Câu hỏi, đáp án và lời giải nói
+ * bằng lời, không bằng mã của code (luật đã có ở FAQ: "Error cases are named in words").
+ */
+describe('ngân hàng câu hỏi không lộ mã nội bộ', () => {
+  const MA_NOI_BO =
+    /\b(WarningCode|CalcWarning|CalcOutput|DIVIDE_BY_ZERO|MEANINGLESS|MISSING_SERIES|MODEL_VIOLATION|INHERITED|INCOMPLETE_INPUT)\b/;
+
+  it('không câu nào nhắc tên mã cảnh báo hay kiểu dữ liệu trong code', () => {
+    const lo = QUIZ_ITEMS.filter((item) => MA_NOI_BO.test(JSON.stringify(item))).map(
+      (item) => item.id,
+    );
+    expect(lo).toEqual([]);
+  });
+});

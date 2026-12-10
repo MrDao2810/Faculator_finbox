@@ -3454,14 +3454,17 @@ describe('WF-03 — lưu phép tính vào danh mục', () => {
       ]);
     });
 
-    it('bảng dòng tiền còn trống, không nạp mã: kết quả lỗi vẫn khoá Lưu', async () => {
+    /*
+     * Lỗi tester 10/12/2026 (dòng 179 sheet Issue Faculator): nút ngoài từng vẫn bấm được rồi tấm Lưu mở
+     * ra với nút khoá. Giờ một luật cho cả hai: nút ngoài khoá luôn, không có tấm nào mở ra.
+     */
+    it('bảng dòng tiền còn trống, không nạp mã: kết quả lỗi khoá luôn nút Lưu vào danh mục', () => {
       window.history.replaceState({}, '', '/cong-thuc/xirr/');
       render(<Man spec={specOf('xirr')} />);
 
-      await userEvent.click(screen.getByRole('button', { name: t('detail.saveToPortfolio') }));
-      expect(
-        (screen.getByRole('button', { name: t('save.submit') }) as HTMLButtonElement).disabled,
-      ).toBe(true);
+      const nut = screen.getByRole('button', { name: t('detail.saveToPortfolio') });
+      expect((nut as HTMLButtonElement).disabled).toBe(true);
+      expect(screen.queryByRole('button', { name: t('save.submit') })).toBeNull();
     });
   });
 

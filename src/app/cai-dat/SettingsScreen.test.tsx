@@ -328,6 +328,11 @@ describe('bản kiểm kê kho — gác cả khi khối đang ẩn', () => {
           'kho CŨ của ô tìm trang chủ — trang chủ đã gộp vào màn Công thức (15/09/2026) nên không còn ai ghi. Màn Công thức gộp nó vào ffb.recent.v1 rồi xoá ở lần mở đầu tiên; nút "Xoá toàn bộ" vẫn quét nó qua LEGACY_STORAGE_KEYS. Không cho một dòng riêng: "lịch sử tìm ở trang chủ" khi không còn trang chủ nào là câu nói sai',
       },
       {
+        key: 'ffb.cashflows.v1',
+        viSao:
+          'sessionStorage — bảng dòng tiền XIRR đang gõ dở, chỉ để sống qua F5 và cú sang bảng dữ liệu rồi Back trong cùng lượt xem (09/12/2026). Hết khi vào lại công thức từ màn khác (clearVisitStores) và tự hết khi đóng tab; bảng muốn giữ lâu thì lưu vào Danh mục, nơi có nút xoá',
+      },
+      {
         key: 'ffb.chain.v1',
         viSao:
           'sessionStorage — các ô Ghi đè của chuỗi công thức móc nối đang xem (số người dùng gõ đè lên ô nhận số), chỉ để đi qua lại giữa các công thức cùng chuỗi vẫn còn. Hết hạn ngay khi ra khỏi chuỗi và tự hết khi đóng tab; số ô nhập của các bước nằm ở bản nháp ffb.draft.v1 đã có nút xoá',

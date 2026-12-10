@@ -19,9 +19,9 @@ import { checkSeries } from './price-series';
 
 /** Đúng chuỗi mẫu WF-11 vẽ trong vùng dán: dán thẳng từ Excel nên ngăn bằng Tab. */
 const WF11 = [
-  '15/07\t25.10\t25.60\t24.90\t25.40',
-  '16/07\t25.40\t25.80\t25.20\t25.70',
-  '17/07\t25.70\t25.90\t25.10\t25.30',
+  '15/07/2026\t25.10\t25.60\t24.90\t25.40',
+  '16/07/2026\t25.40\t25.80\t25.20\t25.70',
+  '17/07/2026\t25.70\t25.90\t25.10\t25.30',
 ].join('\n');
 
 describe('detectDelimiter()', () => {
@@ -144,15 +144,17 @@ describe('parsePaste() — ca của WF-11', () => {
   it('đọc đúng giá và giữ nguyên chuỗi ngày người dùng dán', () => {
     const [first] = parsePaste(WF11).rows;
 
-    expect(first?.date).toBe('15/07');
+    expect(first?.date).toBe('15/07/2026');
     expect(first?.open).toBe(25.1);
     expect(first?.high).toBe(25.6);
     expect(first?.low).toBe(24.9);
     expect(first?.close).toBe(25.4);
   });
 
-  it('KHÔNG tự suy ra năm còn thiếu — Domain không được lấy ngày hệ thống (NFR-REL-03)', () => {
-    expect(parsePaste(WF11).rows[0]?.date).not.toContain('20');
+  it('KHÔNG tự suy ra năm còn thiếu: ngày chỉ có ngày/tháng bị báo ngay tại ô Ngày (NFR-REL-03)', () => {
+    const result = parsePaste('15/07\t25.40\n16/07/2026\t25.70');
+    expect(result.rows.map((r) => r.date)).toEqual(['16/07/2026']);
+    expect(result.skipped[0]).toMatchObject({ line: 1, column: 'date', short: 'thiếu năm' });
   });
 
   it('ghi số dòng theo đúng vị trí trong chuỗi đã dán, để người dùng dò lại trong Excel', () => {
@@ -162,7 +164,7 @@ describe('parsePaste() — ca của WF-11', () => {
 
 describe('parsePaste() — dòng tiêu đề', () => {
   it('nhận ra và bỏ dòng tiêu đề, không tính là dòng hỏng', () => {
-    const result = parsePaste(['Ngày\tĐóng', '15/07\t25.4', '16/07\t25.7'].join('\n'));
+    const result = parsePaste(['Ngày\tĐóng', '15/07/2026\t25.4', '16/07/2026\t25.7'].join('\n'));
 
     expect(result.hasHeader).toBe(true);
     expect(result.rows).toHaveLength(2);
@@ -170,18 +172,18 @@ describe('parsePaste() — dòng tiêu đề', () => {
   });
 
   it('số dòng vẫn tính cả dòng tiêu đề, đúng như người dùng nhìn thấy', () => {
-    const result = parsePaste(['Ngày\tĐóng', '15/07\t25.4'].join('\n'));
+    const result = parsePaste(['Ngày\tĐóng', '15/07/2026\t25.4'].join('\n'));
     expect(result.rows[0]?.line).toBe(2);
   });
 
   it('không có tiêu đề thì không nuốt mất dòng dữ liệu đầu tiên', () => {
-    expect(parsePaste('15/07\t25.4\n16/07\t25.7').rows).toHaveLength(2);
+    expect(parsePaste('15/07/2026\t25.4\n16/07/2026\t25.7').rows).toHaveLength(2);
   });
 });
 
 describe('parsePaste() — dòng bỏ qua kèm lý do và số dòng', () => {
   it('thiếu giá đóng cửa thì bỏ qua, ghi đúng số dòng', () => {
-    const result = parsePaste(['15/07\t25.4', '16/07\t', '17/07\t25.3'].join('\n'));
+    const result = parsePaste(['15/07/2026\t25.4', '16/07/2026\t', '17/07/2026\t25.3'].join('\n'));
 
     expect(result.rows).toHaveLength(2);
     expect(result.skipped).toHaveLength(1);
@@ -190,13 +192,13 @@ describe('parsePaste() — dòng bỏ qua kèm lý do và số dòng', () => {
   });
 
   it('giá không đọc được thì nêu rõ nội dung sai', () => {
-    const result = parsePaste('15/07\tn/a');
+    const result = parsePaste('15/07/2026\tn/a');
 
     expect(result.skipped[0]?.reason).toContain('n/a');
   });
 
   it('giá âm hoặc bằng 0 bị loại — không có phiên nào giá 0', () => {
-    const result = parsePaste(['15/07\t0', '16/07\t-5', '17/07\t25.3'].join('\n'));
+    const result = parsePaste(['15/07/2026\t0', '16/07/2026\t-5', '17/07/2026\t25.3'].join('\n'));
 
     expect(result.rows).toHaveLength(1);
     expect(result.skipped).toHaveLength(2);
@@ -214,18 +216,18 @@ describe('parsePaste() — dòng bỏ qua kèm lý do và số dòng', () => {
   });
 
   it('dòng trống bị bỏ im lặng, không tính là hỏng', () => {
-    const result = parsePaste('15/07\t25.4\n\n\n16/07\t25.7');
+    const result = parsePaste('15/07/2026\t25.4\n\n\n16/07/2026\t25.7');
 
     expect(result.rows).toHaveLength(2);
     expect(result.skipped).toEqual([]);
   });
 
   it('giữ nội dung thô của dòng hỏng để người dùng nhận ra', () => {
-    expect(parsePaste('15/07\txxx').skipped[0]?.raw).toContain('xxx');
+    expect(parsePaste('15/07/2026\txxx').skipped[0]?.raw).toContain('xxx');
   });
 
   it('dòng quá dài thì cắt bớt phần xem trước', () => {
-    const long = `15/07\t${'x'.repeat(200)}`;
+    const long = `15/07/2026\t${'x'.repeat(200)}`;
     const raw = parsePaste(long).skipped[0]?.raw ?? '';
 
     expect(raw.length).toBeLessThan(60);
@@ -235,15 +237,15 @@ describe('parsePaste() — dòng bỏ qua kèm lý do và số dòng', () => {
 
 describe('parsePaste() — số kiểu Việt Nam', () => {
   it('đọc được dấu phẩy thập phân', () => {
-    expect(parsePaste('15/07;25,40').rows[0]?.close).toBe(25.4);
+    expect(parsePaste('15/07/2026;25,40').rows[0]?.close).toBe(25.4);
   });
 
   it('đọc được dấu chấm ngăn nghìn', () => {
-    expect(parsePaste('15/07\t92.000').rows[0]?.close).toBe(92_000);
+    expect(parsePaste('15/07/2026\t92.000').rows[0]?.close).toBe(92_000);
   });
 
   it('cột khối lượng để trống thì là null chứ không phải 0', () => {
-    const result = parsePaste(['Ngày\tĐóng\tKL', '15/07\t25.4\t'].join('\n'));
+    const result = parsePaste(['Ngày\tĐóng\tKL', '15/07/2026\t25.4\t'].join('\n'));
     expect(result.rows[0]?.volume).toBeNull();
   });
 });
@@ -251,7 +253,7 @@ describe('parsePaste() — số kiểu Việt Nam', () => {
 describe('parsePaste() — chặn đầu vào quá lớn', () => {
   it('cắt ở trần và NÓI RÕ đã cắt bao nhiêu, không cắt im lặng', () => {
     /*
-     * Mỗi dòng một ngày khác nhau. Bản cũ dán 5.025 lần cùng '15/07'; từ 28/10/2026 bộ đọc bỏ
+     * Mỗi dòng một ngày khác nhau. Bản cũ dán 5.025 lần cùng '15/07/2026'; từ 28/10/2026 bộ đọc bỏ
      * ngày trùng như bảng WF-05, nên khối ấy chỉ còn một phiên và ca này sẽ đo luật trùng ngày
      * chứ không đo cái trần.
      */
@@ -283,7 +285,7 @@ describe('parsePaste() — chặn đầu vào quá lớn', () => {
 describe('parsePaste() — người dùng tự gán lại cột', () => {
   it('tôn trọng cách gán do người dùng chọn thay vì đoán', () => {
     // Cùng dữ liệu nhưng bảo cột 2 là giá đóng cửa chứ không phải giá mở cửa.
-    const result = parsePaste('15/07\t25.10\t25.60', ['date', 'close', 'ignore']);
+    const result = parsePaste('15/07/2026\t25.10\t25.60', ['date', 'close', 'ignore']);
 
     expect(result.rows[0]?.close).toBe(25.1);
     expect(result.rows[0]?.open).toBeNull();
@@ -352,7 +354,7 @@ describe('parsePaste() — quy ước số Việt Nam và quốc tế', () => {
   });
 
   it('CSV dấu phẩy mà số cũng dùng phẩy thập phân: ghép lại chứ không đọc 25,40 thành 40', () => {
-    const result = parsePaste('15/07,25,40\n16/07,25,70');
+    const result = parsePaste('15/07/2026,25,40\n16/07/2026,25,70');
 
     expect(result.columns).toEqual(['date', 'close']);
     expect(closeSeries(result)).toEqual([25.4, 25.7]);
@@ -476,7 +478,7 @@ describe('splitPasteTable()', () => {
     const table = splitPasteTable(WF11);
 
     expect(table.cells).toHaveLength(3);
-    expect(table.cells[0]).toEqual(['15/07', '25.10', '25.60', '24.90', '25.40']);
+    expect(table.cells[0]).toEqual(['15/07/2026', '25.10', '25.60', '24.90', '25.40']);
     expect(table.columns).toEqual(['date', 'open', 'high', 'low', 'close']);
   });
 

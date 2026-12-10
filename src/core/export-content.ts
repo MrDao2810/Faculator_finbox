@@ -63,6 +63,18 @@ export interface ExportData {
   ctx?: CalcContext | null;
   /** Câu hỏi của khối Bài tập. */
   quiz?: ReadonlyArray<QuizItem> | null;
+  /**
+   * Mã cổ phiếu đang nạp trên màn (10/12/2026, góp ý tester dòng 190 sheet Issue Faculator: file in
+   * "Giá thị trường (P) · EPS · Kết quả" mà không nói của mã nào, giá ngày nào). `priceDate` là ngày
+   * của phiên giá cuối trong bộ số đã nạp, `fundamentalsAsOf` ngày đối chiếu số liệu tài chính; cả hai
+   * dạng ISO hoặc dd/mm/yyyy, thiếu thì không in dòng ấy.
+   */
+  ticker?: {
+    code: string;
+    name?: string;
+    priceDate?: string;
+    fundamentalsAsOf?: string;
+  } | null;
 }
 
 export type CanhLe = 'left' | 'right';
@@ -165,6 +177,29 @@ export function buildExportDocument(
 
   /* 4. Số liệu đã nhập + kết quả. */
   blocks.push({ kind: 'heading', text: 'Số liệu và kết quả' });
+  const ma = data.ticker;
+  if (ma !== undefined && ma !== null && ma.code.trim() !== '') {
+    const dong: string[][] = [
+      [
+        'Mã cổ phiếu',
+        ma.name === undefined || ma.name === '' ? ma.code : `${ma.code} · ${ma.name}`,
+      ],
+    ];
+    if (ma.priceDate !== undefined && ma.priceDate !== '') {
+      dong.push(['Giá theo phiên ngày', displaySeriesDate(ma.priceDate)]);
+    }
+    if (ma.fundamentalsAsOf !== undefined && ma.fundamentalsAsOf !== '') {
+      dong.push(['Số liệu tài chính cập nhật ngày', displaySeriesDate(ma.fundamentalsAsOf)]);
+    }
+    blocks.push({
+      kind: 'table',
+      columns: [
+        { title: 'Nguồn số liệu', align: 'left', weight: 3 },
+        { title: 'Giá trị', align: 'right', weight: 2 },
+      ],
+      rows: dong,
+    });
+  }
   if (shown.length > 0) {
     blocks.push({
       kind: 'table',

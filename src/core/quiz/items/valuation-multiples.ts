@@ -107,8 +107,8 @@ export const BOI_SO: ReadonlyArray<QuizItem> = [
     },
     answer: 'b',
     explain: {
-      vi: 'Khi EPS âm, P/E mất ý nghĩa so sánh. Nghịch lý được ghi nhận: P/E âm sâu hơn (−100) lại hàm ý khoản lỗ NHỎ hơn so với thị giá chứ không phải tệ hơn (−10), tức con số không đọc theo trực giác được. Đây đúng là mã cảnh báo MEANINGLESS trong WarningCode.',
-      en: 'When EPS is negative, P/E loses its comparative meaning. A recorded paradox: a more deeply negative P/E (−100) actually implies a SMALLER loss relative to the market price than a less negative one (−10), not a worse one, meaning the number cannot be read intuitively. This is exactly the case the MEANINGLESS warning code in WarningCode exists for.',
+      vi: 'Khi EPS âm, P/E mất ý nghĩa so sánh. Nghịch lý được ghi nhận: P/E âm sâu hơn (−100) lại hàm ý khoản lỗ NHỎ hơn so với thị giá chứ không phải tệ hơn (−10), tức con số không đọc theo trực giác được. Vì vậy app không in một con số P/E khi EPS âm mà báo P/E không có ý nghĩa, kèm lý do.',
+      en: 'When EPS is negative, P/E loses its comparative meaning. A recorded paradox: a more deeply negative P/E (−100) actually implies a SMALLER loss relative to the market price than a less negative one (−10), not a worse one, meaning the number cannot be read intuitively. That is why the app prints no P/E figure when EPS is negative and says instead that P/E has no meaning here, with the reason.',
     },
     source: {
       url: 'https://24hmoney.vn/news/chi-so-pe-5-su-that-gay-soc-ma-90-nha-dau-tu-bo-qua-c30a2690593.html',

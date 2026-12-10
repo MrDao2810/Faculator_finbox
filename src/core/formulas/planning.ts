@@ -405,8 +405,8 @@ export const GUI_QUAY_VONG: FormulaModule = {
       {
         latex: 'k',
         meaning: {
-          vi: 'số vòng quay, bằng tổng thời gian chia cho kỳ hạn ngắn',
-          en: 'number of rollover rounds, the total time divided by the short deposit term',
+          vi: 'số vòng gửi kỳ hạn ngắn nối tiếp nhau',
+          en: 'number of short deposits rolled over one after another',
         },
       },
       {

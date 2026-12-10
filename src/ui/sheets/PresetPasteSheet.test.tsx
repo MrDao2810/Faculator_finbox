@@ -475,7 +475,7 @@ describe('PasteImportSheet — WF-11', () => {
     const onImport = vi.fn();
     render(<PasteImportSheet open onClose={vi.fn()} onImport={onImport} />);
 
-    await paste('15/07\t25,40\n16/07\t25,70');
+    await paste('15/07/2026\t25,40\n16/07/2026\t25,70');
     await userEvent.click(screen.getByRole('button', { name: /^Nạp/ }));
 
     expect(onImport).toHaveBeenCalledTimes(1);
@@ -516,6 +516,23 @@ describe('PasteImportSheet — WF-11', () => {
     expect(screen.getByLabelText('Giá đóng cửa, Dòng 3').getAttribute('aria-invalid')).toBeNull();
     // Câu báo lỗi nói đúng số dòng đang thấy trên màn.
     expect(screen.getByText(/\(dòng 3\)/)).not.toBeNull();
+  });
+
+  /*
+   * Lỗi tester 10/12/2026 (dòng 177 sheet Issue Faculator): gõ '15/07' vào ô Ngày thì lưới không báo gì,
+   * nút Nạp vẫn mở, chỉ sau khi Nạp màn Chuỗi giá mới báo "Ngày cần ghi đủ năm". Giờ báo ngay tại ô.
+   */
+  it('ngày thiếu năm bị bắt ngay tại ô Ngày, nút Nạp khoá', async () => {
+    const onImport = vi.fn();
+    render(<PasteImportSheet open onClose={vi.fn()} onImport={onImport} />);
+
+    await paste('15/07\t70.000');
+
+    expect(screen.getByLabelText('Ngày, Dòng 1').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByLabelText('Giá đóng cửa, Dòng 1').getAttribute('aria-invalid')).toBeNull();
+    expect(screen.getAllByText(/thiếu năm/).length).toBeGreaterThan(0);
+    const nap = screen.queryByRole('button', { name: /^Nạp/ });
+    if (nap !== null) expect((nap as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('giá đóng cửa không đọc được thì tô ô giá, không tô ô ngày', async () => {

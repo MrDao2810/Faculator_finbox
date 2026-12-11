@@ -4143,7 +4143,8 @@ English, the owner reviews it**. What that produced, and what is easy to break:
   placeholders `{key|thoiGian}` / `{key|coPhieu}` fill English units through `dienCau(…, 'en')`; numbers keep the
   Vietnamese format so the sentence matches the field beside it. `noi-dung.test.ts` gates completeness, no diacritics,
   no long dash, identical placeholders and identical digit-numbers per string, and the length caps.
-- **Deliberately still Vietnamese in EN:** SEO metadata and the text of exported files. Company and industry names were
+- **Deliberately still Vietnamese in EN:** SEO metadata. Exported PDFs follow the language on screen since 11/12/2026
+  (`ExportOptions.locale`, `DISCLAIMER_EN`; sheet row 189), numbers still in the Vietnamese format. Company and industry names were
   on this list until 05/11/2026 (see the next two bullets).
 - **Company and industry names are English in EN mode** (05/11/2026, owner, photographing "Load a sample dataset" and
   "Pick a ticker": _"tại sao chuyển sang tiếng anh mà vẫn còn tiếng việt, lỗi nghiêm trọng"_). Finbox has Vietnamese

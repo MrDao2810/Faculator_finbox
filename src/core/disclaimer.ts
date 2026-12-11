@@ -3,9 +3,9 @@
  *
  * Để riêng một file chỉ có một hằng số, không import gì cả, vì hai nơi dùng nó rất khác nhau:
  *   · dải miễn trừ trên MỌI màn ở chế độ VI, qua từ điển i18n (khoá `disclaimer.text` ở
- *     `vi.ts`) — bản EN là câu dịch riêng ở `en.ts`, không đọc hằng số này;
- *   · câu đính vào MỌI file xuất, qua `buildExportDocument()` — LUÔN lấy hằng số này bất kể
- *     locale đang chọn, vì tài liệu xuất ra (PDF) cố ý luôn là văn bản tiếng Việt trọn vẹn.
+ *     `vi.ts`); bản EN `en.ts` đọc `DISCLAIMER_EN` ở cuối file này;
+ *   · câu đính vào MỌI file xuất, qua `buildExportDocument()` — theo ngôn ngữ đang hiện từ
+ *     11/12/2026 (trước đó file luôn tiếng Việt).
  *
  * Để riêng cho đúng chiều phụ thuộc: từ điển i18n chỉ cần một chuỗi, không có lý do gì phải
  * import cả bộ dựng nội dung file xuất (và qua đó là validator Registry). Đo `npm run build`
@@ -26,3 +26,13 @@ export const DISCLAIMER_VI = 'Kết quả chỉ mang tính tham khảo, không p
  */
 export const DRAFT_DATA_NOTE_VI =
   'Số liệu đầu vào lấy từ bộ mẫu tự dựng, chưa đối chiếu báo cáo thật.';
+
+/**
+ * Hai câu trên bằng tiếng Anh, cho file xuất ở chế độ English (11/12/2026, dòng 189 sheet Issue
+ * Faculator). Câu miễn trừ trùng chữ với khoá `disclaimer.text` của `en.ts` (nó đọc hằng số này), nên
+ * màn và file nói cùng một câu ở cả hai ngôn ngữ.
+ */
+export const DISCLAIMER_EN = 'Results are for reference only, not investment advice.';
+
+export const DRAFT_DATA_NOTE_EN =
+  'The inputs come from a self-built sample dataset, not yet checked against real reports.';

@@ -9,14 +9,15 @@
  *
  * Từ điển này (và mọi field `Bilingual` ở Domain) nay đã dịch **đủ**: `missingKeys('en')` rỗng.
  * Vài khối vẫn cố định tiếng Việt theo thiết kế, KHÔNG phải nợ dịch: metadata SEO build-time
- * (`page.tsx`), file PDF xuất ra (`export-content.ts` — tài liệu xuất luôn là
- * văn bản tiếng Việt trọn vẹn, kể cả câu miễn trừ đính kèm vẫn lấy `DISCLAIMER_VI`), và tên công
- * ty mẫu trong `samples.ts`.
+ * (`page.tsx`) và tên công ty mẫu trong `samples.ts`. File PDF xuất ra theo ngôn ngữ đang hiện từ
+ * 11/12/2026 (`export-content.ts`, câu miễn trừ `DISCLAIMER_EN`).
  *
  * Bẫy số ít/số nhiều: nhiều khoá đứng ngay sau một con số ghép ở call site ("12 kết quả"),
  * mà từ điển phẳng không phân nhánh theo số được. Khoá nào con số có thể bằng 1 thì dùng
  * dạng "(s)"; khoá nào con số luôn ≥ 2 (loan.condensed) thì để số nhiều trơn.
  */
+
+import { DISCLAIMER_EN } from '@/core/disclaimer';
 
 import type { vi } from './vi';
 
@@ -57,11 +58,10 @@ export const en: Partial<Record<keyof typeof vi, string>> = {
   'offline.detail':
     'No internet connection. Every calculation still runs because the calculator lives on your device.',
 
-  // Miễn trừ trên MÀN theo locale (FR-24, DisclaimerBar.tsx dùng lá <T>). Câu đính vào file
-  // xuất KHÔNG đọc khoá này — nó luôn lấy DISCLAIMER_VI thẳng, vì tài liệu xuất ra cố ý luôn
-  // tiếng Việt (xem docblock đầu file). Hai câu diễn cùng một ý, không phải bản dịch từng chữ
-  // của nhau, nên không có ca kiểm nào neo chúng lại với nhau.
-  'disclaimer.text': 'Results are for reference only, not investment advice.',
+  // Miễn trừ trên MÀN theo locale (FR-24, DisclaimerBar.tsx dùng lá <T>). Từ 11/12/2026 file xuất
+  // cũng theo ngôn ngữ đang hiện và đính DISCLAIMER_EN ở chế độ English, nên khoá này đọc thẳng
+  // hằng số ấy: màn và file nói cùng một câu.
+  'disclaimer.text': DISCLAIMER_EN,
 
   'search.label': 'Find a formula',
   /* Ví dụ phải là chữ tìm ĐƯỢC ở bản EN: `search.ts` chấm cả `name.en`, và "Sharpe" trúng
@@ -231,6 +231,8 @@ export const en: Partial<Record<keyof typeof vi, string>> = {
      Bỏ: 29/09/2026. */
   /* `detail.applyToTable` / `detail.appliedToTable` đã bỏ cùng bản tiếng Việt — xem lý do ở `vi.ts`. */
   'detail.seriesLoaded': 'Price sessions loaded:',
+  'detail.chainBasicNote':
+    'In Advanced mode, the {o} field takes the result of {nguon}, so the result there may differ from this one.',
   'detail.liveSeriesShort':
     'This ticker has a single price session - the live source provides no long history. This ' +
     'formula needs many sessions: tap “Use sample data”, or open the data table to paste a price series.',
@@ -703,7 +705,7 @@ export const en: Partial<Record<keyof typeof vi, string>> = {
   'aboutUs.can.instantNote': 'Charts update when the user enters or changes a figure.',
   'aboutUs.can.chain': 'Controlled chaining',
   'aboutUs.can.chainNote':
-    'Example: CAPM → Gordon model → Margin of safety. Change a number in CAPM and the result flows into the formulas after it; you can still override the receiving field, and the source formula is never changed.',
+    'Example: CAPM → Gordon model → Margin of safety. In Advanced mode, change a number in CAPM and the result flows into the formulas after it; you can still override the receiving field, and the source formula is never changed. In Basic mode each formula uses the figures you enter.',
   'aboutUs.can.fees': 'Vietnamese market fees and taxes',
   'aboutUs.can.feesNote':
     'Trading fees, income tax and dividend tax follow the domestic rules, declared in one place in Market Config.',

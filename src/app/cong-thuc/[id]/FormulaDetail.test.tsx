@@ -2626,6 +2626,30 @@ function khoiChuoi(): HTMLElement {
 }
 
 describe('WF-04 — chuỗi công thức ở chế độ Nâng cao', () => {
+  /*
+   * Dòng 181 sheet Issue Faculator (11/12/2026): cùng một trang cho hai kết quả theo chế độ, và chế độ
+   * Cơ bản không báo gì. Cơ bản vẫn tính bằng số người dùng gõ, nhưng nói ra ô nào ở Nâng cao lấy số
+   * từ công thức khác.
+   */
+  it('chế độ Cơ bản nói ra ô nào ở Nâng cao lấy số từ công thức khác', () => {
+    const { container } = render(<Man spec={specOf('mo-hinh-gordon')} />);
+    const dong = container.querySelectorAll('[data-ghi-chu-chuoi]');
+    expect(dong).toHaveLength(1);
+    expect(dong[0]?.textContent).toContain('CAPM');
+    expect(dong[0]?.textContent).toContain('Nâng cao');
+  });
+
+  it('công thức không nhận số từ đâu thì Cơ bản không có dòng ấy', () => {
+    const { container } = render(<Man spec={specOf('roe')} />);
+    expect(container.querySelector('[data-ghi-chu-chuoi]')).toBeNull();
+  });
+
+  it('Nâng cao không có dòng ấy: khối chuỗi đã nói thay', async () => {
+    const { container } = manNangCao(specOf('mo-hinh-gordon'));
+    expect(await screen.findByRole('region', { name: t('chain.title') })).not.toBeNull();
+    expect(container.querySelector('[data-ghi-chu-chuoi]')).toBeNull();
+  });
+
   it('chế độ Cơ bản không dựng khối chuỗi, kể cả với công thức nằm trong chuỗi', () => {
     render(<Man spec={specOf('mo-hinh-gordon')} />);
 
@@ -2635,7 +2659,8 @@ describe('WF-04 — chuỗi công thức ở chế độ Nâng cao', () => {
   });
 
   it('công thức không dính cạnh nào thì Nâng cao cũng không có khối chuỗi', async () => {
-    manNangCao(specOf('pe'));
+    // `roe`, không phải `pe`: P/E nhận EPS từ EPS cơ bản từ 25/11/2026, nên nó NẰM trong chuỗi.
+    manNangCao(specOf('roe'));
 
     // Chờ Provider đọc xong localStorage rồi mới kết luận là KHÔNG có — nếu không thì ca này
     // đỗ giả ngay ở lượt dựng đầu, lúc chế độ còn là Cơ bản.

@@ -587,6 +587,12 @@ export const vi = {
    * nhưng "Nạp mẫu" không còn bày bốn mã mẫu (xem `openTickerPicker()`). Chuỗi đủ dài còn lại trên
    * màn là ví dụ minh hoạ, nên câu trỏ tới nút ấy bằng đúng nhãn của nó (`detail.loadExample`).
    */
+  /*
+   * Dòng 181 sheet Issue Faculator (11/12/2026): ở chế độ Cơ bản chuỗi móc nối không chạy, nên trang nói
+   * ra ô nào ở Nâng cao lấy số từ công thức khác. Xem `ghiChuChuoiCoBan` trong `FormulaDetail`.
+   */
+  'detail.chainBasicNote':
+    'Ở chế độ Nâng cao, ô {o} lấy từ kết quả của {nguon}, nên kết quả có thể khác số ở đây.',
   'detail.liveSeriesShort':
     'Mã này chỉ có một phiên giá - nguồn số liệu thật không cấp chuỗi dài. Công thức này cần ' +
     'nhiều phiên: bấm “Sử dụng dữ liệu mẫu”, hoặc mở bảng dữ liệu để dán chuỗi giá.',
@@ -2026,7 +2032,7 @@ export const vi = {
     'Biểu đồ thay đổi khi người dùng nhập số liệu mới hoặc thay đổi số liệu.',
   'aboutUs.can.chain': 'Chuỗi móc nối có kiểm soát',
   'aboutUs.can.chainNote':
-    'Ví dụ CAPM → Mô hình Gordon → Biên an toàn: sửa số ở CAPM, kết quả tự chảy sang các công thức sau; bạn vẫn ghi đè được ô nhận số, và công thức nguồn không bị đổi theo.',
+    'Ví dụ CAPM → Mô hình Gordon → Biên an toàn: ở chế độ Nâng cao, sửa số ở CAPM thì kết quả tự chảy sang các công thức sau; bạn vẫn ghi đè được ô nhận số, và công thức nguồn không bị đổi theo. Ở chế độ Cơ bản mỗi công thức tính bằng số bạn nhập.',
   'aboutUs.can.fees': 'Phí và thuế thị trường Việt Nam',
   'aboutUs.can.feesNote':
     'Phí giao dịch, thuế thu nhập và thuế cổ tức theo quy định trong nước, khai một chỗ ở Market Config.',

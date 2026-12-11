@@ -21,11 +21,9 @@ export interface DisclaimerBarProps {
  *
  * Dấu hiệu là biểu tượng + chữ, không phải chỉ màu (NFR-USA-06).
  *
- * Chữ đi qua lá `<T k="disclaimer.text">` nên đổi theo locale như mọi chữ giao diện khác. Câu
- * đính vào file xuất (`buildExportDocument()`) KHÔNG đọc theo locale — nó luôn lấy
- * `DISCLAIMER_VI` thẳng, vì tài liệu xuất ra cố ý luôn là văn bản tiếng Việt trọn vẹn (xem
- * docblock `src/core/disclaimer.ts` và `src/core/export-content.ts`). Hai câu diễn cùng một ý
- * bằng hai ngôn ngữ khác nhau khi đang ở chế độ EN — không còn là bản dịch-từng-chữ của nhau.
+ * Chữ đi qua lá `<T k="disclaimer.text">` nên đổi theo locale như mọi chữ giao diện khác. Từ
+ * 11/12/2026 câu đính vào file xuất (`buildExportDocument()`) cũng theo ngôn ngữ đang hiện:
+ * `DISCLAIMER_VI` hoặc `DISCLAIMER_EN`, cùng hai hằng số mà từ điển đọc (xem `src/core/disclaimer.ts`).
  */
 export function DisclaimerBar({ variant = 'footer' }: DisclaimerBarProps = {}) {
   return (

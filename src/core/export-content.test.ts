@@ -11,7 +11,7 @@ import {
   type ExportDocument,
   type ExportOptions,
 } from './export-content';
-import { DRAFT_DATA_NOTE_VI } from './disclaimer';
+import { DISCLAIMER_EN, DRAFT_DATA_NOTE_VI } from './disclaimer';
 import { FORMULA_MODULES, amortisationFor, findFormulaModule } from './formulas';
 import { quizFor } from './quiz';
 import type { QuizItem } from './quiz/types';
@@ -456,5 +456,52 @@ describe('file ghi mã cổ phiếu và ngày giá đang tính', () => {
     expect(
       bangMa(buildExportDocument(PE, ok(15.2, 'lần'), INPUTS, options(), { ticker: null })),
     ).toBeUndefined();
+  });
+});
+
+/*
+ * Dòng 189 sheet Issue Faculator (11/12/2026): "Ở chế độ English, file PDF xuất ra vẫn hoàn toàn bằng
+ * tiếng Việt". File nay theo ngôn ngữ đang hiện; con số giữ kiểu Việt như giao diện EN (CON-05).
+ */
+describe('file theo ngôn ngữ đang hiện', () => {
+  const CO_DAU = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i;
+
+  it('ở tiếng Anh: không còn chữ có dấu nào, miễn trừ là câu tiếng Anh', () => {
+    const doc = buildExportDocument(PE, ok(15.21, 'lần'), INPUTS, options({ locale: 'en' }), {
+      ticker: { code: 'FPT', name: 'FPT Corp', priceDate: '2026-09-15' },
+    });
+    expect(doc.title).toBe('Price to Earnings');
+    const chu = JSON.stringify(doc.blocks);
+    expect(chu).not.toMatch(CO_DAU);
+    expect(doc.blocks.at(-1)).toEqual({ kind: 'disclaimer', text: DISCLAIMER_EN });
+    expect(khoi(doc, 'result')[0]).toEqual({
+      kind: 'result',
+      label: 'Result',
+      value: '15,21 times',
+    });
+    expect(chu).toContain('"Meaning"');
+    expect(chu).toContain('Ticker');
+  });
+
+  it('mặc định vẫn là tiếng Việt', () => {
+    const doc = buildExportDocument(PE, ok(15.21, 'lần'), INPUTS, options());
+    expect(doc.title).toBe(PE.name.vi);
+    expect(khoi(doc, 'result')[0]).toMatchObject({ label: 'Kết quả', value: '15,21 lần' });
+  });
+
+  // Chữ Việt trong “…” là nhãn trích nguyên văn từ báo cáo tài chính, có giải nghĩa tiếng Anh cạnh nó —
+  // cùng ngoại lệ với ca `tieng-anh-khong-dau.test.ts`.
+  it('mọi công thức ở tiếng Anh: không sót chữ có dấu ngoài phần trích “…”', () => {
+    for (const mod of FORMULA_MODULES) {
+      const inputs = defaultInputs(mod.spec);
+      const doc = buildExportDocument(
+        mod.spec,
+        runFormula(mod, inputs, { asOf: '2026-11-17' }),
+        inputs,
+        options({ locale: 'en' }),
+      );
+      const chu = JSON.stringify(doc.blocks).replace(/“[^”]*”/g, '');
+      expect(chu, mod.spec.id).not.toMatch(CO_DAU);
+    }
   });
 });

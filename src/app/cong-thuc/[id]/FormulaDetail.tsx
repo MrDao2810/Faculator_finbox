@@ -136,7 +136,7 @@ import type {
   WorkingSeries,
   WorkingSeriesSource,
 } from '@/application';
-import { usePick, usePreferences, useT } from '@/application/preferences-context';
+import { useCompanyName, usePick, usePreferences, useT } from '@/application/preferences-context';
 import { useCalcText, useValueText } from '@/ui/i18n/units';
 import { LinkedInput, VariableField, isWideControl, loneNarrowFlags } from '@/ui/inputs';
 import { Badge, Button } from '@/ui/primitives';
@@ -580,6 +580,7 @@ export function FormulaDetail({
   hoiDap,
 }: FormulaDetailProps) {
   const { mode, feeScheduleId, locale } = usePreferences();
+  const tenCongTy = useCompanyName();
   const t = useT();
   const pick = usePick();
   /*
@@ -1765,6 +1766,28 @@ export function FormulaDetail({
   );
   const inChain = mode === 'advanced' && chainSpecs.length > 0;
 
+  /*
+   * Chế độ Cơ bản không chạy chuỗi, nên cùng một trang cho hai kết quả khác nhau theo chế độ (dòng 181
+   * sheet Issue Faculator, 11/12/2026: Gordon r = 12% ra 30.000 ₫ ở Cơ bản, 21.875 ₫ ở Nâng cao vì r lấy
+   * 14,6% từ CAPM, và "chế độ Cơ bản không báo gì"). Giữ hành vi (Cơ bản là số người dùng gõ) và nói ra:
+   * một dòng dưới khối Số liệu kê ô nào ở Nâng cao lấy từ kết quả của công thức nào. Chỉ ô đang hiện ở
+   * Cơ bản; công thức không có cạnh nào trong nhóm thì không có dòng.
+   */
+  const ghiChuChuoiCoBan = useMemo(() => {
+    if (mode !== 'basic' || chainSpecs.length === 0) return null;
+    const canh = (spec.dependsOn ?? []).flatMap((d) => {
+      const nguon = chainSpecs.find((s) => s.id === d.formulaId);
+      const o = spec.variables.find((v) => v.key === d.variableKey && v.level === 'basic');
+      return nguon === undefined || o === undefined
+        ? []
+        : [{ o: pick(o.label), nguon: pick(nguon.name) }];
+    });
+    if (canh.length === 0) return null;
+    return canh.map((c) =>
+      t('detail.chainBasicNote').replace('{o}', c.o).replace('{nguon}', c.nguon),
+    );
+  }, [mode, chainSpecs, spec.dependsOn, spec.variables, pick, t]);
+
   const chainModules = useMemo(
     () =>
       chainSpecs
@@ -1879,14 +1902,17 @@ export function FormulaDetail({
    * bây giờ ko cần cái này nữa. bấm tải về thì tự động trả về pdf luôn"_). Không còn công tắc nên file
    * luôn mang đủ: biểu đồ khi khối Biểu đồ đang VẼ một hình (`hinhBieuDo.daVe`, chặn thêm bằng
    * `chartType` để trạng thái cũ của công thức trước không lọt sang), bảng biến và giải thích luôn có.
-   * File luôn tiếng Việt, nên hình công thức lấy bản gốc `notationGoc`, không theo ngôn ngữ đang xem.
+   * File theo ngôn ngữ đang hiện (11/12/2026, dòng 189 sheet Issue Faculator): chữ qua `locale`, hình
+   * công thức qua `notation` (đã chọn bản tiếng Anh khi màn ở EN).
    */
   /** Mã đang nạp, kèm tên và ngày nếu lượt nạp ấy còn giữ, cho dòng "Mã cổ phiếu" của file PDF. */
   function maTrongFile(): ExportData['ticker'] {
     const code = loadedPreset ?? stickyTicker;
     if (code === null || code === '') return null;
     const info = thongTinMaRef.current;
-    return info !== null && info.code === code ? info : { code };
+    if (info === null || info.code !== code) return { code };
+    // Tên in theo ngôn ngữ đang hiện: ở EN là tên tiếng Anh của mã, không bao giờ tên có dấu.
+    return info.name === undefined ? info : { ...info, name: tenCongTy(code, info.name) };
   }
 
   async function xuatPdfNgay(): Promise<void> {
@@ -1907,6 +1933,7 @@ export function FormulaDetail({
           mode,
           // Mã đang nạp là bộ mẫu bản thảo thì file phải tự nói điều đó — xem `loadedDraft`.
           fromDraftData: loadedPreset !== null && loadedDraft,
+          locale,
         },
         data: {
           bars: wantsSeries ? bars : null,
@@ -1915,7 +1942,7 @@ export function FormulaDetail({
           quiz: quiz?.items ?? null,
           ticker: maTrongFile(),
         },
-        formulaMathml: notationGoc.latexHtml,
+        formulaMathml: notation.latexHtml,
       });
     } catch {
       setXuatLoi(true);
@@ -3978,6 +4005,12 @@ export function FormulaDetail({
                   </Link>
                 </div>
               )}
+
+              {ghiChuChuoiCoBan?.map((cau) => (
+                <p key={cau} className={styles.pendingNote} data-ghi-chu-chuoi="">
+                  {cau}
+                </p>
+              ))}
 
               {/* Chỉ công thức ăn chuỗi mới cần biết đã nạp bao nhiêu phiên; P/E thì đó là nhiễu. */}
               {wantsSeries && seriesCount !== null && (

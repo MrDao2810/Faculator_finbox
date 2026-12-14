@@ -4440,8 +4440,8 @@ năm 2026`); 118 titles, one rule, so sibling titles agree. Spec `tests[].name` 
     file is ready in a frame; the download itself is never delayed, only the spinner's end. Measured in Chrome: busy
     615–629 ms per click at 1440 and 390, button size unchanged, the file still saved.
   - **Content is Domain, drawing is UI.** `buildExportDocument()` (`src/core/export-content.ts`) returns a list of
-    plain blocks (`heading`, `paragraph`, `formula`, `table`, `choice`, `chart`, `result`, `disclaimer`…), always
-    Vietnamese, always ending with the `disclaimer` block (FR-24: no parameter can drop it; the 28/10/2026 removal of
+    plain blocks (`heading`, `paragraph`, `formula`, `table`, `choice`, `chart`, `result`, `disclaimer`…), in the
+    language on screen (`ExportOptions.locale`, since 11/12/2026), always ending with the `disclaimer` block (FR-24: no parameter can drop it; the 28/10/2026 removal of
     WF-12's "Miễn trừ tự động đính kèm" box stands — do not rebuild it). Order: name · Ý nghĩa · Công thức (picture,
     expression line, symbol legend) · Số liệu và kết quả · Biểu đồ · the formula's own table (`lich-tra-no` every
     period via `amortisationFor`, `loi-nhuan-rong` via `buildFeeBreakdown(inputs, ctx)`, `xirr` the cash-flow rows) ·
@@ -4705,12 +4705,10 @@ working/chartNone` (tombstones in `vi.ts`); only `export.failed` remains. `check
   anyway. A second case fails any allowlist entry that no longer needs to be there.
 - The English dictionary is complete (`missingKeys('en')` is empty) — `disclaimer.text` (FR-24)
   was the last holdout and is now translated too, read through `DisclaimerBar.tsx`'s `<T>` leaf.
-  It stays a deliberate paraphrase, not a literal translation pair: `buildExportDocument()` never
-  reads this i18n key — every exported PDF always attaches `DISCLAIMER_VI` verbatim regardless
-  of the on-screen locale, because exported files are intentionally all-Vietnamese documents (see
-  next point). So the on-screen disclaimer now follows locale like everything else, while the one
-  inside an exported file stays fixed in Vietnamese — the same split every other piece of content
-  already has between the live UI and a downloaded document.
+  Since 11/12/2026 (sheet row 189) `en.ts` reads `DISCLAIMER_EN` from `disclaimer.ts` directly, and
+  `buildExportDocument()` attaches `DISCLAIMER_VI` or `DISCLAIMER_EN` by `ExportOptions.locale`, so the
+  on-screen disclaimer and the one inside an exported PDF are the same text in each language. Until that
+  date exported files were all-Vietnamese by design; that decision is reversed.
 - Display labels that the Domain also owns (`UNIT_SCALES[].label`, `COLUMN_LABELS`) are duplicated
   as i18n keys, with a test tying the Vietnamese side to the Domain string verbatim — CON-02 keeps
   `src/core` from reading i18n, so the copy is deliberate and the anchor test is what keeps the two

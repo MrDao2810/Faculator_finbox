@@ -494,4 +494,4 @@ L08-12 (XIRR cảnh báo: "kèm ngày của từng khoản", bỏ "đúng thứ 
 
 ## Đã sửa thêm, đợt tính lại (30/10/2026)
 
-L08-08 (lạm phát: nhập mức tăng %, không phải chỉ số), L08-14 (các kỳ phải dài bằng nhau), L07-03 (phiên đứng giá cắt chuỗi giảm). Đã tính lại L08-17: lãi ròng 15,1187% (phí mua 0,15%, phí bán 0,15%, thuế 0,1%), quy năm 185,41%; ghi chú ví dụ đang in 185,39%, chưa sửa vì chưa chắc biểu phí lúc ghi.
+L08-08 (lạm phát: nhập mức tăng %, không phải chỉ số), L08-14 (các kỳ phải dài bằng nhau), L07-03 (phiên đứng giá cắt chuỗi giảm). Đã tính lại L08-17: lãi ròng 15,1187% (phí mua 0,15%, phí bán 0,15%, thuế 0,1%), quy năm 185,41%; ghi chú ví dụ đang in 185,39%, chưa sửa vì chưa chắc biểu phí lúc ghi. **Đã sửa 11/12/2026:** với 49 ngày, lãi ròng đúng là 15,1179% và quy năm 185,40%; ghi chú không còn suy 185,40% từ con số làm tròn 15,12% mà từ giá mua 62.994,78 ₫ và giá bán 72.518,25 ₫ đã gồm phí và thuế (khớp câu FAQ).

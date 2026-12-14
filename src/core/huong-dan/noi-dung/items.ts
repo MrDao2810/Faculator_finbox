@@ -546,8 +546,8 @@ export const BAI_RIENG: Readonly<Record<string, BaiRieng>> = {
     oNhap: {
       ev: {
         layODau: {
-          vi: 'Tính bằng công thức EV (mở từ ký hiệu EV) rồi nhập vào đây; ô này không tự điền.',
-          en: 'Work it out with the EV formula (open it from the EV symbol), then type it here.',
+          vi: 'Chế độ Nâng cao nhận tự động từ công thức EV; còn lại tính bằng công thức EV rồi nhập.',
+          en: 'Advanced mode auto-fills it from the EV formula; otherwise work it out there and type it in.',
         },
       },
       ebitda: {
@@ -579,8 +579,8 @@ export const BAI_RIENG: Readonly<Record<string, BaiRieng>> = {
     oNhap: {
       ev: {
         layODau: {
-          vi: 'Tính bằng công thức EV (mở từ ký hiệu EV) rồi nhập vào đây; ô này không tự điền.',
-          en: 'Work it out with the EV formula (open it from the EV symbol), then type it here.',
+          vi: 'Chế độ Nâng cao nhận tự động từ công thức EV; còn lại tính bằng công thức EV rồi nhập.',
+          en: 'Advanced mode auto-fills it from the EV formula; otherwise work it out there and type it in.',
         },
       },
       revenue: {
@@ -900,8 +900,8 @@ export const BAI_RIENG: Readonly<Record<string, BaiRieng>> = {
       },
       requiredReturn: {
         layODau: {
-          vi: 'Mức bạn đòi hỏi, có thể tính bằng công thức CAPM. Ô này không tự điền.',
-          en: 'The rate you demand; the CAPM formula can work it out. This field is not auto-filled.',
+          vi: 'Chế độ Nâng cao nhận tự động từ công thức CAPM; còn lại nhập mức bạn tự đòi hỏi.',
+          en: 'Advanced mode auto-fills it from the CAPM formula; otherwise enter the rate you demand yourself.',
         },
         luuY: {
           vi: 'Phải lớn hơn tăng trưởng g, nếu không mô hình cho kết quả vô lý.',

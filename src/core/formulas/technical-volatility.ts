@@ -28,7 +28,7 @@ import { displaySeriesDate, parseSeriesDate, type SeriesRow } from '../price-ser
 import type { FormulaSource } from '../registry/types';
 import type { Bilingual, CalcOutput, CalcWarning, VariableSpec } from '../types';
 import { atField, divideByZero, meaningless, missingSeries } from '../warnings';
-import { FPT_2026, FPT_BARS, FPT_PHIEN } from './market-series-2026';
+import { FPT_2026, nenViDu, phienViDu } from './chuoi-vi-du';
 import {
   logReturns,
   mean,
@@ -464,7 +464,9 @@ export const DAI_BOLLINGER_TREN: FormulaModule = {
         en: 'FPT upper band over the 250 sessions from 2025-09-12 to 2026-09-15, period 20, k = 2',
       },
       inputs: { period: 20, k: 2 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 74_901.5,
       note: {
@@ -621,7 +623,9 @@ export const DAI_BOLLINGER_DUOI: FormulaModule = {
         en: 'FPT lower band over the 250 sessions from 2025-09-12 to 2026-09-15, period 20, k = 2',
       },
       inputs: { period: 20, k: 2 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 68_218.5,
       note: {
@@ -777,7 +781,9 @@ export const DO_RONG_DAI_BOLLINGER: FormulaModule = {
         en: 'FPT bandwidth over the 250 sessions from 2025-09-12 to 2026-09-15, period 20, k = 2',
       },
       inputs: { period: 20, k: 2 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 9.339,
       note: {
@@ -1000,7 +1006,9 @@ export const ATR_DAO_DONG_THUC: FormulaModule = {
         en: 'FPT ATR over the 250 sessions from 2025-09-12 to 2026-09-15, Wilder period 14',
       },
       inputs: { period: 14 },
-      bars: FPT_BARS,
+      get bars() {
+        return nenViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 1_502.87,
       note: {
@@ -1226,7 +1234,9 @@ export const PHAN_TRAM_B_BOLLINGER: FormulaModule = {
         en: 'FPT %B over the 250 sessions from 2025-09-12 to 2026-09-15, period 20, k = 2',
       },
       inputs: { period: 20, k: 2 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 67.0582,
       note: {
@@ -1462,9 +1472,13 @@ export const STOCHASTIC_K: FormulaModule = {
         en: 'FPT stochastic %K over the 250 sessions from 2025-09-12 to 2026-09-15, period 14',
       },
       inputs: { period: 14 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
-      bars: FPT_BARS,
+      get bars() {
+        return nenViDu('FPT');
+      },
       expected: 48.7805,
       note: {
         vi: 'So với hai mốc quen dùng 20% và 80%: 48,78% nằm giữa hai mốc, tức giá đóng cửa 72.700 ₫ của FPT phiên 15/09/2026 nằm trong khoảng từ 70.700 ₫ đến 74.800 ₫ của 14 phiên gần nhất, chỉ thấp hơn điểm giữa 72.750 ₫ có 50 ₫, chưa sát đỉnh cũng chưa sát đáy.',
@@ -1659,7 +1673,9 @@ export const VWAP: FormulaModule = {
         en: 'FPT VWAP over the 250 sessions from 2025-09-12 to 2026-09-15, averaging the last 20 sessions',
       },
       inputs: { period: 20 },
-      bars: FPT_BARS,
+      get bars() {
+        return nenViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 71_930.86,
       note: {
@@ -1924,7 +1940,9 @@ export const DO_BIEN_DONG_LICH_SU: FormulaModule = {
         en: 'FPT annualized volatility, sampled over the last 55 of the sessions from 2025-09-12 to 2026-09-15',
       },
       inputs: { sample: 55, tradingDays: 252 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 30.3652,
       note: {
@@ -2137,7 +2155,9 @@ export const TY_LE_KHOI_LUONG: FormulaModule = {
         en: "FPT's 2026-09-15 session against the average of the preceding 20, within the series starting 2025-09-12",
       },
       inputs: { period: 20 },
-      bars: FPT_BARS,
+      get bars() {
+        return nenViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 0.6998,
       note: {

@@ -26,7 +26,7 @@ import type { FormulaModule } from '../calc/types';
 import type { FormulaSource } from '../registry/types';
 import type { Bilingual, CalcOutput } from '../types';
 import { atField, meaningless } from '../warnings';
-import { FPT_2026, FPT_PHIEN } from './market-series-2026';
+import { FPT_2026, phienViDu } from './chuoi-vi-du';
 import { lastEma, lastSma, mean, requireCloses } from './series-utils';
 import { labelWithSymbol, sliderVar } from './shared';
 
@@ -388,7 +388,9 @@ export const SMA_N_PHIEN: FormulaModule = {
         en: '20-session SMA for FPT over the 250 sessions ending 2026-09-15',
       },
       inputs: { period: 20 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 71_560,
       note: {
@@ -542,7 +544,9 @@ export const EMA_N_PHIEN: FormulaModule = {
         en: '12-session EMA for FPT after the July 2026 slump',
       },
       inputs: { period: 12 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 72_389.04,
       note: {
@@ -729,7 +733,9 @@ export const MACD_DUONG_CHINH: FormulaModule = {
         en: '12/26 MACD for FPT after the August 2026 rebound',
       },
       inputs: { fastPeriod: 12, slowPeriod: 26 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 893.4114,
       note: {
@@ -907,7 +913,9 @@ export const MACD_DUONG_TIN_HIEU: FormulaModule = {
         en: '12/26/9 signal line for FPT as of the 2026-09-15 session',
       },
       inputs: { fastPeriod: 12, slowPeriod: 26, signalPeriod: 9 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 879.0329,
       note: {
@@ -1110,7 +1118,9 @@ export const RSI_WILDER: FormulaModule = {
         en: '14-session RSI for FPT after the September 2026 rebound',
       },
       inputs: { period: 14 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 55.5886,
       note: {
@@ -1297,7 +1307,9 @@ export const ROC_TOC_DO_THAY_DOI: FormulaModule = {
         en: '12-session ROC for FPT as of the 2026-09-15 session',
       },
       inputs: { period: 12 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 2.8289,
       note: {
@@ -1473,7 +1485,9 @@ export const DONG_LUONG_MOMENTUM: FormulaModule = {
         en: '10-session momentum for FPT as of the 2026-09-15 session',
       },
       inputs: { period: 10 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 500,
       note: {
@@ -1632,7 +1646,9 @@ export const KHOANG_CACH_GIA_SO_SMA: FormulaModule = {
         en: 'FPT price gap to its 20-session SMA as of 2026-09-15',
       },
       inputs: { period: 20 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 1.5931,
       note: {
@@ -1806,7 +1822,9 @@ export const GIAO_CAT_HAI_DUONG_MA: FormulaModule = {
         en: 'The 10- and 20-session moving average pair for FPT as of 2026-09-15',
       },
       inputs: { shortPeriod: 10, longPeriod: 20 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 1_190,
       note: {

@@ -411,6 +411,15 @@ export {
   methodOf,
 } from '@/core/formulas';
 
+// Chuỗi giá của ví dụ nạp trễ (14/12/2026): màn chi tiết hỏi "có ví dụ chuỗi không" mà không đọc
+// mảng, và nạp bảng 250 phiên chỉ khi bấm nút ví dụ. Lấy từ file lá, không qua barrel nhóm.
+export {
+  coChuoiThiTruong,
+  coChuoiViDu,
+  daNapChuoiViDu,
+  napChuoiViDu,
+} from '@/core/formulas/chuoi-vi-du';
+
 // ── Catalog cảnh báo tiếng Việt (WF-15) ─────────────────────────────────────
 export {
   WARNING_CODES,

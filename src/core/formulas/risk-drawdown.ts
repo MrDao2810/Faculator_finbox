@@ -24,7 +24,7 @@ import type { CalcContext, FormulaModule } from '../calc/types';
 import type { CalcWarning, VariableSpec } from '../types';
 import { divideByZero, meaningless } from '../warnings';
 import type { FormulaSource } from '../registry/types';
-import { FPT_2026, FPT_PHIEN, VNINDEX_2026, VNINDEX_PHIEN } from './market-series-2026';
+import { FPT_2026, VNINDEX_2026, phienViDu } from './chuoi-vi-du';
 import { maxDrawdown, mean, requireCloses, simpleReturns } from './series-utils';
 import { SOURCE_CFA, sliderVar, withSymbol } from './shared';
 
@@ -406,7 +406,9 @@ export const SUT_GIAM_SAU_NHAT: FormulaModule = {
         en: 'How deep the loss runs if you buy FPT at the peak of the 55 sessions through 2026-09-15',
       },
       inputs: { lookback: 55 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 15.0273,
       note: {
@@ -559,7 +561,9 @@ export const SUT_GIAM_HIEN_TAI: FormulaModule = {
         en: 'How far FPT sits below the peak of its 55 most recent sessions, as of the 2026-09-15 close',
       },
       inputs: { lookback: 55 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 2.4161,
       note: {
@@ -731,7 +735,9 @@ export const VAR_LICH_SU: FormulaModule = {
         en: 'One-session loss threshold for a VN-Index-tracking portfolio, 95% confidence, 71 sessions through 2026-09-15',
       },
       inputs: { confidence: 95, lookback: 71 },
-      series: VNINDEX_PHIEN,
+      get series() {
+        return phienViDu('VNINDEX');
+      },
       dataset: VNINDEX_2026,
       expected: 1.9755,
       note: {
@@ -918,7 +924,9 @@ export const CVAR_LICH_SU: FormulaModule = {
         en: 'Average loss across the worst VN-Index sessions, 95% confidence, 71 sessions through 2026-09-15',
       },
       inputs: { confidence: 95, lookback: 71 },
-      series: VNINDEX_PHIEN,
+      get series() {
+        return phienViDu('VNINDEX');
+      },
       dataset: VNINDEX_2026,
       expected: 2.6858,
       note: {

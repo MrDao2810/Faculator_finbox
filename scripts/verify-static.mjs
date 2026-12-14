@@ -1050,7 +1050,29 @@ check(
       : nhomKhac.join(', '),
 );
 
-const DAU_TU_DIEN_EN = 'Results are for reference only, not investment advice.';
+// Từ 14/12/2026 mỗi loại hình biểu đồ là một chunk riêng (`src/ui/charts/renderers.tsx`). Trang `pe`
+// mở bằng đường quét, nên không được tải sẵn mã vành khuyên hay thang đo; hai mốc là thuộc tính chỉ
+// `DonutChart` và `GaugeChart` ghi ra. Đỏ ở đây nghĩa là có chỗ import tĩnh một renderer.
+const rendererLaTrenPe = [
+  ['DonutChart', 'data-donut-popup'],
+  ['GaugeChart', 'data-kim'],
+]
+  .filter(([, moc]) => maCuaPe.includes(moc))
+  .map(([ten]) => ten);
+check(
+  'trang pe không tải sẵn renderer biểu đồ nó không vẽ lúc mở',
+  maCuaPe !== '' && rendererLaTrenPe.length === 0,
+  maCuaPe === ''
+    ? 'không đọc được chunk của pe'
+    : rendererLaTrenPe.length === 0
+      ? 'chỉ chunk đường'
+      : rendererLaTrenPe.join(', '),
+);
+
+// Mốc phải là chuỗi CHỈ `en.ts` có. Câu miễn trừ EN từng là mốc, nhưng từ 11/12/2026 nó nằm ở
+// `core/disclaimer.ts` (file xuất PDF dùng chung), module mà `vi.ts` kéo vào chunk dùng chung của mọi
+// trang, nên cổng báo đỏ nhầm trong khi từ điển thật vẫn ở chunk riêng (đo 14/12/2026).
+const DAU_TU_DIEN_EN = 'Load a sample dataset';
 const chunkTuDienEn = readdirSync('out/_next/static/chunks')
   .filter((f) => f.endsWith('.js'))
   .filter((f) => readFileSync(join('out/_next/static/chunks', f), 'utf8').includes(DAU_TU_DIEN_EN));
@@ -1074,6 +1096,37 @@ check(
  * (sang hex), nên một dãy dài hơn không còn nguyên văn. Có đúng một chunk mang nó, và không HTML nào
  * tham chiếu chunk ấy.
  */
+/*
+ * Chuỗi 250 phiên của ví dụ (`src/core/formulas/market-series-2026.ts`, ~13 kB gzip) nạp trễ từ
+ * 14/12/2026, lúc bấm "Sử dụng dữ liệu mẫu" (`chuoi-vi-du.ts`). Dấu nhận: giá cao của phiên VN-Index
+ * đầu tiên, một số lẻ Terser giữ nguyên văn và chỉ file ấy có. Trang chuỗi (`ema-n-phien`, `beta`,
+ * `he-so-bien-thien`) từng chở nó trong chunk nhóm; nay không trang nào tham chiếu chunk mang nó.
+ */
+const DAU_CHUOI_VI_DU = '1675.38';
+const chunkChuoiViDu = readdirSync('out/_next/static/chunks', { recursive: true })
+  .filter((f) => String(f).endsWith('.js'))
+  .filter((f) =>
+    readFileSync(join('out/_next/static/chunks', String(f)), 'utf8').includes(DAU_CHUOI_VI_DU),
+  )
+  .map((f) => String(f).replaceAll('\\', '/'));
+const trangNapSanChuoiViDu = [
+  'out/cong-thuc/ema-n-phien/index.html',
+  'out/cong-thuc/beta/index.html',
+  'out/cong-thuc/he-so-bien-thien/index.html',
+  'out/cong-thuc/ty-so-sharpe/index.html',
+]
+  .filter((page) => existsSync(page))
+  .filter((page) => chunkChuoiViDu.some((f) => readFileSync(page, 'utf8').includes(f)));
+check(
+  'chuỗi 250 phiên của ví dụ nằm ở chunk nạp trễ, trang chuỗi không nạp sẵn nó',
+  chunkChuoiViDu.length === 1 && trangNapSanChuoiViDu.length === 0,
+  `${String(chunkChuoiViDu.length)} chunk chứa chuỗi · ${
+    trangNapSanChuoiViDu.length === 0
+      ? 'không trang nào tham chiếu'
+      : trangNapSanChuoiViDu.join(', ')
+  }`,
+);
+
 const giaMau = readFileSync('src/data/preset-bars.generated.ts', 'utf8');
 const haiSoDau = /v: \[\s*([\d,\s]+?)\]/
   .exec(giaMau)?.[1]

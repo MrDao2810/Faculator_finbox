@@ -107,6 +107,10 @@ import {
   serializeStoredSeries,
   serializeWorkingSeries,
   variablesForLevel,
+  coChuoiThiTruong,
+  coChuoiViDu,
+  daNapChuoiViDu,
+  napChuoiViDu,
 } from '@/application';
 import type { Nut } from '@/application/quiz-cay';
 import { chuCuaCay } from '@/application/quiz-cay';
@@ -256,6 +260,15 @@ const DRAFT_WRITE_DELAY_MS = 300;
  * sáng ở Việt Nam sẽ hiện ra ngày hôm trước. Chuỗi này chỉ sinh phía máy khách (sau khi đọc
  * localStorage) nên không vướng ràng buộc "HTML lúc build phải khớp lúc chạy".
  */
+/**
+ * Tải trước bảng 250 phiên của ví dụ khi con trỏ hay Tab tới nút "Sử dụng dữ liệu mẫu", để cú bấm
+ * nạp ngay. Hàm ở mức module nên tham chiếu không đổi giữa các lượt dựng. Lỗi tải bị nuốt: cú bấm
+ * sẽ thử lại (xem `applyExample`).
+ */
+function napTruocChuoiViDu(): void {
+  if (!daNapChuoiViDu()) void napChuoiViDu().catch(() => undefined);
+}
+
 function isoDayOf(ms: number): string {
   const date = new Date(ms);
   if (Number.isNaN(date.getTime())) return '';
@@ -2014,7 +2027,7 @@ export function FormulaDetail({
    * thử như `needsPriceSeries()`: chuỗi VN-Index luôn nằm trong `ctx` nên không có ca "thiếu" nào
    * để dò ra.
    */
-  const usesMarketSeries = spec.example.marketSeries !== undefined;
+  const usesMarketSeries = coChuoiThiTruong(spec.example);
 
   /**
    * Chuỗi giá hiện có KHÔNG khớp chuỗi lúc lưu, ở một phép tính vừa mở lại.
@@ -2636,6 +2649,20 @@ export function FormulaDetail({
    * `setPresetFill(null)` phải được gọi TRƯỚC để xoá cờ khoá trước khi ô nhập bị đặt giá trị.
    */
   function applyExample(): void {
+    /*
+     * Bảng 250 phiên của ví dụ nạp trễ từ 14/12/2026 (`chuoi-vi-du.ts`): đã có trong bộ nhớ thì nạp
+     * ngay như trước; chưa có thì tải chunk rồi mới nạp. Thường đã có, vì rê chuột hay Tab tới nút là
+     * `napTruocChuoiViDu` đã gọi trước. Tải lỗi (ngoại tuyến, chunk chưa từng tải) thì nút không làm
+     * gì, thay vì nạp một chuỗi rỗng.
+     */
+    if (coChuoiViDu(spec.example) && !daNapChuoiViDu()) {
+      void napChuoiViDu().then(apDungViDu, () => undefined);
+      return;
+    }
+    apDungViDu();
+  }
+
+  function apDungViDu(): void {
     const { example } = spec;
     const rows: ReadonlyArray<SeriesRow> | undefined =
       (example.dataset?.rows as ReadonlyArray<SeriesRow> | undefined) ??
@@ -3955,8 +3982,14 @@ export function FormulaDetail({
               việc đã gộp làm một; muốn dán số riêng thì sang "Mở bảng dữ liệu". Ẩn hẳn với công thức
               không khai `example.series`/`example.bars` thay vì hiện một nút bấm không ra gì.
             */}
-                  {(spec.example.series !== undefined || spec.example.bars !== undefined) && (
-                    <Button variant="secondary" size="sm" onClick={applyExample}>
+                  {coChuoiViDu(spec.example) && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={applyExample}
+                      onPointerEnter={napTruocChuoiViDu}
+                      onFocus={napTruocChuoiViDu}
+                    >
                       {exampleLoaded ? t('detail.exampleLoaded') : t('detail.loadExample')}
                     </Button>
                   )}

@@ -337,6 +337,12 @@ and what is easy to break:
   And **no `'use client'` module may be re-exported from the `@/application` barrel**: the root layout (server)
   imports the barrel and Next collects every client module it meets before tree-shaking, so `useTickerList` there
   put the Finbox client on every page (now `@/application/use-ticker-list`).
+- **The seven chart renderers are one chunk each** (14/12/2026, `src/ui/charts/renderers.tsx`): `ChartBody` and
+  `ChartFullscreen` take them from that file only, never by a static `./LineChart` import. This does not contradict
+  the `ssr: true` note above: Next preloads only the renderer the page actually draws at build time (`pe` the line,
+  the 35 series pages none), the others load when a "Xem theo" / "Loại biểu đồ" choice needs them. Measured: −8,9 kB
+  on sweep pages, up to −14,1 kB on series pages. `src/test-setup.ts` mocks the file with static imports so tests read
+  the SVG synchronously; `verify:static` checks that `pe` preloads neither `DonutChart` nor `GaugeChart`.
 - `verify:static` holds all of it: no detail page mentions `app/cong-thuc/page-`, `pe`'s chunks carry no
   `rsi-wilder`/`ty-so-sharpe` code, and the English dictionary is one chunk no HTML references.
 
@@ -3859,8 +3865,13 @@ hover, not the final number.**
   78%, every technical indicator ≥ 87%. It also pins the count of 35.
 - **Cost, measured with esbuild**: the data module went from 2,95 kB to 12,8 kB gzip. Since 28/10/2026 it ships
   only with the formula groups that use it (a shared chunk of ~13,6 kB gzip on the series pages), no longer on
-  every detail page. The cure, not done: load `example.dataset` with a dynamic `import()` on the button click
-  (it means changing the series group files, which other sessions edit).
+  every detail page. **Since 14/12/2026 it is loaded on demand** (`src/core/formulas/chuoi-vi-du.ts`): `example.series` /
+  `bars` / `marketSeries` and `dataset.rows` are GETTERS over a store that `market-series-2026.ts` fills when it
+  runs; the browser reaches it only through `napChuoiViDu()` (button click, prefetched on hover and focus). A
+  getter read before that THROWS; ask "does this example have a series" with `coChuoiViDu()` /
+  `coChuoiThiTruong()` (an `in` test) or `example.dataset` (metadata, always there). `src/test-setup.ts` preloads
+  the data, `chuoi-vi-du.test.ts` covers the empty store, and `verify:static` fails if a series page preloads the
+  data chunk. Measured: −12 kB First Load JS on the 35 series pages, +0,5 kB on the other detail pages (the loader).
 - `kiem.ts` builds its `Intl.NumberFormat` once: per call it pushed `vi-du.test.ts` past Vitest's 5 s timeout
   under the full suite (2.664 ms alone → 160 ms).
 

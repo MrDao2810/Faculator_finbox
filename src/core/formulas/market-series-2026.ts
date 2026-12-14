@@ -1,5 +1,6 @@
-import type { ExampleDataset } from '../registry/types';
 import type { SeriesRow } from '../price-series';
+
+import { dangKyChuoiViDu } from './chuoi-vi-du';
 
 /**
  * Tầng DOMAIN — ba chuỗi giá THẬT dùng cho ví dụ của 35 công thức đọc `ctx.series` / `ctx.bars`.
@@ -867,26 +868,15 @@ export const STB_BARS: ReadonlyArray<SeriesRow> = nen(STB_250);
 /** Giá đóng cửa STB, 250 phiên, ₫ — phiên cũ trước. */
 export const STB_PHIEN: ReadonlyArray<number> = dongCua(STB_250);
 
-/** Bộ dữ liệu FPT cho nút và chip ví dụ — bao `FPT_BARS` với tên và nhãn song ngữ. */
-export const FPT_2026: ExampleDataset = {
-  name: 'FPT',
-  label: { vi: 'số liệu FPT', en: 'FPT data' },
-  ticker: 'FPT',
-  rows: FPT_BARS,
-};
+/*
+ * Ba bộ dữ liệu (FPT_2026, VNINDEX_2026, STB_2026) nằm ở `chuoi-vi-du.ts` từ 14/12/2026: chúng là
+ * siêu dữ liệu nhẹ mà `spec.example.dataset` cần ngay, còn `rows` của chúng đọc kho đăng ký dưới đây.
+ * Re-export để chỗ cũ vẫn import được từ file này.
+ */
+export { FPT_2026, STB_2026, VNINDEX_2026 } from './chuoi-vi-du';
 
-/** Bộ dữ liệu VN-Index cho nút và chip ví dụ. */
-export const VNINDEX_2026: ExampleDataset = {
-  name: 'VN-Index',
-  label: { vi: 'số liệu VN-Index', en: 'VN-Index data' },
-  ticker: undefined,
-  rows: VNINDEX_BARS,
-};
-
-/** Bộ dữ liệu STB — riêng cho ví dụ Hệ số biến thiên, lý do ở docblock đầu file. */
-export const STB_2026: ExampleDataset = {
-  name: 'STB',
-  label: { vi: 'số liệu STB', en: 'STB data' },
-  ticker: 'STB',
-  rows: STB_BARS,
-};
+/*
+ * Tự đăng ký vào kho ngay khi module chạy: import tĩnh (test, phần build) là có dữ liệu, còn trình
+ * duyệt tới đây qua `napChuoiViDu()`. Xem docblock `chuoi-vi-du.ts`.
+ */
+dangKyChuoiViDu({ FPT_BARS, FPT_PHIEN, VNINDEX_BARS, VNINDEX_PHIEN, STB_BARS, STB_PHIEN });

@@ -22,7 +22,7 @@ import type { CalcContext, FormulaModule } from '../calc/types';
 import type { FormulaSource } from '../registry/types';
 import type { Bilingual, CalcWarning, VariableSpec } from '../types';
 import { atField, divideByZero, meaningless } from '../warnings';
-import { FPT_2026, FPT_PHIEN, STB_2026, STB_PHIEN } from './market-series-2026';
+import { FPT_2026, STB_2026, phienViDu } from './chuoi-vi-du';
 import { mean, requireCloses, sampleStdDev, simpleReturns } from './series-utils';
 import { SOURCE_CFA, numberVar, sliderVar } from './shared';
 
@@ -227,7 +227,9 @@ export const DO_LECH_CHUAN_LOI_SUAT_PHIEN: FormulaModule = {
         en: 'FPT’s per-session swing over the 55 most recent sessions through 2026-09-15',
       },
       inputs: { sessions: 55 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 1.925,
       note: {
@@ -388,7 +390,9 @@ export const DO_BIEN_DONG_NAM_HOA: FormulaModule = {
         en: 'FPT’s swing annualized, from the 55 most recent sessions through 2026-09-15',
       },
       inputs: { sessions: 55, tradingDays: 250 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 30.4376,
       note: {
@@ -589,7 +593,9 @@ export const DO_LECH_CHUAN_BAN_PHAN: FormulaModule = {
         en: 'FPT’s downside-only swing, threshold 0% per session, 55 sessions through 2026-09-15',
       },
       inputs: { sessions: 55, threshold: 0 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 1.1989,
       note: {
@@ -738,7 +744,9 @@ export const HE_SO_BIEN_THIEN: FormulaModule = {
         en: 'STB’s risk per unit of return over the 90 most recent sessions through 2026-09-15',
       },
       inputs: { sessions: 90 },
-      series: STB_PHIEN,
+      get series() {
+        return phienViDu('STB');
+      },
       dataset: STB_2026,
       expected: 33.6799,
       note: {
@@ -932,7 +940,9 @@ export const BIEN_DO_DAO_DONG_LON_NHAT: FormulaModule = {
         en: 'FPT’s trough-to-peak distance across the 55 sessions through 2026-09-15',
       },
       inputs: { sessions: 55 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 19.7749,
       note: {
@@ -1094,7 +1104,9 @@ export const CHUOI_PHIEN_GIAM_DAI_NHAT: FormulaModule = {
         en: 'FPT’s longest run of consecutive down sessions in the 55 sessions through 2026-09-15',
       },
       inputs: { sessions: 55 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
       expected: 4,
       note: {

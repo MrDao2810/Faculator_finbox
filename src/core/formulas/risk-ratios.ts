@@ -31,7 +31,7 @@ import type { FormulaModule } from '../calc/types';
 import type { Bilingual, CalcWarning } from '../types';
 import type { FormulaSource } from '../registry/types';
 import { atField, divideByZero, meaningless } from '../warnings';
-import { FPT_2026, FPT_PHIEN, VNINDEX_2026, VNINDEX_PHIEN } from './market-series-2026';
+import { FPT_2026, VNINDEX_2026, phienViDu } from './chuoi-vi-du';
 import {
   maxDrawdown,
   mean,
@@ -407,9 +407,13 @@ export const BETA: FormulaModule = {
         en: "FPT's beta against the VN-Index, 60 sessions to 2026-09-15",
       },
       inputs: { sessions: 60 },
-      series: FPT_PHIEN,
+      get series() {
+        return phienViDu('FPT');
+      },
       dataset: FPT_2026,
-      marketSeries: VNINDEX_PHIEN,
+      get marketSeries() {
+        return phienViDu('VNINDEX');
+      },
       expected: 0.8126,
       note: {
         vi: 'So với mốc 1 lần của thị trường: beta 0,81 nghĩa là trong 60 phiên tới 15/09/2026, khi VN-Index lên hay xuống 1% thì FPT trung bình đi cùng chiều 0,81%. Beta dưới 1 chưa có nghĩa FPT êm hơn chỉ số, vì trong cùng 60 phiên ấy giá FPT dao động 29,24% một năm, còn VN-Index chỉ 18,36%.',
@@ -631,7 +635,9 @@ export const TY_SO_SHARPE: FormulaModule = {
         en: 'The VN-Index over 250 sessions to 2026-09-15, risk-free rate 4.57%/year',
       },
       inputs: { riskFree: 4.57, sessionsPerYear: 250 },
-      series: VNINDEX_PHIEN,
+      get series() {
+        return phienViDu('VNINDEX');
+      },
       dataset: VNINDEX_2026,
       expected: 0.2896,
       note: {
@@ -834,7 +840,9 @@ export const TY_SO_SORTINO: FormulaModule = {
         en: 'The VN-Index over 250 sessions to 2026-09-15, threshold at the 4.57%/year risk-free rate',
       },
       inputs: { riskFree: 4.57, sessionsPerYear: 250 },
-      series: VNINDEX_PHIEN,
+      get series() {
+        return phienViDu('VNINDEX');
+      },
       dataset: VNINDEX_2026,
       expected: 0.3896,
       note: {
@@ -1033,7 +1041,9 @@ export const TY_SO_TREYNOR: FormulaModule = {
         en: 'The VN-Index over 250 sessions to 2026-09-15, beta of 1 and risk-free rate 4.57%/year',
       },
       inputs: { riskFree: 4.57, sessionsPerYear: 250, beta: 1 },
-      series: VNINDEX_PHIEN,
+      get series() {
+        return phienViDu('VNINDEX');
+      },
       dataset: VNINDEX_2026,
       expected: 5.9818,
       note: {
@@ -1265,7 +1275,9 @@ export const TY_SO_THONG_TIN: FormulaModule = {
         en: 'The VN-Index over 250 sessions to 2026-09-15 against a 6.8%/year savings benchmark',
       },
       inputs: { benchmarkReturn: 6.8, sessionsPerYear: 250 },
-      series: VNINDEX_PHIEN,
+      get series() {
+        return phienViDu('VNINDEX');
+      },
       dataset: VNINDEX_2026,
       expected: 0.1874,
       note: {
@@ -1411,7 +1423,9 @@ export const TY_SO_CALMAR: FormulaModule = {
         en: 'The VN-Index over 250 sessions to 2026-09-15, including the Q1 2026 slide',
       },
       inputs: { sessionsPerYear: 250 },
-      series: VNINDEX_PHIEN,
+      get series() {
+        return phienViDu('VNINDEX');
+      },
       dataset: VNINDEX_2026,
       expected: 0.529,
       note: {
@@ -1599,7 +1613,9 @@ export const TY_SO_THANG_THUA: FormulaModule = {
         en: 'The VN-Index over 250 sessions to 2026-09-15, counting every rising and falling session',
       },
       inputs: { threshold: 0 },
-      series: VNINDEX_PHIEN,
+      get series() {
+        return phienViDu('VNINDEX');
+      },
       dataset: VNINDEX_2026,
       expected: 0.9991,
       note: {

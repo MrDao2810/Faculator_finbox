@@ -19,17 +19,19 @@ import { usePick, useT } from '@/application/preferences-context';
 import { InlineWarning } from '@/ui/result';
 
 import { ChartFrame } from './ChartFrame';
-import { ColumnChart } from './ColumnChart';
-import { GaugeChart } from './GaugeChart';
-import { ScatterChart } from './ScatterChart';
 import { ChartFullscreen } from './ChartFullscreen';
 import { ChartKindSelect } from './ChartKindSelect';
-import { DonutChart } from './DonutChart';
-import { HistogramChart } from './HistogramChart';
-import { LineChart } from './LineChart';
 import { SweepPicker } from './SweepPicker';
-import { WaterfallChart } from './WaterfallChart';
 import { ZoomButton } from './ZoomButton';
+import {
+  ColumnChart,
+  DonutChart,
+  GaugeChart,
+  HistogramChart,
+  LineChart,
+  ScatterChart,
+  WaterfallChart,
+} from './renderers';
 import styles from './chart.module.css';
 
 /**

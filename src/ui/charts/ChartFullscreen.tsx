@@ -5,13 +5,15 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { DangVe, DrawableChart } from '@/application';
 import { useT, usePick } from '@/application/preferences-context';
 
-import { ColumnChart } from './ColumnChart';
-import { GaugeChart } from './GaugeChart';
-import { ScatterChart } from './ScatterChart';
-import { DonutChart } from './DonutChart';
-import { HistogramChart } from './HistogramChart';
-import { LineChart } from './LineChart';
-import { WaterfallChart } from './WaterfallChart';
+import {
+  ColumnChart,
+  DonutChart,
+  GaugeChart,
+  HistogramChart,
+  LineChart,
+  ScatterChart,
+  WaterfallChart,
+} from './renderers';
 import styles from './chart.module.css';
 
 /**

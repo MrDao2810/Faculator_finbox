@@ -10,7 +10,7 @@ Ký hiệu: **[QĐ]** cần chủ dự án quyết trước; **[Code]** làm đ�
 - Code v0.1 đủ: 111 công thức, biểu đồ nhiều dạng, chuỗi FR-15 (17 công thức nhận số), bài tập 473 câu, FAQ ít
   nhất 3 câu mỗi công thức, Danh mục nhiều lô, xuất PDF song ngữ, chế độ EN.
 - Chặn v0.1 còn lại: **bình duyệt 111 phần diễn giải** (nội dung, không phải code).
-- Cổng đỏ: `npm run size` (trang chi tiết khoảng 199 tới 309 kB, cổng 180 kB).
+- Cổng đỏ: `npm run size` (trang chi tiết khoảng 199 tới 309 kB, cổng 200 kB từ 14/12/2026, trước là 180 kB).
 - Nhiều mục "chờ xác nhận" trong `TASK.md` chưa được chủ dự án đóng.
 
 ## Giai đoạn A: Đóng vòng việc dở (2–3 ngày), ưu tiên 1
@@ -39,8 +39,15 @@ Ký hiệu: **[QĐ]** cần chủ dự án quyết trước; **[Code]** làm đ�
 2. **Xong 14/12/2026:** chuỗi 250 phiên của ví dụ nạp bằng `import()` khi bấm "Sử dụng dữ liệu mẫu"
    (`src/core/formulas/chuoi-vi-du.ts`). 35 trang chuỗi giảm 12 kB (`ema-n-phien` 240,4 thành 228,6), các trang chi tiết
    khác tăng khoảng 0,5 kB (phần nạp).
-3. [Code] Khối tĩnh Ví dụ, FAQ, Giải thích thành server component (khoảng 6 kB), giữ song ngữ.
-4. [QĐ] Nếu vẫn trên 180 kB: nâng cổng lên ngân sách NFR-PER-04 (200 kB), ghi lý do.
+3. **Bỏ 14/12/2026 (chủ dự án chốt):** khối tĩnh Ví dụ, FAQ, Giải thích thành server component. Đo bằng source map
+   trên `pe`: phần bỏ được chỉ khoảng 14 kB thô, 4 tới 5 kB nén (`nut.ts` vẫn phải ở lại vì dải thay số dùng). Cả ba
+   khối đổi VI/EN ngay trên màn và có trạng thái thu gọn, nên phải tách từng mẩu chữ thành phần tử client, chuyển việc
+   dựng lên `page.tsx` và viết lại các test quét 111 màn. Tốn công, rủi ro lệch HTML tĩnh, mà không trang nào xuống
+   dưới 200 kB.
+4. **Xong 14/12/2026:** cửa kiểm của `npm run size` nâng từ 180 lên 200 kB, bằng ngân sách NFR-PER-04. Lệnh vẫn đỏ:
+   trang chi tiết 201,9 tới 261,6 kB (`pe` 237,5; `wacc` và `gia-tri-noi-tai-fcff` 261,6), `/danh-muc/` 188,2 kB.
+5. [QĐ] Muốn `size` xanh thật: giảm phần dùng chung trên mọi trang chi tiết (React và router, từ điển tiếng Việt
+   khoảng 31 kB, `FormulaDetail` khoảng 32 kB). Đợt riêng, lớn hơn C.1 tới C.3.
 
 Kiểm: `size`, `verify:static` (thêm assertion chunk), `scripts/perf-probe.mjs`, `check:chrome`.
 

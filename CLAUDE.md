@@ -78,7 +78,7 @@ npm run format:check   # prettier --check .
 npm run check          # lint + typecheck + format:check + test — run before pushing
 npm run verify:static  # 56 assertions against a built out/ — run after build
 npm run check:chrome   # 205 assertions in a real headless Chrome (360×780, 560 and 1440) — needs out/ + Chrome
-npm run size           # measures out/, gates First Load JS at 180 kB (NFR-PER-04 budget is 200 kB)
+npm run size           # measures out/, gates First Load JS at 200 kB = NFR-PER-04 budget (was 180 until 14/12/2026)
 npm run gen:summaries  # regenerates src/core/formulas/summaries.generated.ts
 npm run gen:icons      # regenerates the PWA PNGs from the icon geometry
 npm run gen:ticker-names-en  # by hand, needs network: English company names for EN mode (VNDirect)

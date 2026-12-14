@@ -35,8 +35,13 @@ const BUDGET = 200 * 1024;
  * `assetsOf()` chưa vá lỗi đối chiếu `%5Bid%5D`/`[id]` — là số đo THIẾU, không phải số thật. Xem
  * `TASK.md` cho số đo hiện tại (mọi trang chi tiết đều vượt xa cả cửa kiểm này lẫn ngân sách
  * NFR-PER-04). Hướng xử lý là quyết định của chủ dự án.
+ *
+ * Nâng từ 180 lên 200 kB (= ngân sách NFR-PER-04) ngày 14/12/2026, chủ dự án chốt (ROADMAP C.4).
+ * Lý do: sau C.1 và C.2, trang chi tiết nhẹ nhất là 201,9 kB; C.3 (đưa Ví dụ/FAQ/Giải thích thành
+ * server component) chỉ bớt được 4-5 kB nén mà phải tách song ngữ khỏi `FormulaDetail`, nên bỏ.
+ * Cửa kiểm vẫn ĐỎ ở các trang chi tiết: muốn xanh thì phải giảm phần dùng chung của chúng.
  */
-const CHECKPOINT = 180 * 1024;
+const CHECKPOINT = 200 * 1024;
 
 const FORMULAS_TARGET = 111;
 

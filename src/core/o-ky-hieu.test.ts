@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
 import { ALL_FORMULAS } from './formulas';
-import { chuPhang, kyHieuCuaNhan, kyHieuCuaO, nhanCoKyHieu } from './o-ky-hieu';
-import { kyHieuPhangEn } from './latex-en';
+import {
+  bangChiSo,
+  chiSoCuaPhang,
+  chuPhang,
+  kyHieuCuaNhan,
+  kyHieuCuaO,
+  nhanCoKyHieu,
+  tachChiSoLatex,
+  tachNhanChiSo,
+} from './o-ky-hieu';
+import { kyHieuPhangEn, latexEn } from './latex-en';
 
 /** `rd` của Gửi quay vòng là lãi kỳ dài, không phải chi phí nợ của WACC — xem `input-symbols.test.ts`. */
 const KY_HIEU_EN_RIENG: Readonly<Record<string, string>> = {
@@ -149,5 +158,64 @@ describe('nhanCoKyHieu — phần nào của tên ô là ký hiệu', () => {
       }
     }
     expect(soO).toBe(217);
+  });
+});
+
+/*
+ * Sheet 197 (16/12/2026; phạm vi chủ dự án chọn 23/12/2026): hình vẽ `r_d` mà nhãn ô ghi "(rd)". Nhãn
+ * giữ chuỗi viết liền; lúc vẽ thì tách gốc và chỉ số dưới từ đúng dòng bảng ký hiệu.
+ */
+describe('chỉ số dưới của ký hiệu trong tên ô', () => {
+  it('tách gốc và chỉ số dưới từ dòng bảng ký hiệu', () => {
+    expect(tachChiSoLatex('r_d')).toEqual({ goc: 'r', duoi: 'd' });
+    expect(tachChiSoLatex('P_{mua}')).toEqual({ goc: 'P', duoi: 'mua' });
+    expect(tachChiSoLatex('r_{danh\\,nghia}')).toEqual({ goc: 'r', duoi: 'danh nghia' });
+    expect(tachChiSoLatex('\\beta_p')).toEqual({ goc: 'β', duoi: 'p' });
+    expect(tachChiSoLatex('S_{ps}')).toEqual({ goc: 'S', duoi: 'ps' });
+    // Không có chỉ số dưới, có mũ, gạch trên: in trơn.
+    expect(tachChiSoLatex('E')).toBeNull();
+    expect(tachChiSoLatex('x^2')).toBeNull();
+    expect(tachChiSoLatex('\\overline{r}_h')).toBeNull();
+  });
+
+  it('cắt tên ô quanh ngoặc cuối; ô của nhóm lặp mang số đợt làm chỉ số', () => {
+    const bang = bangChiSo(['r_d', 'C_i', 'E']);
+    expect(tachNhanChiSo('Chi phí nợ vay (rd)', bang)).toEqual({
+      truoc: 'Chi phí nợ vay ',
+      goc: 'r',
+      duoi: 'd',
+    });
+    expect(tachNhanChiSo('Tiền mua đợt 4 (C4)', bang)).toEqual({
+      truoc: 'Tiền mua đợt 4 ',
+      goc: 'C',
+      duoi: '4',
+    });
+    expect(tachNhanChiSo('Vốn chủ sở hữu (E)', bang)).toBeNull();
+    expect(tachNhanChiSo('Giá thị trường', bang)).toBeNull();
+    expect(chiSoCuaPhang('rd', bang)).toEqual({ goc: 'r', duoi: 'd' });
+  });
+
+  it('mọi ô có ký hiệu chỉ số dưới trong hình đều tách được, ở cả hai ngôn ngữ', () => {
+    let soO = 0;
+    for (const spec of ALL_FORMULAS) {
+      const dong = (spec.symbols ?? []).map((symbol) => symbol.latex);
+      const vi = bangChiSo(dong);
+      const en = bangChiSo(dong.map((latex) => latexEn(latex, spec.id)));
+      for (const o of spec.variables) {
+        const a = tachNhanChiSo(o.label.vi, vi);
+        const b = tachNhanChiSo(o.label.en, en);
+        expect(a === null, `${spec.id}.${o.key}: vi và en phải cùng có hoặc cùng không`).toBe(
+          b === null,
+        );
+        if (a !== null) soO += 1;
+        const hang = kyHieuCuaO(spec, o.key);
+        const latex = hang === null ? '' : (spec.symbols?.[hang]?.latex ?? '');
+        if (kyHieuCuaNhan(o.label.vi) !== null && tachChiSoLatex(latex) !== null) {
+          expect(a, `${spec.id}.${o.key} (${latex})`).not.toBeNull();
+        }
+      }
+    }
+    // Đo 23/12/2026: 47 ô. Số đổi khi thêm hay bớt ô mang ký hiệu có chỉ số dưới.
+    expect(soO).toBe(47);
   });
 });

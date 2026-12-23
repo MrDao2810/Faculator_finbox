@@ -1,4 +1,4 @@
-import { FORMULAS } from '@/application';
+import { FORMULAS, bangChiSo } from '@/application';
 import type { Bilingual, FormulaSpec } from '@/application';
 import { howToFor, latexEn } from '@/application/how-to';
 import type { FormulaHowTo } from '@/application/how-to';
@@ -165,6 +165,11 @@ export function buildNotationView(
     expression: { vi: expressionOf('vi'), en: expressionOf('en') },
     howTo: howToViews,
     ...(enView === undefined ? {} : { en: enView }),
+    // Ký hiệu có chỉ số dưới, để nhãn ô vẽ '(rd)' thành r với d nhỏ như hình — xem `tachNhanChiSo()`.
+    chiSo: {
+      vi: bangChiSo(symbols.map((symbol) => symbol.latex)),
+      en: bangChiSo(symbols.map((symbol) => en(symbol.latex))),
+    },
   };
 }
 

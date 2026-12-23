@@ -13,6 +13,10 @@
 export { filterTypedValue, guardFilteredDelete, resetFilteredDelete } from './filtered-change';
 
 export { NumberInput } from './NumberInput';
+
+/* Nhãn ô vẽ chỉ số dưới của ký hiệu như hình công thức (sheet 197). */
+export { KyHieuPhang, NhanKyHieu } from './NhanKyHieu';
+export type { BangChiSo } from './NhanKyHieu';
 export type { NumberInputProps } from './NumberInput';
 
 export { InlineNumber } from './InlineNumber';

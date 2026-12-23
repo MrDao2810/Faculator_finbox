@@ -74,7 +74,7 @@ export {
  * kéo theo bộ phân tích cú pháp); `datSoThaySo` đặt số lúc chạy và đi qua đây vì nó nhẹ.
  */
 export type { DanXuatCay, DongThaySo, LapCay, ThaySoCay } from '@/core/substitution-cay';
-export { datSoThaySo } from '@/core/substitution-cay';
+export { chuTiLe, datSoThaySo } from '@/core/substitution-cay';
 export { giaTriKetQua } from '@/core/substitution';
 
 // ── Trạng thái ô nhập — 5 trạng thái WF-16 (gói 2.3.1) ──────────────────────
@@ -124,6 +124,8 @@ export type {
   PriceState,
 } from '@/core/portfolio';
 export { loCuaMa, summarisePortfolio, tongHopLo, valueHoldings } from '@/core/portfolio';
+export type { VaiOHolding } from './holding-inputs';
+export { O_NHAN_SO_DANH_MUC, holdingInputs, homNayIso } from './holding-inputs';
 
 // ── Phép tính đã lưu — tab "Công thức" của WF-06 ────────────────────────────
 export type { DisplayCalcNameInput, SuggestCalcNameInput } from '@/core/saved-calc-name';
@@ -309,8 +311,8 @@ export {
  * Phần ký hiệu trong tên ô ở khung "Lấy số liệu ở đâu" là điểm chạm mở khung chú thích của dòng ấy.
  * File lá, không kéo theo thư viện công thức.
  */
-export type { KhucNhan, NhanCoKyHieu } from '@/core/o-ky-hieu';
-export { nhanCoKyHieu } from '@/core/o-ky-hieu';
+export type { ChiSoKyHieu, KhucNhan, NhanChiSo, NhanCoKyHieu } from '@/core/o-ky-hieu';
+export { bangChiSo, chiSoCuaPhang, nhanCoKyHieu, tachNhanChiSo } from '@/core/o-ky-hieu';
 
 // ── Chạy cả một chuỗi công thức nối nhau — FR-15 (gói 5.2.3) ────────────────
 export type { ChainField, ChainInputs, ChainOverrides, ChainResult, ChainStep } from '@/core/calc';

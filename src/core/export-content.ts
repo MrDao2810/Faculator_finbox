@@ -124,6 +124,11 @@ export interface ExportDocument {
   /** Tên công thức — cũng là tiêu đề metadata của file PDF. */
   title: string;
   blocks: ReadonlyArray<ExportBlock>;
+  /**
+   * Ngôn ngữ của file, cho những chữ phần vẽ tự thêm (chân trang "Trang 1/5", thẻ ngôn ngữ của PDF).
+   * Thiếu thì coi là tiếng Việt. Sheet 193 (14/12/2026): file tiếng Anh vẫn ghi "Trang 1/5".
+   */
+  locale?: NgonNguXuat;
 }
 
 /** Ô trống của câu điền số trong file in. */
@@ -369,7 +374,7 @@ export function buildExportDocument(
   // KHÔNG nhận từ tham số, KHÔNG có nhánh nào bỏ qua. Đây chính là FR-24. Ngôn ngữ chỉ chọn CÂU nào.
   blocks.push({ kind: 'disclaimer', text: lang === 'en' ? DISCLAIMER_EN : DISCLAIMER_VI });
 
-  return { title: c(formula.name), blocks };
+  return { title: c(formula.name), blocks, locale: lang };
 }
 
 /** Bảng mà màn chi tiết của chính công thức ấy đang bày (lịch trả nợ, phí, dòng tiền). */

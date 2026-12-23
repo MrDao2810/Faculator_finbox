@@ -13,6 +13,11 @@ export type InputTone = 'default' | 'invalid' | 'derived' | 'locked';
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label: string;
+  /**
+   * Nội dung VẼ của nhãn, khi nó cần hơn một chuỗi (chỉ số dưới của ký hiệu, sheet 197). Chữ đọc ra
+   * phải bằng `label`; vắng thì in `label`.
+   */
+  labelContent?: ReactNode;
   /** Đơn vị hiện bên phải ô, ví dụ '₫', '%', 'lần'. */
   unit?: string;
   /** Dòng gợi ý dưới ô, ví dụ 'Tối thiểu 0 ₫'. */
@@ -54,6 +59,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
  */
 export function Input({
   label,
+  labelContent,
   unit,
   hint,
   error,
@@ -92,7 +98,7 @@ export function Input({
   return (
     <div className={wrapperClasses}>
       <label className={hideLabel ? 'visually-hidden' : styles.label} htmlFor={inputId}>
-        {label}
+        {labelContent ?? label}
       </label>
 
       <div className={styles.control}>

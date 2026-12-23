@@ -260,7 +260,8 @@ describe('Registry với toàn bộ công thức thật', () => {
       expect(dong, `${id} — không in được dải bấm lại ra đúng số khi đổi biểu phí`).not.toBeNull();
       if (dong === null) continue;
 
-      const theoDai = tinhCay(dong.cay);
+      const theoDai =
+        (tinhCay(dong.cay) ?? Number.NaN) * (formula.spec.substitutionRatio === true ? 100 : 1);
       const theoCalcGoc = runFormula(formula, oNhap, CTX).value;
       expect(theoCalc, `${id} — calc phải tính được với biểu phí thử`).not.toBeNull();
       expect(theoDai, `${id} — không tính lại được dải`).not.toBeNull();
@@ -445,9 +446,11 @@ describe('Registry với toàn bộ công thức thật', () => {
         const day = giaTriMauDayDu(hinh, values);
         expect(day, `${nhan} — thiếu số cho một chỗ trống của mẫu`).not.toBeNull();
         if (day === null) continue;
+        /* Dải ra tỷ lệ của một kết quả phần trăm (sheet 201) — xem `FormulaSpec.substitutionRatio`. */
+        const heSo = formula.spec.substitutionRatio === true ? 100 : 1;
         if (substitutionRhs === undefined) {
           expect(
-            Math.abs(day.veTrai - out.value) / Math.max(Math.abs(out.value), 1),
+            Math.abs(day.veTrai * heSo - out.value) / Math.max(Math.abs(out.value), 1),
             `${nhan} — mẫu ra ${String(day.veTrai)}, calc ra ${String(out.value)}`,
           ).toBeLessThanOrEqual(1e-9);
         }
@@ -458,7 +461,7 @@ describe('Registry với toàn bộ công thức thật', () => {
 
         const lai = tinhCay(dong.cay);
         expect(lai, `${nhan} — không tính lại được hình thay số`).not.toBeNull();
-        expect(formatNumber(lai ?? Number.NaN).replace(/^-0$/, '0'), nhan).toBe(
+        expect(formatNumber((lai ?? Number.NaN) * heSo).replace(/^-0$/, '0'), nhan).toBe(
           formatNumber(dong.vePhai).replace(/^-0$/, '0'),
         );
         if (substitutionRhs === undefined) {

@@ -31,6 +31,7 @@ import {
   FORMULA_VISIT_KEY,
   INPUT_DRAFT_KEY,
   MARKET_CONFIG,
+  PORTFOLIO_KEY,
   MAX_SAVED_CALCS,
   PRICE_SERIES_KEY,
   SERIES_BEFORE_KEY,
@@ -43,6 +44,9 @@ import {
   addRepeatGroup,
   addSavedCalc,
   cashflowsOf,
+  holdingInputs,
+  homNayIso,
+  parseHoldings,
   chainFor,
   chainMembersOf,
   constantsUsedBy,
@@ -54,6 +58,7 @@ import {
   defaultInputs,
   encodeShareCashflows,
   encodeShareInputs,
+  chuTiLe,
   datSoThaySo,
   giaTriKetQua,
   formatNumber,
@@ -603,6 +608,12 @@ export function FormulaDetail({
    * một chỗ, nên mọi khối bên dưới nhận cùng một bản.
    */
   const notation = useMemo(() => notationForLocale(notationGoc, locale), [notationGoc, locale]);
+  /**
+   * Ký hiệu có chỉ số dưới của công thức, theo ngôn ngữ đang hiện (sheet 197): nhãn ô, Bảng biến và
+   * khung "Lấy số liệu ở đâu" vẽ '(rd)' thành r với d nhỏ như hình. Đọc thẳng từ prop dựng lúc build,
+   * nên giữ nguyên danh tính giữa các lượt render — quan trọng vì nó đi qua `memo` của ô nhập.
+   */
+  const chiSoNhan = notationGoc.chiSo?.[locale];
   const calcText = useCalcText();
   const valueText = useValueText();
   const router = useRouter();
@@ -1017,7 +1028,16 @@ export function FormulaDetail({
   useEffect(() => {
     try {
       const stored = parseStoredSeries(window.localStorage.getItem(PRICE_SERIES_KEY));
-      if (stored.rows.length > 0) setBars(stored.rows);
+      /*
+       * Đặt cả số phiên, không chỉ chuỗi (sheet 202, 17/12/2026): chọn mã ở Bảng dữ liệu rồi bấm
+       * "Sử dụng" thì chuỗi đến qua đúng kho này, mà dòng "Đã nạp số phiên giá: …" đọc
+       * `seriesCount` — nên chuỗi đã lên biểu đồ mà dòng ấy không hiện, cho tới khi một lối nạp
+       * khác ("Sử dụng dữ liệu mẫu") tình cờ đặt số phiên.
+       */
+      if (stored.rows.length > 0) {
+        setBars(stored.rows);
+        setSeriesCount(stored.rows.length);
+      }
     } catch {
       // Trình duyệt chặn localStorage thì coi như chưa có chuỗi — công thức chuỗi sẽ tự
       // báo MISSING_SERIES, đúng đường FR-06.
@@ -1677,6 +1697,32 @@ export function FormulaDetail({
       if (working !== null && working.code === code) applyWorkingSeries(working);
 
       /*
+       * Mã đang nắm giữ trong Danh mục: các ô Khối lượng, Giá mua, Thời gian nắm giữ nhận số của
+       * dòng ấy (sheet 196; chủ dự án chọn 23/12/2026 — xem `holding-inputs.ts`). Chỉ Danh mục dựng
+       * `?ma=`, nên đây đúng là lượt mở từ Danh mục. Các ô ấy vào tập `filled`, để luật khoá "chỉ ô
+       * mã cấp được mới mở" không khoá chính số của người dùng. Bản nháp cùng mã ngay dưới vẫn thắng.
+       */
+      let tuDanhMuc: Record<string, number> = {};
+      try {
+        const dong = parseHoldings(window.localStorage.getItem(PORTFOLIO_KEY)).find(
+          (holding) => holding.code === code,
+        );
+        if (dong !== undefined) tuDanhMuc = holdingInputs(spec.id, dong, homNayIso());
+      } catch {
+        // localStorage bị chặn — không đọc được Danh mục, giữ số của bộ mẫu.
+      }
+      const khoaDanhMuc = Object.keys(tuDanhMuc);
+      if (khoaDanhMuc.length > 0) {
+        setInputs((current) => ({ ...current, ...tuDanhMuc }));
+        setPresetFill((current) => ({
+          code,
+          filled: new Set([...(current?.filled ?? []), ...khoaDanhMuc]),
+          edited: new Set(),
+          touched: true,
+        }));
+      }
+
+      /*
        * Bản nháp thắng LẠI, nhưng chỉ khi nó được ghi lúc đang xem CHÍNH mã này.
        *
        * `applyPreset()` vừa ghi số thô của mã đè lên bộ số đã khôi phục ở effect trên. Với mã
@@ -1701,7 +1747,7 @@ export function FormulaDetail({
     return () => {
       controller.abort();
     };
-  }, [asOf, applyWorkingSeries]);
+  }, [asOf, applyWorkingSeries, spec.id]);
 
   /*
    * Chuỗi giá đang dùng có cùng NGÀY với VN-Index mặc định không (07/12/2026). Beta ghép hai chuỗi
@@ -2122,6 +2168,8 @@ export function FormulaDetail({
    */
   function lockedNoteFor(key: string): string | undefined {
     if (presetFill === null || !presetFill.touched) return undefined;
+    // Công thức chuỗi giá: mã chỉ cấp CHUỖI, các ô còn lại là tham số — xem `thamSoChuoiGia`.
+    if (wantsSeries) return undefined;
     if (presetFill.filled.has(key)) return undefined;
     return t('input.sampleData');
   }
@@ -2135,12 +2183,12 @@ export function FormulaDetail({
    */
   const chartLockedKeys = useMemo(
     () =>
-      presetFill === null || !presetFill.touched
+      presetFill === null || !presetFill.touched || wantsSeries
         ? undefined
         : new Set(
             activeSpec.variables.map((v) => v.key).filter((key) => !presetFill.filled.has(key)),
           ),
-    [presetFill, activeSpec.variables],
+    [presetFill, activeSpec.variables, wantsSeries],
   );
 
   /** Ô nào của công thức đang xem đang nhận giá trị từ bước trước. */
@@ -2386,7 +2434,18 @@ export function FormulaDetail({
        * tự thêm xong bên dưới ghi dữ liệu mẫu ? vô lý"_. Dòng phụ nói ô đang giữ số mẫu, nên ô
        * phải giữ đúng số mẫu.
        */
-      setInputs((current) => ({ ...current, ...defaultInputs(spec), ...fromPreset }));
+      /*
+       * Ngoại lệ, sheet 195 (14/12/2026, chủ dự án chọn 23/12/2026): công thức chuỗi giá. Mã chỉ cấp
+       * CHUỖI; các ô còn lại (số phiên, chu kỳ, độ tin cậy, lãi suất phi rủi ro…) là tham số người dùng
+       * chọn, không phải số liệu của công ty, nên giữ nguyên số đang có và không khoá
+       * (`lockedNoteFor`). Trước đó VWAP: hạ "Số phiên" xuống 5 để mã mười phiên đủ dùng, chọn mã thì
+       * ô quay về 20, bị khoá, và màn báo "không đủ phiên".
+       */
+      setInputs((current) =>
+        wantsSeries
+          ? { ...current, ...fromPreset }
+          : { ...current, ...defaultInputs(spec), ...fromPreset },
+      );
       /*
        * Ô đang nhận số từ công thức khác (chuỗi FR-15, chế độ Nâng cao) KHÔNG đọc `inputs`: lượt dựng
        * sau `linkedValues` đè lên. Nên số thật của mã phải đi qua đường Ghi đè, y như người dùng gõ
@@ -3153,7 +3212,15 @@ export function FormulaDetail({
    * hai con số cho cùng một phép tính.
    */
   const vePhaiThaySo =
-    dongThaySo === null ? null : `${dongThaySo.dau} ${formatNumber(dongThaySo.vePhai)}`;
+    dongThaySo === null
+      ? null
+      : dongThaySo.tiLe === true
+        ? /*
+           * Dải ra TỶ LỆ như hình (sheet 201): "= 0,1487 = 14,87 %". Tỷ lệ dời dấu phẩy từ chính chuỗi
+           * Kết quả, nên hai số không bao giờ lệch nhau một chữ số.
+           */
+          `= ${chuTiLe(formatNumber(dongThaySo.vePhai))} = ${formatNumber(dongThaySo.vePhai)} %`
+        : `${dongThaySo.dau} ${formatNumber(dongThaySo.vePhai)}`;
   /*
    * `role="math"` + `aria-label`: cây vẽ bằng `<span>` xếp tầng, nên trình đọc màn hình đọc nó thành
    * một dãy số rời — mất phép chia, mất dấu căn. Nhãn là chính dòng chữ cũ, tức thứ người dùng bàn
@@ -3898,6 +3965,7 @@ export function FormulaDetail({
                         ? { sourceMark: <SourceMark source={{ kind: 'ticker', code: maCapSo }} /> }
                         : {})}
                       conditionError={cauDieuKienCua(variable.key)}
+                      {...(chiSoNhan === undefined ? {} : { chiSo: chiSoNhan })}
                       className={className}
                     />
                   ) : (
@@ -3917,6 +3985,7 @@ export function FormulaDetail({
                       }}
                       mode={mode}
                       conditionError={cauDieuKienCua(variable.key)}
+                      {...(chiSoNhan === undefined ? {} : { chiSo: chiSoNhan })}
                       className={className}
                     />
                   );
@@ -4317,7 +4386,12 @@ export function FormulaDetail({
             `activeSpec` vẫn là spec của các ô đang có, nhưng bảng chỉ mô tả biến đếm và nhóm 1 của
             nhóm lặp (20/10/2026) — đợt mua vừa thêm KHÔNG thêm hàng nào. Xem `VariableTable.tsx`.
           */}
-          <MemoVariableTable formula={activeSpec} mode={mode} className={styles.deferred} />
+          <MemoVariableTable
+            formula={activeSpec}
+            mode={mode}
+            {...(chiSoNhan === undefined ? {} : { chiSo: chiSoNhan })}
+            className={styles.deferred}
+          />
 
           {/* ── 9. Ví dụ và nguồn — FR-02, FR-04 ─────────────────────────────── */}
           {/*

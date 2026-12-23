@@ -75,7 +75,9 @@ export const LOI_SUAT_NAM_HOA: FormulaModule = {
       en: 'Annualized return = (1 + Return per period)^Number of periods per year − 1',
     },
     substitutionDerived: { rKy: '{periodReturn} ÷ 100' },
-    substitution: '((1 + {rKy})^{periodsPerYear} − 1) × 100',
+    substitution: '(1 + {rKy})^{periodsPerYear} − 1',
+    // Hình viết tỷ lệ, không × 100: dải ra tỷ lệ, màn in thêm phần trăm (sheet 201).
+    substitutionRatio: true,
     symbols: [
       {
         latex: 'r_{nam}',
@@ -251,7 +253,9 @@ export const LOI_SUAT_THUC: FormulaModule = {
       en: 'Real return = (1 + Nominal return) ÷ (1 + Inflation) − 1',
     },
     substitutionDerived: { rDanhNghia: '{nominal} ÷ 100', lamPhat: '{inflation} ÷ 100' },
-    substitution: '((1 + {rDanhNghia}) ÷ (1 + {lamPhat}) − 1) × 100',
+    substitution: '(1 + {rDanhNghia}) ÷ (1 + {lamPhat}) − 1',
+    // Hình viết tỷ lệ, không × 100: dải ra tỷ lệ, màn in thêm phần trăm (sheet 201).
+    substitutionRatio: true,
     symbols: [
       {
         latex: 'r_{thuc}',
@@ -436,7 +440,9 @@ export const LAI_SUAT_HIEU_DUNG: FormulaModule = {
       en: 'EAR = (1 + Nominal rate ÷ Compounding frequency)^Compounding frequency − 1',
     },
     substitutionDerived: { r: '{rate} ÷ 100' },
-    substitution: '((1 + {r} ÷ {perYear})^{perYear} − 1) × 100',
+    substitution: '(1 + {r} ÷ {perYear})^{perYear} − 1',
+    // Hình viết tỷ lệ, không × 100: dải ra tỷ lệ, màn in thêm phần trăm (sheet 201).
+    substitutionRatio: true,
     symbols: [
       {
         latex: 'EAR',
@@ -598,7 +604,9 @@ export const TONG_LOI_SUAT_TAI_DAU_TU: FormulaModule = {
       en: 'Total return = [(1 + Annual price growth) × (1 + Dividend yield)]^Years − 1',
     },
     substitutionDerived: { g: '{priceGrowth} ÷ 100', y: '{dividendYield} ÷ 100' },
-    substitution: '(((1 + {g}) × (1 + {y}))^{years} − 1) × 100',
+    substitution: '((1 + {g}) × (1 + {y}))^{years} − 1',
+    // Hình viết tỷ lệ, không × 100: dải ra tỷ lệ, màn in thêm phần trăm (sheet 201).
+    substitutionRatio: true,
     symbols: [
       {
         latex: 'TR',
@@ -871,7 +879,9 @@ export const LOI_SUAT_TRUNG_BINH_HINH_HOC: FormulaModule = {
     },
     substitutionDerived: { 'rTl#': '{r#} ÷ 100' },
     substitutionRepeat: { tich: { count: 'periods', join: '×', term: '1 + {rTl#}' } },
-    substitution: '({tich}^(1 ÷ {periods}) − 1) × 100',
+    substitution: '{tich}^(1 ÷ {periods}) − 1',
+    // Hình viết tỷ lệ, không × 100: dải ra tỷ lệ, màn in thêm phần trăm (sheet 201).
+    substitutionRatio: true,
     symbols: [
       {
         latex: 'r_{G}',
@@ -1620,7 +1630,9 @@ export const LOI_SUAT_QUY_NAM_THEO_NGAY: FormulaModule = {
       vi: 'Lợi suất quy năm = (Giá bán ÷ Giá mua)^(365 ÷ Số ngày nắm giữ) − 1',
       en: 'Annualized return = (Sell price ÷ Buy price)^(365 ÷ Days held) − 1',
     },
-    substitution: '(({sellPrice} ÷ {buyPrice})^(365 ÷ {days}) − 1) × 100',
+    substitution: '({sellPrice} ÷ {buyPrice})^(365 ÷ {days}) − 1',
+    // Hình viết tỷ lệ, không × 100: dải ra tỷ lệ, màn in thêm phần trăm (sheet 201).
+    substitutionRatio: true,
     symbols: [
       {
         latex: 'r_{nam}',

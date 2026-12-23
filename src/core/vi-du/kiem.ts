@@ -113,6 +113,17 @@ function soDuocPhep(formula: FormulaModule, giai: ViDuGiai, ngon: 'vi' | 'en'): 
   for (const s of chu) for (const t of soTrong(s)) tap.add(t);
   for (const x of so) for (const s of haiCachViet(x)) for (const t of soTrong(s)) tap.add(t);
   for (const d of ngay) for (const t of soTrong(d)) tap.add(t);
+  /*
+   * Dòng "Áp vào công thức" viết tỷ lệ dưới dạng số thập phân như hình (0,0015 chứ không "0,15 ÷ 100",
+   * 23/12/2026, sheet 201), còn dòng Thay số vẫn nói mức đó bằng phần trăm ("phí 0,15%"): một con số
+   * gấp 100 lần một số có trong dòng Áp vào là cùng con số ấy, viết theo phần trăm.
+   */
+  for (const t of soTrong(giai.thaySo?.[ngon] ?? '')) {
+    const x = Number(ngon === 'vi' ? t.replace(/\./g, '').replace(',', '.') : t);
+    if (!Number.isFinite(x) || x === 0 || Math.abs(x) >= 1) continue;
+    const phanTram = Number((x * 100).toPrecision(12));
+    for (const s of haiCachViet(phanTram)) for (const u of soTrong(s)) tap.add(u);
+  }
   return tap;
 }
 
@@ -172,9 +183,11 @@ export function viDuProblems(formula: FormulaModule, giai: ViDuGiai): string[] {
       if (Math.abs(gia - ra.giaTri) > thuoc)
         loi.push(`thaySo.vi tính ra ${gia}, phương trình ẩn phải ra ${ra.giaTri}`);
     } else if (out.value !== null) {
-      const lech = Math.abs(gia - out.value);
+      /* Công thức ra % mà hình viết tỷ lệ: dòng ra TỶ LỆ, Kết quả là phần trăm của nó (sheet 201). */
+      const heSo = spec.substitutionRatio === true ? 100 : 1;
+      const lech = Math.abs(gia * heSo - out.value);
       if (lech > Math.max(0.005 * Math.abs(out.value), 0.01))
-        loi.push(`thaySo.vi tính ra ${gia}, calc của ví dụ ra ${out.value}`);
+        loi.push(`thaySo.vi tính ra ${gia * heSo}, calc của ví dụ ra ${out.value}`);
     }
     if (/d,d/.test(thaySo.en)) loi.push('thaySo.en còn dấu ngăn nghìn (viết liền: 72700)');
     /*

@@ -518,6 +518,20 @@ interface FormState {
   beta: string;
 }
 
+/**
+ * Ba ô tổng của form Sửa (Số CP · Giá vốn · Ngày mua) đọc từ một dòng đang lưu.
+ *
+ * Đủ chữ số lẻ để đọc lại ra ĐÚNG số trong kho: mặc định 2 số lẻ làm giá vốn bình quân 64.166,666…
+ * thành 64.166,67 ngay khi mở Sửa rồi Lưu mà không đụng tới ô (29/10/2026).
+ */
+function baSoTongCuaForm(holding: Holding): Pick<FormState, 'quantity' | 'costPrice' | 'buyDate'> {
+  return {
+    quantity: formatNumber(holding.quantity, { maxDecimals: 20 }) ?? String(holding.quantity),
+    costPrice: formatNumber(holding.costPrice, { maxDecimals: 20 }) ?? String(holding.costPrice),
+    buyDate: holding.buyDate,
+  };
+}
+
 const EMPTY_FORM: FormState = {
   code: '',
   name: '',
@@ -1339,11 +1353,7 @@ export function PortfolioScreen() {
     setForm({
       code: holding.code,
       name: holding.name ?? '',
-      // Đủ chữ số lẻ để đọc lại ra ĐÚNG số trong kho: mặc định 2 số lẻ làm giá vốn bình quân 64.166,666…
-      // thành 64.166,67 ngay khi mở Sửa rồi Lưu mà không đụng tới ô (29/10/2026).
-      quantity: formatNumber(holding.quantity, { maxDecimals: 20 }) ?? String(holding.quantity),
-      costPrice: formatNumber(holding.costPrice, { maxDecimals: 20 }) ?? String(holding.costPrice),
-      buyDate: holding.buyDate,
+      ...baSoTongCuaForm(holding),
       beta:
         holding.beta === undefined || holding.beta === null
           ? ''
@@ -1632,13 +1642,34 @@ export function PortfolioScreen() {
       ? undefined
       : holdings.find((holding) => holding.code === editing && (holding.lots?.length ?? 0) >= 2)
           ?.lots;
+  /**
+   * Mã vừa bỏ một lô trong hộp Sửa, chờ đổ lại ba ô tổng của form (sheet 192, 14/12/2026).
+   *
+   * Bỏ lô tới khi còn MỘT lô thì danh sách lô ẩn đi và ba ô Số CP · Giá vốn · Ngày mua hiện lại — mà
+   * ba ô ấy vẫn giữ số `startEdit()` đổ vào lúc mở hộp, tức tổng của mọi lô kể cả lô vừa bỏ. Bấm Lưu
+   * khi ấy là ghi đè đúng con số cũ lên lô còn lại. Đổ lại trong effect sau khi `holdings` đổi, vì
+   * `docLaiKho()` có thể vừa xếp một bản đọc lại từ kho trước bản bỏ lô, nên chỉ lượt render sau mới
+   * biết chắc dòng sau khi bỏ.
+   */
+  const boLoCuaMa = useRef<string | null>(null);
   const removeLotAt = useCallback(
     (code: string, index: number): void => {
       docLaiKho();
+      boLoCuaMa.current = code;
       setHoldings((current) => removeLot(current, code, index));
     },
     [docLaiKho],
   );
+  useEffect(() => {
+    const code = boLoCuaMa.current;
+    if (code === null) return;
+    boLoCuaMa.current = null;
+    const holding = holdings.find((item) => item.code === code);
+    if (holding === undefined) return;
+    setForm((current) =>
+      current.code === code ? { ...current, ...baSoTongCuaForm(holding) } : current,
+    );
+  }, [holdings]);
   const themLo =
     editing === null &&
     completing === null &&

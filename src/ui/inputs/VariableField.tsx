@@ -7,6 +7,7 @@ import type { ControlType, Level, VariableSpec } from '@/application';
 
 import { ButtonGroup } from './ButtonGroup';
 import { NumberInput } from './NumberInput';
+import type { BangChiSo } from './NhanKyHieu';
 import { SelectInput } from './SelectInput';
 
 /*
@@ -62,6 +63,8 @@ export interface VariableFieldProps {
    * điều đó.
    */
   conditionError?: string;
+  /** Bảng chỉ số dưới của công thức — chỉ ô số dùng, xem `NumberInputProps.chiSo`. */
+  chiSo?: BangChiSo;
   className?: string;
 }
 
@@ -141,6 +144,7 @@ export function VariableField({
   compact,
   sourceMark,
   conditionError,
+  chiSo,
   className,
 }: VariableFieldProps) {
   const shared = { spec, value, onChange, mode, lockedNote, className };
@@ -165,6 +169,7 @@ export function VariableField({
           compact={compact}
           sourceMark={sourceMark}
           conditionError={conditionError}
+          chiSo={chiSo}
         />
       );
   }

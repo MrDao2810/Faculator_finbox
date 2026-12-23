@@ -420,12 +420,12 @@ class BoDan {
     this.y = top - h;
   }
 
-  chanTrang(title: string): void {
+  chanTrang(title: string, locale: 'vi' | 'en' = 'vi'): void {
     const n = this.pages.length;
     this.pages.forEach((p, i) => {
       const size = 8;
       const trai = `Faculator Finbox · ${title}`;
-      const phai = `Trang ${i + 1}/${n}`;
+      const phai = nhanTrang(i + 1, n, locale);
       const wPhai = doRong(phai, this.fonts.regular, size, this.fonts);
       const maxTrai = RONG - wPhai - 16;
       let traiCat = trai;
@@ -450,6 +450,14 @@ class BoDan {
   }
 }
 
+/**
+ * Nhãn số trang ở chân trang, theo ngôn ngữ của file (sheet 193, 14/12/2026: file tiếng Anh từng ghi
+ * "Trang 1/5").
+ */
+export function nhanTrang(trang: number, tong: number, locale: 'vi' | 'en' = 'vi'): string {
+  return `${locale === 'en' ? 'Page' : 'Trang'} ${String(trang)}/${String(tong)}`;
+}
+
 /** Dựng file PDF. */
 export async function vePdf(
   doc: ExportDocument,
@@ -461,7 +469,7 @@ export async function vePdf(
   pdf.setTitle(doc.title);
   pdf.setCreator('Faculator Finbox');
   pdf.setProducer('Faculator Finbox');
-  pdf.setLanguage('vi-VN');
+  pdf.setLanguage(doc.locale === 'en' ? 'en-US' : 'vi-VN');
 
   /*
    * Tắt các bước ghép glyph (`ccmp`, `mark`, `liga`…) của fontkit. Bật thì chữ vẫn VẼ đúng, nhưng
@@ -508,7 +516,7 @@ export async function vePdf(
     }
     veKhoi(dan, block, formulaImg, chartImg);
   });
-  dan.chanTrang(doc.title);
+  dan.chanTrang(doc.title, doc.locale);
 
   return pdf.save();
 }

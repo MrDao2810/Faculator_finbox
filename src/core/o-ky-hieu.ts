@@ -122,3 +122,85 @@ export function nhanCoKyHieu(spec: FormulaSpec, key: string): NhanCoKyHieu | nul
     en: caCum ? { truoc: '', kyHieu: o.label.en, sau: '' } : chiaNhan(o.label.en),
   };
 }
+
+/*
+ * ── Chỉ số dưới của ký hiệu trong tên ô (sheet 197, 16/12/2026; chủ dự án chọn phạm vi 23/12/2026) ──
+ *
+ * Nhãn ô viết LIỀN ký hiệu của hình ('Chi phí nợ vay (rd)' cho `r_d`) từ 19/10/2026, nên người đọc thấy
+ * hình ghi r với d nhỏ phía dưới mà ô ghi "rd" — hai thứ trông như hai ký hiệu. Chuỗi nhãn GIỮ nguyên
+ * (nó còn là tên trục biểu đồ, tên trong file PDF, tên truy cập của ô); chỉ lúc VẼ ô nhập, Bảng biến và
+ * khung "Lấy số liệu ở đâu" thì phần ngoặc cuối được vẽ lại có chỉ số dưới. Chữ đọc ra vẫn là "rd", nên
+ * trình đọc màn hình và mọi test tìm ô theo tên không đổi.
+ */
+
+/** Một ký hiệu dạng "gốc + chỉ số dưới": `r_d` là { goc: 'r', duoi: 'd' }. */
+export interface ChiSoKyHieu {
+  goc: string;
+  duoi: string;
+}
+
+/**
+ * Tách `latex` của một dòng bảng ký hiệu thành gốc + chỉ số dưới, hoặc `null` khi nó không có đúng dạng
+ * ấy (không có chỉ số, có mũ, gạch trên, phân số…). Chữ Hy Lạp đổi thành ký tự ('β'), `\,` thành dấu
+ * cách, `\text{…}` bỏ vỏ — cùng cách `chuPhang()` viết liền, nên `goc + duoi` luôn bằng chữ phẳng.
+ */
+export function tachChiSoLatex(latex: string): ChiSoKyHieu | null {
+  const tron = latex.trim().replace(/\\text\{([^{}]*)\}/g, '$1');
+  const m =
+    /^(\\(?:Delta|alpha|beta|pi|sigma)|[A-Za-zΔαβπσ]+)\s*_(?:\{([^{}^_\\]*(?:\\,[^{}^_\\]*)*)\}|([A-Za-z0-9]))$/.exec(
+      tron,
+    );
+  if (m === null) return null;
+  const gocTho = m[1] ?? '';
+  const goc = gocTho.startsWith('\\') ? (HY_LAP[gocTho.slice(1)] ?? gocTho) : gocTho;
+  const duoi = (m[2] ?? m[3] ?? '').replace(/\\,/g, ' ').trim();
+  if (goc === '' || duoi === '') return null;
+  return { goc, duoi };
+}
+
+/** Bảng "chữ phẳng → gốc + chỉ số dưới" của một bảng ký hiệu; dòng không có chỉ số dưới thì không vào. */
+export function bangChiSo(latexCacDong: ReadonlyArray<string>): Record<string, ChiSoKyHieu> {
+  const bang: Record<string, ChiSoKyHieu> = {};
+  for (const latex of latexCacDong) {
+    const tach = tachChiSoLatex(latex);
+    if (tach !== null) bang[chuPhang(latex).trim()] = tach;
+  }
+  return bang;
+}
+
+/** Ký hiệu viết liền `phang` ('rd', 'C4') vẽ lại có chỉ số dưới, hoặc `null` nếu bảng không biết nó. */
+export function chiSoCuaPhang(
+  phang: string,
+  bang: Readonly<Record<string, ChiSoKyHieu>>,
+): ChiSoKyHieu | null {
+  const dung = bang[phang];
+  if (dung !== undefined) return dung;
+  /*
+   * Ô của nhóm lặp mang SỐ đợt ('C4') trong khi hình vẽ chỉ số CHẠY (`C_i`): một chữ thường làm chỉ số,
+   * cùng luật `kyHieuCuaO()`.
+   */
+  const m = /^(.+?)(\d+)$/.exec(phang);
+  if (m === null) return null;
+  const goc = m[1] ?? '';
+  const chay = Object.values(bang).some((v) => v.goc === goc && /^[a-z]$/.test(v.duoi));
+  return chay ? { goc, duoi: m[2] ?? '' } : null;
+}
+
+/** Tên ô cắt quanh ký hiệu ở ngoặc cuối: `truoc` + "(" + gốc + chỉ số dưới + ")". */
+export interface NhanChiSo {
+  truoc: string;
+  goc: string;
+  duoi: string;
+}
+
+/** Cắt tên ô `nhan` nếu ngoặc cuối của nó là một ký hiệu có chỉ số dưới; `null` thì in nhãn trơn. */
+export function tachNhanChiSo(
+  nhan: string,
+  bang: Readonly<Record<string, ChiSoKyHieu>>,
+): NhanChiSo | null {
+  const cuoi = / \(([^()]+)\)$/.exec(nhan);
+  if (cuoi === null) return null;
+  const chiSo = chiSoCuaPhang(cuoi[1] ?? '', bang);
+  if (chiSo === null) return null;
+  return { truoc: nhan.slice(0, cuoi.index + 1), goc: chiSo.goc, duoi: chiSo.duoi };
+}

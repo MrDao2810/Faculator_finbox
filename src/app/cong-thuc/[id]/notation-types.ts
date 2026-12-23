@@ -6,7 +6,7 @@
  * xoá sạch lúc biên dịch.
  */
 
-import type { Bilingual } from '@/application';
+import type { Bilingual, ChiSoKyHieu } from '@/application';
 
 import type { ExpressionSegment } from './expression-segments';
 
@@ -56,6 +56,13 @@ export interface NotationView {
    * `notationForLocale()`; vắng thì bản trên dùng cho cả hai thứ tiếng.
    */
   en?: NotationEnView;
+  /**
+   * Ký hiệu nào của bảng có chỉ số dưới, theo chữ viết liền ('rd' → r, d), cho từng ngôn ngữ (sheet
+   * 197, 23/12/2026). Nhãn ô viết liền ký hiệu ('Chi phí nợ vay (rd)'); lúc vẽ, ô nhập, Bảng biến và
+   * khung "Lấy số liệu ở đâu" tra bảng này để vẽ chỉ số dưới như hình. Vắng (dữ liệu test cũ) thì nhãn
+   * in trơn.
+   */
+  chiSo?: Readonly<Record<'vi' | 'en', Readonly<Record<string, ChiSoKyHieu>>>>;
 }
 
 /** MathML tiếng Anh, cùng hình dạng và thứ tự với các trường tương ứng của `NotationView`. */

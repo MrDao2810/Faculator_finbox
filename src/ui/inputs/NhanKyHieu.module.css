@@ -1,0 +1,10 @@
+/*
+ * Chỉ số dưới của ký hiệu trong tên ô (sheet 197): `r_d` của hình in thành r với d nhỏ phía dưới.
+ * `line-height: 0` để chữ nhỏ không đẩy dòng nhãn cao thêm — nhãn ô số, Bảng biến và khung hướng dẫn
+ * đều có số đo chiều cao đã ghim.
+ */
+.duoi {
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: sub;
+}

@@ -1,21 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFString } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 
 import { defaultInputs, findFormulaModule, runFormula, type ExportDocument } from '@/application';
 import { buildExportDocument } from '@/application/export-document';
 import { quizFor } from '@/application/quiz';
 
-import { canFontToan, chuCuaTaiLieu, vePdf } from './ve-pdf';
+import { canFontToan, chuCuaTaiLieu, nhanTrang, vePdf } from './ve-pdf';
 
 const FONTS = join(process.cwd(), 'public', 'fonts');
 const REGULAR = new Uint8Array(readFileSync(join(FONTS, 'NotoSans-Regular.ttf')));
 const BOLD = new Uint8Array(readFileSync(join(FONTS, 'NotoSans-Bold.ttf')));
 const MATH = new Uint8Array(readFileSync(join(FONTS, 'NotoSansMath-Regular.ttf')));
 
-function taiLieu(id: string): ExportDocument {
+function taiLieu(id: string, locale: 'vi' | 'en' = 'vi'): ExportDocument {
   const mod = findFormulaModule(id);
   if (mod === undefined) throw new Error(id);
   const inputs = defaultInputs(mod.spec);
@@ -24,7 +24,7 @@ function taiLieu(id: string): ExportDocument {
     mod.spec,
     runFormula(mod, inputs, ctx),
     inputs,
-    { includeChart: false, includeDetails: true },
+    { includeChart: false, includeDetails: true, locale },
     { quiz: quizFor(id), ctx },
   );
 }
@@ -34,6 +34,21 @@ async function soTrang(bytes: Uint8Array): Promise<number> {
 }
 
 describe('vePdf — file PDF thật', () => {
+  /* Sheet 193 (14/12/2026): file xuất ở chế độ English vẫn ghi chân trang "Trang 1/5". */
+  it('chân trang và thẻ ngôn ngữ theo ngôn ngữ của file', async () => {
+    expect(nhanTrang(1, 5)).toBe('Trang 1/5');
+    expect(nhanTrang(1, 5, 'en')).toBe('Page 1/5');
+
+    const doc = taiLieu('pe', 'en');
+    expect(doc.locale).toBe('en');
+    expect(taiLieu('pe').locale).toBe('vi');
+    const pdf = await PDFDocument.load(
+      await vePdf(doc, { regular: REGULAR, bold: BOLD, math: MATH }),
+    );
+    const lang = pdf.catalog.lookup(PDFName.of('Lang'), PDFString);
+    expect(lang.decodeText()).toBe('en-US');
+  });
+
   it('dựng được file mở lại được, bắt đầu bằng %PDF', async () => {
     const bytes = await vePdf(taiLieu('pe'), { regular: REGULAR, bold: BOLD, math: MATH });
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');

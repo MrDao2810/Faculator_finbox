@@ -24,6 +24,7 @@ import {
   resetFilteredDelete,
 } from './filtered-change';
 import { cauLoiMien, cauSoAm, coDauTru, dayLenDuoc, khongNhanSoAm } from './mien-nhap';
+import { NhanKyHieu, type BangChiSo } from './NhanKyHieu';
 
 export interface NumberInputProps {
   spec: VariableSpec;
@@ -67,6 +68,8 @@ export interface NumberInputProps {
    * vì con số ngoài miền chưa hề đi lên tới `calc`.
    */
   conditionError?: string;
+  /** Bảng chỉ số dưới của công thức, để nhãn vẽ '(rd)' như hình — xem `NhanKyHieu`. */
+  chiSo?: BangChiSo;
   className?: string;
 }
 
@@ -138,6 +141,7 @@ export function NumberInput({
   compact = false,
   sourceMark,
   conditionError,
+  chiSo,
   className,
 }: NumberInputProps) {
   const [focused, setFocused] = useState(false);
@@ -233,6 +237,9 @@ export function NumberInput({
     <Input
       className={className}
       label={pick(spec.label)}
+      labelContent={
+        chiSo === undefined ? undefined : <NhanKyHieu nhan={pick(spec.label)} bang={chiSo} />
+      }
       hideLabel={hideLabel}
       compact={compact}
       sourceMark={sourceMark}

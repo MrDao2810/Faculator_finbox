@@ -1243,6 +1243,25 @@ describe('WF-06 — mã đang giữ thì không thêm lại được', () => {
       expect(saved[0]?.quantity).toBe(100);
       expect(saved[0]?.lots).toBeUndefined();
     });
+
+    /*
+     * Sheet 192 (14/12/2026): còn một lô thì ba ô tổng hiện lại, và chúng phải mang số của lô CÒN LẠI.
+     * Trước đây chúng giữ tổng lúc mở hộp (200 CP, giá vốn 70.000), nên bấm Lưu là ghi đè lại đúng
+     * con số của lô vừa bỏ.
+     */
+    expect((screen.getByLabelText('Số cổ phiếu nắm giữ') as HTMLInputElement).value).toBe('100');
+    expect((screen.getByLabelText('Giá vốn một cổ phiếu (₫)') as HTMLInputElement).value).toBe(
+      '60.000',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+    await waitFor(() => {
+      const saved = JSON.parse(window.localStorage.getItem(PORTFOLIO_KEY) ?? '[]') as Array<{
+        quantity: number;
+        costPrice: number;
+        buyDate: string;
+      }>;
+      expect(saved[0]).toMatchObject({ quantity: 100, costPrice: 60_000, buyDate: '2026-01-02' });
+    });
   });
 
   /*

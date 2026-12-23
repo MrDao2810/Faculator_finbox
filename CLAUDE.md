@@ -2803,6 +2803,13 @@ keep:
   every rate the user types (`r = {rate} ÷ 100` in 21 templates). The "Đang tính theo các mức sau"
   block right above the strip still prints `0,15 %`. Changing one of the two conventions means
   changing all 61 strips at once, not these 13.
+- **A strip whose picture is a rate ends on the RATIO, then the %** (23/12/2026, sheet 201, owner chose
+  "dải thay số dùng số thập phân"): the 7 formulas declaring `substitutionRatio` (CAGR and six in
+  `performance.ts`) drop the outer `× 100` the picture never drew and print `= 0,1487 = 14,87 %`, the
+  ratio shifted from the printed result by `chuTiLe()` so the two can never disagree. The worked
+  examples' "Áp vào công thức" lines write every rate as a decimal (`0,0015`, not `0,15 ÷ 100`); a Thay
+  số row may still say `0,15%` (`soDuocPhep` in `vi-du/kiem.ts` accepts 100 × a number of the line).
+  The quiz's fill-in lines were NOT changed: their blanks are the answers.
 - **Three gates in `formulas.test.ts` replaced the ban**: a constant key in a template must be in
   `usesConstants`; every `usesConstants` key must be referenced by the template; and with every
   rate of the schedule doubled, the strip must still re-compute to what `calc` returns _and_ differ

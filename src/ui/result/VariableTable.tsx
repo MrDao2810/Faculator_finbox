@@ -5,6 +5,7 @@ import { useId, useState } from 'react';
 import { isLaterRepeatSlot, unitLabel, variablesForLevel } from '@/application';
 import type { FormulaSpec, Level } from '@/application';
 import { useT, usePick } from '@/application/preferences-context';
+import { NhanKyHieu, type BangChiSo } from '@/ui/inputs/NhanKyHieu';
 import { Table } from '@/ui/primitives';
 
 import { ThuGonNut, SO_HANG_HIEN, soHangAn } from './ThuGonNut';
@@ -14,6 +15,8 @@ export interface VariableTableProps {
   formula: FormulaSpec;
   /** Chế độ Cơ bản chỉ liệt kê biến cơ bản, Nâng cao liệt kê tất (FR-09). */
   mode?: Level;
+  /** Bảng chỉ số dưới của công thức, để tên biến vẽ '(rd)' như hình (sheet 197). */
+  chiSo?: BangChiSo;
   className?: string;
 }
 
@@ -39,7 +42,12 @@ export interface VariableTableProps {
  * (số liệu của nó là bảng dòng tiền), và bốn công thức mà mọi biến đều ở mức Nâng cao khi màn đang
  * ở Cơ bản. Khối Số liệu rỗng của `xirr` đã được chặn từ 06/10/2026; bảng này thì bị bỏ sót.
  */
-export function VariableTable({ formula, mode = 'advanced', className }: VariableTableProps) {
+export function VariableTable({
+  formula,
+  mode = 'advanced',
+  chiSo: bangChiSo,
+  className,
+}: VariableTableProps) {
   const t = useT();
   const pick = usePick();
   /*
@@ -79,7 +87,10 @@ export function VariableTable({ formula, mode = 'advanced', className }: Variabl
             {variables.map((variable, chiSo) => (
               <tr key={variable.key} data-an={soAn > 0 && chiSo >= SO_HANG_HIEN ? '' : undefined}>
                 <th scope="row" className="wrap">
-                  {pick(variable.label)}
+                  <NhanKyHieu
+                    nhan={pick(variable.label)}
+                    {...(bangChiSo === undefined ? {} : { bang: bangChiSo })}
+                  />
                 </th>
                 <td>{pick(unitLabel(variable.unit))}</td>
                 <td className="wrap">

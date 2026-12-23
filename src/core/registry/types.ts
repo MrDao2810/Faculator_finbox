@@ -538,6 +538,14 @@ export interface FormulaSpec extends FormulaSummary {
    * tế làm với `PHUONG_TRINH_AN`. Cú pháp như `substitution`.
    */
   substitutionRhs?: string;
+  /**
+   * Dải thay số tính ra TỶ LỆ, còn khối Kết quả in phần trăm (sheet 201, 16/12/2026; chủ dự án chọn
+   * 23/12/2026). Hình của các công thức ra % viết tỷ lệ (`r = (1 + r_{dn}) ÷ (1 + π) − 1`, không
+   * `× 100`), nên dải từng kết thúc bằng `× 100` mà hình không có, và người đọc thấy hai phép tính
+   * khác nhau. Có cờ này thì mẫu viết đúng như hình, không `× 100`, và màn in
+   * "… = 0,0577 = 5,77 %": số thập phân lấy từ chính con số Kết quả dời dấu phẩy, nên hai số luôn khớp.
+   */
+  substitutionRatio?: true;
   /*
    * ── Mộ chí: `derivedSubstitution` (05/10/2026 → 06/10/2026) ──────────────────────────────
    *

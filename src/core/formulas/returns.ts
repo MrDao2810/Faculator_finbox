@@ -336,7 +336,9 @@ export const CAGR: FormulaModule = {
       vi: 'CAGR = (Giá trị cuối ÷ Giá trị đầu)^(1 ÷ Số năm) − 1',
       en: 'CAGR = (Ending value ÷ Starting value)^(1 ÷ Number of years) − 1',
     },
-    substitution: '(({end} ÷ {start})^(1 ÷ {years}) − 1) × 100',
+    substitution: '({end} ÷ {start})^(1 ÷ {years}) − 1',
+    // Hình viết tỷ lệ, không × 100: dải ra tỷ lệ, màn in thêm phần trăm (sheet 201).
+    substitutionRatio: true,
     symbols: [
       {
         latex: 'CAGR',

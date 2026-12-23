@@ -16,6 +16,7 @@ import {
 } from '@/application';
 import { usePick, usePreferences, useT } from '@/application/preferences-context';
 import { GuideMuc, khoiDangXem } from '@/ui/guide/GuideBody';
+import { KyHieuPhang } from '@/ui/inputs/NhanKyHieu';
 
 import { HowToPanel } from './HowToPanel';
 import type { NotationView } from './notation-types';
@@ -274,6 +275,7 @@ export function GuideHintPanel({
   }, [state, onClose, chuThich, panelRef]);
 
   /** Tên ô ở mục "Lấy số liệu ở đâu": phần ký hiệu là nút mở khung chú thích, phần còn lại chữ trơn. */
+  const chiSoNhan = notation.chiSo?.[locale];
   const nhanO = (o: ONhapHuongDan): ReactNode => {
     const hang = hangCua.get(o.key) ?? -1;
     const nhan = diemCham[hang] ?? null;
@@ -296,7 +298,11 @@ export function GuideHintPanel({
             aria-expanded={mo}
             {...(mo ? { 'aria-controls': idChuThich } : {})}
           >
-            {khuc.kyHieu}
+            {/* Chỉ số dưới vẽ như hình (sheet 197): '(rd)' thành r với d nhỏ. */}
+            <KyHieuPhang
+              chu={khuc.kyHieu}
+              {...(chiSoNhan === undefined ? {} : { bang: chiSoNhan })}
+            />
           </button>
           {khuc.sau}
         </span>

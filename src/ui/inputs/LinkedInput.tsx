@@ -6,6 +6,7 @@ import { useT, usePick } from '@/application/preferences-context';
 import { Button } from '@/ui/primitives';
 
 import { InlineWarning } from '../result/InlineWarning';
+import type { BangChiSo } from './NhanKyHieu';
 import { NumberInput } from './NumberInput';
 import styles from './LinkedInput.module.css';
 
@@ -20,6 +21,8 @@ export interface LinkedInputProps {
   mode?: Level;
   /** Câu điều kiện của công thức mà ô đang vi phạm — xem `NumberInputProps.conditionError`. */
   conditionError?: string;
+  /** Bảng chỉ số dưới của công thức — xem `NumberInputProps.chiSo`. */
+  chiSo?: BangChiSo;
   className?: string;
 }
 
@@ -42,6 +45,7 @@ export function LinkedInput({
   onOverrideChange,
   mode = 'advanced',
   conditionError,
+  chiSo,
   className,
 }: LinkedInputProps) {
   const t = useT();
@@ -76,6 +80,7 @@ export function LinkedInput({
           onOverrideChange(value);
         }}
         conditionError={conditionError}
+        chiSo={chiSo}
       />
 
       <div className={styles.footer}>

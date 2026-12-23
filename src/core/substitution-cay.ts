@@ -97,6 +97,8 @@ export interface ThaySoCay {
    * phép tính ra kết quả.
    */
   vePhai?: { cay: Nut; khoa: ReadonlyArray<string> };
+  /** Dải ra TỶ LỆ, kết quả là phần trăm của nó — xem `FormulaSpec.substitutionRatio`. */
+  tiLe?: true;
   /**
    * Mẫu riêng theo giá trị của một ô lựa chọn (`spec.substitutionCases`) — vắng giá trị nào thì dùng
    * `cay`/`khoa` mặc định.
@@ -124,6 +126,29 @@ export interface DongThaySo {
   dau: '=' | '≈';
   /** Con số sau dấu — kết quả của `calc`, hay vế phải của phương trình. Màn tự định dạng. */
   vePhai: number;
+  /**
+   * Dải ra tỷ lệ còn `vePhai` là phần trăm (`ThaySoCay.tiLe`): màn in "= <tỷ lệ> = <vePhai> %", tỷ lệ
+   * lấy bằng `chuTiLe()` từ chính chuỗi `vePhai` đã định dạng.
+   */
+  tiLe?: true;
+}
+
+/**
+ * Chuỗi phần trăm đã định dạng kiểu Việt ('14,87', '2.129,58', '−19,87') dời dấu phẩy hai chỗ sang trái
+ * thành tỷ lệ ('0,1487', '21,2958', '−0,1987'). Làm trên CHUỖI chứ không chia số rồi định dạng lại, để tỷ
+ * lệ in ra đúng từng chữ số của con số Kết quả đứng cạnh nó.
+ */
+export function chuTiLe(phanTram: string): string {
+  const m = /^([−-]?)([\d.]+)(?:,(\d+))?$/.exec(phanTram.trim());
+  if (m === null) return phanTram;
+  const dau = m[1] ?? '';
+  const nguyen = (m[2] ?? '').replace(/\./g, '');
+  const le = m[3] ?? '';
+  const chu = nguyen.padStart(3, '0');
+  const phanNguyen = chu.slice(0, -2).replace(/^0+(?=\d)/, '');
+  const phanLe = (chu.slice(-2) + le).replace(/0+$/, '');
+  const nhom = phanNguyen.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${dau}${nhom}${phanLe === '' ? '' : `,${phanLe}`}`;
 }
 
 /**
@@ -284,9 +309,15 @@ export function datSoThaySo(
       continue;
     }
 
-    if (ketQua === undefined) return { cay, dau: '=', vePhai: tinhCay(cay) ?? Number.NaN };
+    const tiLe = hinh.tiLe === true ? ({ tiLe: true } as const) : {};
+    const heSo = hinh.tiLe === true ? 100 : 1;
+    if (ketQua === undefined) {
+      return { cay, dau: '=', vePhai: (tinhCay(cay) ?? Number.NaN) * heSo, ...tiLe };
+    }
     const lai = tinhCay(cay);
-    if (lai !== null && cungChu(lai, ketQua)) return { cay, dau: '=', vePhai: ketQua };
+    if (lai !== null && cungChu(lai * heSo, ketQua)) {
+      return { cay, dau: '=', vePhai: ketQua, ...tiLe };
+    }
   }
 
   return null;

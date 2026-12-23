@@ -14,6 +14,7 @@ import {
   FORMULA_VISIT_KEY,
   INPUT_DRAFT_KEY,
   NO_VALUE,
+  PORTFOLIO_KEY,
   SAMPLE_DATA,
   ACTIVE_TICKER_KEY,
   PRESET_CONTRACT_VERSION,
@@ -2976,6 +2977,46 @@ describe('WF-03 — lưu phép tính vào danh mục', () => {
     ).not.toBeNull();
   });
 
+  /*
+   * Sheet 196 (15/12/2026, chủ dự án chọn hướng 23/12/2026): mở công thức từ Danh mục (`?ma=`) cho một
+   * mã đang nắm giữ thì Khối lượng và Giá mua là số của dòng ấy, không phải số mặc định của ví dụ, và
+   * hai ô ấy không bị khoá "dữ liệu mẫu".
+   */
+  it('mở từ Danh mục một mã đang giữ: Khối lượng và Giá mua là số của Danh mục', async () => {
+    window.localStorage.setItem(
+      PORTFOLIO_KEY,
+      JSON.stringify([{ code: 'FPT', quantity: 2_500, costPrice: 81_000, buyDate: '2026-01-02' }]),
+    );
+    feed.snapshots.mockResolvedValue(new Map([['FPT', FPT_SNAPSHOT]]));
+    window.history.replaceState({}, '', '/cong-thuc/loi-nhuan-rong/?ma=FPT');
+
+    render(<Man spec={specOf('loi-nhuan-rong')} />);
+
+    await waitFor(() => {
+      expect((oNhap(/Khối lượng/) as HTMLInputElement).value).toBe('2.500');
+    });
+    expect((oNhap(/Giá mua/) as HTMLInputElement).value).toBe('81.000');
+    expect((oNhap(/Khối lượng/) as HTMLInputElement).disabled).toBe(false);
+    expect((oNhap(/Giá mua/) as HTMLInputElement).disabled).toBe(false);
+    expect((oNhap(/Thời gian nắm giữ/) as HTMLInputElement).disabled).toBe(false);
+  });
+
+  /*
+   * Sheet 197 (16/12/2026; chủ dự án chọn phạm vi 23/12/2026): hình vẽ `r_d`, nhãn ô từng ghi "(rd)".
+   * Nay ô nhập và Bảng biến vẽ d thành chỉ số dưới; tên truy cập vẫn đọc "(rd)".
+   */
+  it('nhãn ô và Bảng biến vẽ chỉ số dưới của ký hiệu như hình', () => {
+    render(<Man spec={specOf('wacc')} />);
+
+    const o = oNhap(/Chi phí nợ vay \(rd\)/);
+    const nhan = document.querySelector(`label[for="${o.id}"]`);
+    expect(nhan?.querySelector('sub')?.textContent).toBe('d');
+    expect(nhan?.textContent).toBe('Chi phí nợ vay (rd)');
+
+    const hang = screen.getByRole('rowheader', { name: 'Chi phí nợ vay (rd)' });
+    expect(hang.querySelector('sub')?.textContent).toBe('d');
+  });
+
   it('mẫu điền TRỌN thì vẫn nạp như cũ, không có câu báo nào', async () => {
     render(<Man spec={specOf('pe')} />);
 
@@ -3032,6 +3073,28 @@ describe('WF-03 — lưu phép tính vào danh mục', () => {
 
     // Và KHÔNG phải câu "không dùng số liệu của mã" — mã có cấp được số, chỉ là chưa đủ.
     expect(screen.queryByText(new RegExp(t('detail.presetNoData')))).toBeNull();
+  });
+
+  /*
+   * Sheet 195 (14/12/2026, chủ dự án chọn hướng 23/12/2026): công thức chuỗi giá. Mã chỉ cấp chuỗi;
+   * "Số phiên gộp" là tham số người dùng chọn. Trước đây hạ nó xuống 5 rồi chọn mã thì ô quay về 20,
+   * bị khoá "dữ liệu mẫu", và màn báo không đủ phiên (mã Finbox chỉ có mười phiên).
+   */
+  it('công thức chuỗi giá: nạp mã giữ nguyên ô tham số và không khoá', async () => {
+    render(<Man spec={specOf('vwap')} />);
+    const o = oNhap(/Số phiên gộp/) as HTMLInputElement;
+    await userEvent.clear(o);
+    await userEvent.type(o, '5');
+    await userEvent.tab();
+
+    await napMa();
+
+    const sau = oNhap(/Số phiên gộp/) as HTMLInputElement;
+    expect(sau.value).toBe('5');
+    expect(sau.disabled).toBe(false);
+    const khoiSoLieu = screen.getByRole('region', { name: t('detail.inputs') });
+    // Đúng nguyên chữ của dòng phụ, không bắt nhầm nút "Sử dụng dữ liệu mẫu" cùng khối.
+    expect(within(khoiSoLieu).queryByText(t('input.sampleData'))).toBeNull();
   });
 
   /*
@@ -4560,6 +4623,29 @@ describe('WF-03 — giữ chuỗi đã thay tại chỗ khi rời màn rồi qua
   });
 
   /*
+   * Sheet 202 (17/12/2026): chưa từng bấm "Sử dụng dữ liệu mẫu", chọn mã ở Bảng dữ liệu rồi "Sử dụng"
+   * thì chuỗi lên biểu đồ mà dòng "Đã nạp số phiên giá: …" không hiện. Không có bản ghi chuỗi ví dụ
+   * nào trong kho phiên, nên chỉ có lối đọc thẳng bảng chạy, và lối ấy quên đặt số phiên.
+   */
+  it('lần đầu dùng bảng dữ liệu (chưa nạp ví dụ) vẫn hiện "Đã nạp số phiên giá"', () => {
+    window.localStorage.setItem(
+      PRICE_SERIES_KEY,
+      serializeStoredSeries({
+        code: 'FPT',
+        rows: [
+          { date: '2026-01-02', open: 1, high: 2, low: 1, close: 70_000, volume: 10 },
+          { date: '2026-01-03', open: 1, high: 2, low: 1, close: 71_000, volume: 10 },
+          { date: '2026-01-04', open: 1, high: 2, low: 1, close: 72_000, volume: 10 },
+        ],
+      }),
+    );
+    window.sessionStorage.setItem(SERIES_USE_KEY, 'sma-n-phien');
+
+    render(<Man spec={specOf('sma-n-phien')} />);
+    expect(screen.getByText(`${t('detail.seriesLoaded')} 3`)).not.toBeNull();
+  });
+
+  /*
    * 26/11/2026, chủ dự án: nạp mã ở màn chuỗi OHLC nhưng không bấm "Sử dụng" mà quay lại công thức, dữ
    * liệu vừa nạp vẫn bị áp vào công thức. Không có dấu "Sử dụng" thì bảng bị từ chối.
    */
@@ -4924,6 +5010,19 @@ describe('WF-03 — dòng thay số vẽ thành hình, không in chữ trơn', (
     /* Trình đọc màn hình vẫn nghe được cả phép tính, kèm ngoặc của mẫu số. */
     const hinh = dai?.querySelector('[role="math"]');
     expect(hinh?.getAttribute('aria-label')).toContain('÷ ((1 + ');
+  });
+
+  /*
+   * Sheet 201 (23/12/2026): hình viết `r = (…)^{1/t} − 1`, một TỶ LỆ, nên dải ra tỷ lệ rồi mới tới
+   * con số %, không còn "× 100" mà hình không vẽ.
+   */
+  it('công thức trả %: dải ra số thập phân như hình rồi mới tới %', () => {
+    render(<Man spec={specOf('cagr')} />);
+    const ra = document.querySelector('[class*="substitutionRa"]')?.textContent ?? '';
+    expect(ra).toMatch(/^= 0,\d+ = \d+(,\d+)? %$/);
+    const dai = document.querySelector('[class*="substitution"]');
+    expect(dai?.textContent).not.toContain('× 100');
+    expect(dai?.textContent).not.toContain('÷ 100');
   });
 });
 

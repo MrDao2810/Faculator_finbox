@@ -93,5 +93,6 @@ export function substitutionShape(spec: FormulaSpec): ThaySoCay | null {
     ...(lap.length > 0 ? { lap } : {}),
     ...(vePhai === undefined ? {} : { vePhai }),
     ...(theoLuaChon === undefined ? {} : { theoLuaChon }),
+    ...(spec.substitutionRatio === true ? { tiLe: true as const } : {}),
   };
 }

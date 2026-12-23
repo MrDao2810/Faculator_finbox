@@ -592,23 +592,40 @@ describe('WF-03 — chín khối đúng thứ tự wireframe', () => {
       return { user, spec, khung, the };
     }
 
-    it('rê chuột vào "(TSNH)" thì mở khung nghĩa của dòng ấy, rời ra thì tắt; thẻ Công thức không sáng', async () => {
-      const { khung, the, spec } = await moKhung('ncav-tren-co-phieu');
-      const nut = within(khung).getByRole('button', { name: '(TSNH)' });
+    /*
+     * Sheet 177 (23/12/2026): QA chụp "Số tiền vay (P)" bật "P: số tiền vay ban đầu, ₫" — khung chỉ
+     * nhắc lại tên ô và che dòng hướng dẫn. Chủ dự án chọn: ký hiệu không có bước tính hay liên kết
+     * thì in thường trong khung này (đảo quyết định 04/11/2026 và phần '(TSNH)', '(N)' của 28/10).
+     */
+    it.each([
+      ['tra-gop-goc-deu', 'Số tiền vay (P)'],
+      ['ncav-tren-co-phieu', 'Tài sản ngắn hạn (TSNH)'],
+      ['ncav-tren-co-phieu', 'Số cổ phiếu lưu hành (N)'],
+      ['cagr', 'Giá trị cuối kỳ (Vcuoi)'],
+    ])('%s: "%s" không có bước tính nên in thường, không nút, không khung', async (id, ten) => {
+      const { khung } = await moKhung(id);
+      const dt = [...khung.querySelectorAll('dt')].find((d) => d.textContent === ten);
+      expect(dt).toBeDefined();
+      expect(dt?.querySelector('button')).toBeNull();
+      expect(within(khung).queryByRole('group')).toBeNull();
+    });
+
+    it('rê chuột vào "(V)" thì mở khung cách tính của dòng ấy, rời ra thì tắt; thẻ Công thức không sáng', async () => {
+      const { khung, the, spec } = await moKhung('bien-an-toan');
+      const nut = within(khung).getByRole('button', { name: '(V)' });
       // Nút là đúng phần ký hiệu; phần còn lại của tên ô là chữ trơn.
-      expect(nut.closest('dt')?.textContent).toBe('Tài sản ngắn hạn (TSNH)');
-      // Ô không ứng với dòng nào của bảng ký hiệu thì không có nút.
-      const tongNo = [...khung.querySelectorAll('dt')].find(
-        (dt) => dt.textContent === 'Tổng nợ phải trả',
+      expect(nut.closest('dt')?.textContent).toBe('Giá trị nội tại ước tính (V)');
+      // Ký hiệu không có bước tính (P) ở cùng khung thì không có nút.
+      const giaThi = [...khung.querySelectorAll('dt')].find((dt) =>
+        dt.textContent?.endsWith('(P)'),
       );
-      expect(tongNo?.querySelector('button')).toBeNull();
+      expect(giaThi?.querySelector('button')).toBeNull();
 
       reChuot('pointerover', nut);
       const chuThich = await within(khung).findByRole('group');
-      const tsnh = spec.symbols?.find((s) => s.latex === '\\text{TSNH}');
-      expect(chuThich.textContent).toContain(tsnh?.meaning.vi ?? '∅');
-      // Số nhập thẳng: khung chỉ có "ký hiệu: nghĩa", như khung của chính dòng ấy ở thẻ.
-      expect(chuThich.hasAttribute('data-title-only')).toBe(true);
+      const v = spec.symbols?.find((s) => s.latex === 'V');
+      expect(chuThich.textContent).toContain(v?.meaning.vi ?? '∅');
+      expect(chuThich.hasAttribute('data-title-only')).toBe(false);
       expect(nut.getAttribute('aria-expanded')).toBe('true');
       expect(nut.getAttribute('aria-controls')).toBe(chuThich.id);
       // Không còn tô ở thẻ Công thức — "chứ không phải sáng phần trước".
@@ -621,12 +638,12 @@ describe('WF-03 — chín khối đúng thứ tự wireframe', () => {
       expect(nut.getAttribute('aria-expanded')).toBe('false');
     });
 
-    it('chạm "(N)" thì khung chú thích được ghim; Esc đóng nó trước, lần Esc sau mới đóng khung "?"', async () => {
-      const { user, khung } = await moKhung('ncav-tren-co-phieu');
-      const nut = within(khung).getByRole('button', { name: '(N)' });
+    it('chạm "(V)" thì khung chú thích được ghim; Esc đóng nó trước, lần Esc sau mới đóng khung "?"', async () => {
+      const { user, khung } = await moKhung('bien-an-toan');
+      const nut = within(khung).getByRole('button', { name: '(V)' });
 
       await user.click(nut);
-      expect(within(khung).getByRole('group').textContent).toContain('số cổ phiếu lưu hành');
+      expect(within(khung).getByRole('group')).not.toBeNull();
 
       await user.keyboard('{Escape}');
       expect(within(khung).queryByRole('group')).toBeNull();
@@ -677,30 +694,30 @@ describe('WF-03 — chín khối đúng thứ tự wireframe', () => {
       });
     }
 
-    async function moKhungBieuDo() {
+    async function moKhungBieuDo(id: string) {
       const user = userEvent.setup();
-      const spec = specOf('pe');
-      render(<Man spec={spec} bai={baiHuongDanFor('pe', AS_OF)} />);
+      const spec = specOf(id);
+      render(<Man spec={spec} bai={baiHuongDanFor(id, AS_OF)} />);
       await screen.findByRole('figure');
       await user.click(screen.getByRole('link', { name: /Hướng dẫn: đọc biểu đồ/ }));
       const khung = await screen.findByRole('dialog');
       return { user, spec, khung };
     }
 
-    it('tên hình "P/E theo Giá thị trường (P)": ký hiệu (P) vẫn nằm TRONG câu, mở đúng khung chú thích của P', async () => {
-      const { khung, spec } = await moKhungBieuDo();
+    it('tên hình "Biên an toàn theo Giá trị nội tại ước tính (V)": ký hiệu (V) vẫn nằm TRONG câu, mở đúng khung chú thích của V', async () => {
+      const { khung, spec } = await moKhungBieuDo('bien-an-toan');
       const tieuDe = within(khung).getByRole('heading', { level: 3 });
       // Câu vẫn một khối — không tách thành nhiều con rời ở gốc, đúng lỗi vừa bắt (xem docblock).
       expect(tieuDe.children).toHaveLength(1);
-      expect(tieuDe.textContent).toBe('P/E theo Giá thị trường (P)');
-      const nut = within(tieuDe).getByRole('button', { name: '(P)' });
+      expect(tieuDe.textContent).toBe('Biên an toàn theo Giá trị nội tại ước tính (V)');
+      const nut = within(tieuDe).getByRole('button', { name: '(V)' });
 
       reChuot('pointerover', nut);
       const chuThich = await within(khung).findByRole('group');
-      const p = spec.symbols?.find((s) => s.latex === 'P');
-      expect(chuThich.textContent).toContain(p?.meaning.vi ?? '∅');
-      // P là ô nhập thẳng, không có bước tính — khung chỉ có "ký hiệu: nghĩa", như ở mục kia.
-      expect(chuThich.hasAttribute('data-title-only')).toBe(true);
+      const v = spec.symbols?.find((s) => s.latex === 'V');
+      expect(chuThich.textContent).toContain(v?.meaning.vi ?? '∅');
+      // V nhận số từ Gordon: khung có bước tính, không chỉ "ký hiệu: nghĩa".
+      expect(chuThich.hasAttribute('data-title-only')).toBe(false);
       expect(nut.getAttribute('aria-expanded')).toBe('true');
 
       reChuot('pointerout', nut, khung);
@@ -709,22 +726,28 @@ describe('WF-03 — chín khối đúng thứ tự wireframe', () => {
       });
     });
 
-    it('đoạn chữ "Đường chạy … theo ô Giá thị trường (P) …": ký hiệu giữa câu cũng mở được, câu không tách dòng', async () => {
-      const { user, khung } = await moKhungBieuDo();
-      const doan = within(khung).getByText(/Đường chạy từ trái sang phải/);
-      expect(doan.children).toHaveLength(1);
-      expect(doan.textContent).toBe(
-        'Đường chạy từ trái sang phải theo ô Giá thị trường (P), từ một nửa đến gấp rưỡi mức giá bạn đang nhập; vạch đứt dọc có chấm tròn là đúng mức bạn nhập. Đây là phép thử nếu giá đổi thì P/E ra bao nhiêu, không phải diễn biến thị trường. Đường đi lên đều: EPS giữ nguyên, giá càng cao thì P/E càng cao, tức cổ phiếu càng đắt so với lợi nhuận nó làm ra.',
-      );
-
-      const nut = within(doan).getByRole('button', { name: '(P)' });
-      await user.click(nut);
-      expect(within(khung).getByRole('group').textContent).toContain('giá thị trường của một');
-
-      // Nút của tên hình và nút của đoạn chữ là hai điểm chạm riêng, không chung một hàng.
+    it('ký hiệu (V) giữa đoạn chữ cũng mở được, câu không tách dòng; mỗi lần xuất hiện một điểm chạm riêng', async () => {
+      const { user, khung } = await moKhungBieuDo('bien-an-toan');
       const tieuDe = within(khung).getByRole('heading', { level: 3 });
-      const nutTieuDe = within(tieuDe).getByRole('button', { name: '(P)' });
+      const nutTieuDe = within(tieuDe).getByRole('button', { name: '(V)' });
+      const nut = within(khung)
+        .getAllByRole('button', { name: '(V)' })
+        .find((n) => !tieuDe.contains(n));
+      if (nut === undefined) throw new Error('đoạn chữ không nhắc (V)');
+      // Câu vẫn một khối: chỉ một `<span>` bọc các khúc quanh nút.
+      expect(nut.parentElement?.parentElement?.children).toHaveLength(1);
+
+      await user.click(nut);
+      expect(within(khung).getByRole('group')).not.toBeNull();
       expect(nutTieuDe.getAttribute('data-sym')).not.toBe(nut.getAttribute('data-sym'));
+    });
+
+    /* Sheet 177: P của P/E là ô nhập thẳng, khung của nó chỉ nhắc lại tên ô — in thường. */
+    it('tên hình "P/E theo Giá thị trường (P)": (P) không có bước tính nên in thường, không nút', async () => {
+      const { khung } = await moKhungBieuDo('pe');
+      const tieuDe = within(khung).getByRole('heading', { level: 3 });
+      expect(tieuDe.textContent).toBe('P/E theo Giá thị trường (P)');
+      expect(within(khung).queryByRole('button', { name: '(P)' })).toBeNull();
     });
   });
 

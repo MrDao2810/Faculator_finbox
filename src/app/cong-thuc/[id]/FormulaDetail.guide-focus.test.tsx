@@ -61,15 +61,16 @@ function Man({ spec, bai }: { spec: FormulaSpec; bai?: BaiHuongDan }) {
 
 it('Esc lần hai đóng khung "?" khi tiêu điểm đang ở nút ký hiệu bên trong: tiêu điểm về nút "?"', async () => {
   const user = userEvent.setup();
-  const spec = FORMULAS.find((f) => f.id === 'ncav-tren-co-phieu')!;
+  // Ký hiệu có bước tính: từ 23/12/2026 chỉ loại này là nút trong khung (sheet 177).
+  const spec = FORMULAS.find((f) => f.id === 'bien-an-toan')!;
   render(<Man spec={spec} bai={baiHuongDanFor(spec.id, AS_OF)} />);
 
   const nutHoi = screen.getByRole('link', { name: /Hướng dẫn: lấy số liệu ở đâu/ });
   await user.click(nutHoi);
   const khung = await screen.findByRole('dialog');
-  await user.click(within(khung).getByRole('button', { name: '(N)' }));
+  await user.click(within(khung).getByRole('button', { name: '(V)' }));
 
-  await user.keyboard('{Escape}'); // đóng khung chú thích, tiêu điểm về nút "(N)"
+  await user.keyboard('{Escape}'); // đóng khung chú thích, tiêu điểm về nút "(V)"
   expect(screen.queryByRole('dialog')).not.toBeNull();
   await user.keyboard('{Escape}'); // đóng khung "?"
   expect(screen.queryByRole('dialog')).toBeNull();

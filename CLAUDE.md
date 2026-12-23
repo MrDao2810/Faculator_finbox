@@ -2279,8 +2279,13 @@ same rows, the 483 pinned). Things that are easy to break:
   `HowToPanel`. `nhanCoKyHieu()` (`src/core/o-ky-hieu.ts`) cuts the name around the symbol — '(TSNH)' at the end,
   'EPS' at the start of 'EPS — …', the whole name when the picture writes it in words (`\text{Vốn chủ sở hữu}`) —
   with `kyHieuCuaO()`'s mapping: 215 of 269 fields, the rest print plain ("Tổng nợ phải trả" has no row of its
-  own). The English name carries the same symbol, and a sweep in `o-ky-hieu.test.ts` holds both languages. Four
-  things are easy to break:
+  own). The English name carries the same symbol, and a sweep in `o-ky-hieu.test.ts` holds both languages.
+  **Since 23/12/2026 only a symbol whose panel says something MORE is a button** (sheet 177, QA: "Số tiền vay (P)"
+  opened "P: số tiền vay ban đầu, ₫", repeating the field name and covering the guide line under it). `coNoiDungRieng`
+  in `GuideHintPanel.tsx`: at least one step or a link to the source formula; 27 of 217 symbols qualify, the other 190
+  print plain (subscript still drawn), in field names and in the "Đọc biểu đồ" sentences alike. The owner chose this
+  knowing it reverses the 04/11/2026 "keep the popup" call on CAPM's '(rf)' and the 28/10 '(TSNH)'/'(N)'; the formula
+  card and the example/quiz pictures were NOT changed ("chỉ popup"). Four things are easy to break:
   - **The panel is `position: fixed` (`HowToPanel coDinh`, `usePanelPlacement(…, coDinh)`)**: the popover scrolls
     (`overflow-y: auto`), and an `absolute` panel inside it is clipped at its edge. Measured in Chrome: `V`'s panel
     on `bien-an-toan` runs 53px below the popover and is on top there. `fixed` escapes the clip only while no

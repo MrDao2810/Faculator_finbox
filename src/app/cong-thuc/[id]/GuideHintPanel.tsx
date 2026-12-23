@@ -113,13 +113,17 @@ export interface GuideHintPanelProps {
  * nay phần ký hiệu của tên ô là một nút, rê vào (hay chạm, Enter) thì mở ĐÚNG khung chú thích của
  * thẻ — "ký hiệu: nghĩa", các bước tính và liên kết sang công thức nguồn nếu dòng ấy có.
  *
- * MỌI ký hiệu vẫn là nút ở đây, kể cả không có bước tính — khác thẻ Công thức và `QuizFormulaPicture`,
- * nơi luật bị ĐẢO lại ngày 04/11/2026 (xem docblock của `FormulaNotationCard.tsx`: khung của dòng
- * không có bước tính CHÉP lại đúng dòng bảng ký hiệu đã in sẵn cạnh nó nên bị gọi là thừa). Cùng ngày
- * chủ dự án xem khung "Lấy số liệu ở đâu" của CAPM và yêu cầu GIỮ popup chú thích ở riêng chỗ này:
- * _"phần hướng dẫn sử dụng thì cần giữ lại cái popup chú thích đó"_ — ở đây "(rf)" không đứng cạnh
- * nghĩa của nó như một dòng bảng, mà đứng giữa câu hướng dẫn tìm số liệu, nên bấm vào vẫn còn tác
- * dụng. Đừng đồng bộ chỗ này theo thẻ Công thức khi không có yêu cầu mới.
+ * ── Chỉ ký hiệu có nội dung riêng mới là nút (23/12/2026, sheet 177) ────────────────────────────
+ *
+ * Từ 04/11/2026 tới 23/12/2026 MỌI ký hiệu ở đây là nút, kể cả không có bước tính (chủ dự án xem
+ * khung của CAPM: _"phần hướng dẫn sử dụng thì cần giữ lại cái popup chú thích đó"_ cho '(rf)'). QA
+ * trả lại sheet 177 ("phần giải thích các biến khi hover vào đang bị lặp lại nội dung") với ba ảnh
+ * đúng chỗ này: "Số tiền vay (P)" bật "P: số tiền vay ban đầu, ₫", "Giá trị cuối kỳ (Vcuoi)" bật
+ * "Vcuoi: giá trị cuối kỳ, ₫" — khung nhắc lại tên ô vừa đọc và che dòng hướng dẫn bên dưới. Đo:
+ * 190 trên 217 ký hiệu tên ô là loại ấy. Chủ dự án chọn bỏ, đã được báo là đảo quyết định 04/11
+ * (rf của CAPM thôi có khung): ký hiệu chỉ là nút khi khung có ít nhất một bước tính hay một liên
+ * kết sang công thức nguồn (`coNoiDungRieng`), còn lại in thường, vẫn vẽ chỉ số dưới. Thẻ Công thức
+ * và hình của Ví dụ / Bài tập KHÔNG đổi theo — chủ dự án chọn "chỉ popup".
  *
  * Dùng lại chứ không chép, cùng nếp `QuizFormulaPicture`: `useHowToPanel` (rê mở sau một nhịp, rời
  * thì tắt, bấm/chạm thì ghim, Esc và chạm ra ngoài thì đóng), `usePanelPlacement` và `HowToPanel`.
@@ -159,6 +163,19 @@ export function GuideHintPanel({
     () => new Map(notation.howTo.map((howTo) => [howTo.sym, howTo])),
     [notation.howTo],
   );
+  /*
+   * Ký hiệu có gì để nói THÊM ngoài tên ô không: ít nhất một bước tính, hay một liên kết sang công
+   * thức nguồn. Không có thì khung chú thích chỉ còn "P: số tiền vay ban đầu, ₫" ngay dưới tên ô
+   * "Số tiền vay (P)" — nhắc lại đúng chữ vừa đọc và che dòng hướng dẫn bên dưới (sheet 177, QA chụp
+   * ở Trả góp gốc đều, Biên an toàn, CAGR). Ký hiệu ấy in thường, không là nút. Xem docblock trên.
+   */
+  const coNoiDungRieng = useCallback(
+    (sym: number) => {
+      const howTo = howToBySym.get(sym);
+      return howTo !== undefined && (howTo.steps.length > 0 || howTo.formula !== undefined);
+    },
+    [howToBySym],
+  );
 
   /*
    * Ký hiệu trong câu của mục "Đọc biểu đồ" — tiêu đề hình ('CAPM theo Hệ số beta (β)') và đoạn chữ
@@ -179,8 +196,11 @@ export function GuideHintPanel({
      hai mục không bao giờ cùng mở, nhưng tách hẳn vùng số để không hàng nào mang hai nghĩa. */
   const hangHinhDau = (oNhap ?? []).length;
   const coDiemCham = useCallback(
-    (hang: number) => (hang >= hangHinhDau ? nhanHinh !== null : (diemCham[hang] ?? null) !== null),
-    [diemCham, hangHinhDau, nhanHinh],
+    (hang: number) => {
+      const nhan = hang >= hangHinhDau ? nhanHinh : (diemCham[hang] ?? null);
+      return nhan !== null && coNoiDungRieng(nhan.sym);
+    },
+    [diemCham, hangHinhDau, nhanHinh, coNoiDungRieng],
   );
 
   const {
@@ -284,6 +304,19 @@ export function GuideHintPanel({
 
     // Cùng luật chọn ngôn ngữ của `pick()`: tên tiếng Anh rỗng thì in tiếng Việt.
     const khuc = locale === 'en' && o.nhan.en.trim() !== '' ? nhan.en : nhan.vi;
+    /* Chỉ số dưới vẽ như hình (sheet 197): '(rd)' thành r với d nhỏ. */
+    const kyHieu = (
+      <KyHieuPhang chu={khuc.kyHieu} {...(chiSoNhan === undefined ? {} : { bang: chiSoNhan })} />
+    );
+    if (!coNoiDungRieng(nhan.sym)) {
+      return (
+        <span>
+          {khuc.truoc}
+          {kyHieu}
+          {khuc.sau}
+        </span>
+      );
+    }
     const mo = chuThich?.sym === hang;
     const idChuThich = `${id}-ky-hieu-${String(hang)}`;
     return (
@@ -298,19 +331,15 @@ export function GuideHintPanel({
             aria-expanded={mo}
             {...(mo ? { 'aria-controls': idChuThich } : {})}
           >
-            {/* Chỉ số dưới vẽ như hình (sheet 197): '(rd)' thành r với d nhỏ. */}
-            <KyHieuPhang
-              chu={khuc.kyHieu}
-              {...(chiSoNhan === undefined ? {} : { bang: chiSoNhan })}
-            />
+            {kyHieu}
           </button>
           {khuc.sau}
         </span>
         {mo && (
           <HowToPanel
             id={idChuThich}
-            // Dòng không có bước tính: khung chỉ có "ký hiệu: nghĩa" — giữ nguyên ở đây, xem docblock.
             howTo={howToBySym.get(nhan.sym) ?? { sym: nhan.sym, kind: 'defined', steps: [] }}
+            // `?? …` chỉ để thoả kiểu: tới đây `coNoiDungRieng` đã bảo đảm dòng có bước hay liên kết.
             symbolHtml={notation.symbolsHtml[nhan.sym] ?? ''}
             meaning={pick(symbol.meaning)}
             placement={choChuThich}
@@ -341,7 +370,9 @@ export function GuideHintPanel({
    */
   const inChuHinh = (chu: Bilingual): ReactNode => {
     const symbol = nhanHinh === null ? undefined : spec.symbols?.[nhanHinh.sym];
-    if (nhanHinh === null || symbol === undefined) return pick(chu);
+    if (nhanHinh === null || symbol === undefined || !coNoiDungRieng(nhanHinh.sym)) {
+      return pick(chu);
+    }
 
     const laEn = locale === 'en' && chu.en.trim() !== '';
     const text = laEn ? chu.en : chu.vi;

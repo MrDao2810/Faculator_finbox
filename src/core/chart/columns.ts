@@ -9,6 +9,7 @@
  */
 
 import type { CalcContext, CalcInputs, ColumnData, FormulaModule } from '../calc/types';
+import { tranCuaDonVi } from '../tran-ket-qua';
 import type { CalcOutput } from '../types';
 import type { SweepOption } from './types';
 
@@ -49,9 +50,11 @@ export function columnData(
  * - `it-ky`: ít hơn hai kỳ ra số (kể cả `build` trả `null` hay ném);
  * - `am`: hình nhiều chuỗi chồng lên nhau mà có phần âm;
  * - `toan-khong`: mọi số đều bằng 0;
+ * - `qua-lon`: một cột (cộng cả các khúc), một vạch hay một đường vượt ngưỡng trần của đơn vị hình
+ *   (`tran-ket-qua.ts`, 23/12/2026) — nhãn trục của số như thế dài hơn 20 chữ số và bị cắt;
  * - `khac`: số không hữu hạn, hay thiếu / thừa số so với số chuỗi.
  */
-export type LoiCot = 'it-ky' | 'am' | 'toan-khong' | 'khac';
+export type LoiCot = 'it-ky' | 'am' | 'toan-khong' | 'qua-lon' | 'khac';
 
 /** Kiểm số của hình cột: trả số đã kiểm, hoặc lý do không dùng được. Một nguồn cho cả hai câu hỏi. */
 export function kiemCot(
@@ -103,6 +106,18 @@ export function kiemCot(
     )
   ) {
     return { loi: 'khac' };
+  }
+
+  const tran = tranCuaDonVi(view.unit);
+  if (tran !== null) {
+    const qua = (value: number): boolean => Math.abs(value) > tran;
+    const cotQua = data.groups.some(
+      (group) =>
+        qua(group.values.reduce((tong, value) => tong + value, 0)) || group.values.some(qua),
+    );
+    const vachQua = data.lines?.some((line) => qua(line.value)) === true;
+    const duongQua = (data.paths ?? []).some((path) => !path.right && path.values.some(qua));
+    if (cotQua || vachQua || duongQua) return { loi: 'qua-lon' };
   }
 
   return coKhacKhong ? { data } : { loi: 'toan-khong' };

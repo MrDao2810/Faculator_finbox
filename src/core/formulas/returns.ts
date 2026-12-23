@@ -11,7 +11,8 @@
 import { fail, ok } from '../calc-output';
 import type { FormulaModule } from '../calc/types';
 import { xirr, xirrDiem, xirrNghiemKhac, xirrNotConverged } from '../xirr';
-import { atField, divideByZero, meaningless } from '../warnings';
+import { tenTran, vuotTran } from '../tran-ket-qua';
+import { atField, divideByZero, meaningless, vuotQuyMo } from '../warnings';
 import { SOURCE_CFA, numberVar } from './shared';
 
 /*
@@ -577,7 +578,29 @@ export const CAGR: FormulaModule = {
       };
     }
 
-    return ok((Math.pow(end / start, 1 / years) - 1) * 100, '%');
+    const cagr = (Math.pow(end / start, 1 / years) - 1) * 100;
+    /*
+     * Ngưỡng trần (23/12/2026) — xem `tran-ket-qua.ts`. Quy năm phóng đại mức chênh khi số năm rất
+     * ngắn (0,01 năm), nên ô gắn là Số năm.
+     */
+    if (vuotTran(cagr, '%')) {
+      return {
+        value: null,
+        unit: '%',
+        warning: atField(
+          vuotQuyMo(tenTran('%'), {
+            vi: 'Nhập số năm dài hơn, hoặc kiểm tra lại hai giá trị đầu và cuối.',
+            en: 'Enter a longer period, or check the starting and ending values.',
+          }),
+          'years',
+          {
+            vi: 'Số năm phải dài hơn so với mức chênh giữa hai giá trị này.',
+            en: 'Number of years must be longer for this gap between the two values.',
+          },
+        ),
+      };
+    }
+    return ok(cagr, '%');
   },
 };
 

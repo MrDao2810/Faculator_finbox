@@ -319,7 +319,7 @@ describe('PasteImportSheet — WF-11', () => {
 
     // Ô ngày in gọn ngày/tháng; năm đứng một lần trên lưới — ca "dòng năm" ở dưới. Phiên mới nhất
     // đứng đầu và mang số 1, nên "Dòng 1" là 16/07.
-    expect((screen.getByLabelText('Ngày, Dòng 1') as HTMLInputElement).value).toBe('16/07');
+    expect((screen.getByLabelText('Ngày, Dòng 1') as HTMLInputElement).value).toBe('16/07/26');
     expect((screen.getByLabelText('Giá đóng cửa, Dòng 1') as HTMLInputElement).value).toBe(
       '25.700',
     );
@@ -452,9 +452,9 @@ describe('PasteImportSheet — WF-11', () => {
 
     await paste('15/07/2026\t25,40\n16/07/2026\t25,70');
 
-    // Số phiên đọc được nằm trên nút Nạp; năm của chuỗi ở dòng năm trên lưới.
+    // Số phiên đọc được nằm trên nút Nạp; năm nằm ngay trong ô ngày (dd/mm/yy, 23/12/2026).
     expect(screen.getByRole('button', { name: 'Nạp 2 dòng' })).not.toBeNull();
-    expect(screen.getByText('Năm 2026')).not.toBeNull();
+    expect((screen.getByLabelText('Ngày, Dòng 1') as HTMLInputElement).value).toBe('16/07/26');
     // Ô thô của người dùng nằm nguyên trong lưới để soát lại, không phải số đã đọc xong.
     expect((screen.getByLabelText('Giá đóng cửa, Dòng 2') as HTMLInputElement).value).toBe('25,40');
   });
@@ -467,7 +467,7 @@ describe('PasteImportSheet — WF-11', () => {
     await userEvent.paste('25,40\n25,70');
 
     expect(screen.getByRole('button', { name: 'Ngày' })).not.toBeNull();
-    expect((screen.getByLabelText('Ngày, Dòng 1') as HTMLInputElement).value).toBe('15/07');
+    expect((screen.getByLabelText('Ngày, Dòng 1') as HTMLInputElement).value).toBe('15/07/26');
     expect((screen.getByLabelText('Giá đóng cửa, Dòng 2') as HTMLInputElement).value).toBe('25,70');
   });
 
@@ -742,15 +742,15 @@ describe('PasteImportSheet — WF-11', () => {
     render(<PasteImportSheet open onClose={vi.fn()} onImport={vi.fn()} initialRows={BA_PHIEN} />);
     const dauNgay = () => screen.getByRole('button', { name: 'Ngày' }).closest('th');
 
-    expect(cotTrenMan('Ngày')).toEqual(['17/07', '16/07', '15/07', '']);
+    expect(cotTrenMan('Ngày')).toEqual(['17/07/26', '16/07/26', '15/07/26', '']);
     expect(dauNgay()?.getAttribute('aria-sort')).toBe('descending');
 
     await userEvent.click(screen.getByRole('button', { name: 'Ngày' }));
-    expect(cotTrenMan('Ngày')).toEqual(['15/07', '16/07', '17/07', '']);
+    expect(cotTrenMan('Ngày')).toEqual(['15/07/26', '16/07/26', '17/07/26', '']);
     expect(dauNgay()?.getAttribute('aria-sort')).toBe('ascending');
 
     await userEvent.click(screen.getByRole('button', { name: 'Ngày' }));
-    expect(cotTrenMan('Ngày')).toEqual(['17/07', '16/07', '15/07', '']);
+    expect(cotTrenMan('Ngày')).toEqual(['17/07/26', '16/07/26', '15/07/26', '']);
   });
 
   /*
@@ -781,7 +781,7 @@ describe('PasteImportSheet — WF-11', () => {
 
     // Mặc định: 17/07 là dòng 1.
     expect(soCotDau()).toEqual(['1', '2', '3', '4']);
-    expect((screen.getByLabelText('Ngày, Dòng 1') as HTMLInputElement).value).toBe('17/07');
+    expect((screen.getByLabelText('Ngày, Dòng 1') as HTMLInputElement).value).toBe('17/07/26');
 
     await userEvent.click(screen.getByRole('button', { name: 'Giá đóng cửa' }));
     expect(soCotDau()).toEqual(['1', '2', '3', '4']);
@@ -808,39 +808,34 @@ describe('PasteImportSheet — WF-11', () => {
   });
 
   /*
-   * Ô ngày in gọn ngày/tháng — chủ dự án: _"bên trên ghi năm rồi thì bên dưới trong bảng chỉ cần ghi
-   * ngày tháng là tự biết"_. Chỉ là cách in: bấm vào ô là thấy lại cả ngày để sửa.
+   * Ô ngày ở điện thoại in dd/mm/yy (23/12/2026, sheet "Issue Faculator" dòng 199; trước đó chỉ
+   * ngày/tháng). Chỉ là cách in: bấm vào ô là thấy lại cả ngày để sửa.
    */
-  it('ô ngày in ngày/tháng, bấm vào thì hiện đủ năm để sửa', async () => {
+  it('ô ngày in ngày/tháng/năm gọn, bấm vào thì hiện đủ năm để sửa', async () => {
     render(<PasteImportSheet open onClose={vi.fn()} onImport={vi.fn()} initialRows={BA_PHIEN} />);
     const o = screen.getByLabelText('Ngày, Dòng 1') as HTMLInputElement;
 
-    expect(o.value).toBe('17/07');
+    expect(o.value).toBe('17/07/26');
     await userEvent.click(o);
     expect(o.value).toBe('17/07/2026');
     await userEvent.tab();
-    expect(o.value).toBe('17/07');
+    expect(o.value).toBe('17/07/26');
   });
 
-  it('dòng năm trên lưới: một năm thì in năm ấy, hai năm thì in khoảng, lưới trắng thì không in', () => {
-    const { unmount } = render(
-      <PasteImportSheet open onClose={vi.fn()} onImport={vi.fn()} initialRows={BA_PHIEN} />,
-    );
-    expect(screen.getByText('Năm 2026')).not.toBeNull();
-    unmount();
-
+  /*
+   * Sheet "Issue Faculator" dòng 199 (23/12/2026): bảng trải hai năm mà ô chỉ in dd/mm thì không biết
+   * dòng nào thuộc năm nào. Mỗi ô giờ mang năm của nó, và dòng "Năm …" / "Từ năm … tới …" trên lưới
+   * đã bỏ (bia mộ `paste.yearOne` ở `vi.ts`).
+   */
+  it('chuỗi trải hai năm: mỗi ô ngày mang năm của chính nó, không còn dòng năm trên lưới', () => {
     const quaNam = [
       { date: '30/12/2025', open: 25100, high: 25600, low: 24900, close: 25400, volume: 1250000 },
       { date: '02/01/2026', open: 25400, high: 25800, low: 25200, close: 25300, volume: 980000 },
     ];
-    const lan2 = render(
-      <PasteImportSheet open onClose={vi.fn()} onImport={vi.fn()} initialRows={quaNam} />,
-    );
-    expect(screen.getByText('Từ năm 2025 tới 2026')).not.toBeNull();
-    lan2.unmount();
+    render(<PasteImportSheet open onClose={vi.fn()} onImport={vi.fn()} initialRows={quaNam} />);
 
-    render(<PasteImportSheet open onClose={vi.fn()} onImport={vi.fn()} />);
-    expect(screen.queryByText(/Năm \d{4}|Từ năm/)).toBeNull();
+    expect(cotTrenMan('Ngày')).toEqual(['02/01/26', '30/12/25', '']);
+    expect(screen.queryByText(/^Năm \d{4}$|Từ năm/)).toBeNull();
   });
 
   /* Cột Đóng: xanh khi đóng ≥ mở, cam khi đóng < mở — so với giá mở của CHÍNH phiên ấy. */
@@ -967,7 +962,7 @@ describe('PasteImportSheet — WF-11', () => {
     expect((screen.getByLabelText('Giá đóng cửa, Dòng 2') as HTMLInputElement).value).toBe('30.4');
     expect((screen.getByLabelText('Giá mở cửa, Dòng 1') as HTMLInputElement).value).toBe('');
     // Không còn dòng nào của chuỗi cũ.
-    expect(screen.queryByDisplayValue('17/07')).toBeNull();
+    expect(screen.queryByDisplayValue('17/07/26')).toBeNull();
 
     await userEvent.click(screen.getByRole('button', { name: /^Nạp/ }));
     expect(onImport.mock.calls[0]?.[0]?.rows.map((row: { close: number }) => row.close)).toEqual([
@@ -986,7 +981,7 @@ describe('PasteImportSheet — WF-11', () => {
     await userEvent.click(screen.getByLabelText('Giá cao nhất, Dòng 2'));
     await userEvent.paste('Ngày\tĐóng\tKL\n01/08/2026\t30,4\t500.000\n02/08/2026\t30,7\t600.000');
 
-    expect((screen.getByLabelText('Ngày, Dòng 1') as HTMLInputElement).value).toBe('02/08');
+    expect((screen.getByLabelText('Ngày, Dòng 1') as HTMLInputElement).value).toBe('02/08/26');
     expect((screen.getByLabelText('Giá đóng cửa, Dòng 1') as HTMLInputElement).value).toBe('30,7');
     expect((screen.getByLabelText('Khối lượng, Dòng 1') as HTMLInputElement).value).toBe('600.000');
     expect((screen.getByLabelText('Giá mở cửa, Dòng 1') as HTMLInputElement).value).toBe('');

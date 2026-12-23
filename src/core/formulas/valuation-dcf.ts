@@ -34,7 +34,8 @@
 import { fail, ok } from '../calc-output';
 import type { FormulaModule } from '../calc/types';
 import type { FormulaSource } from '../registry/types';
-import { atField, divideByZero, meaningless } from '../warnings';
+import { tenTran, vuotTran } from '../tran-ket-qua';
+import { atField, divideByZero, meaningless, vuotQuyMo } from '../warnings';
 import {
   SOURCE_CFA,
   SOURCE_CORPORATE_FINANCE,
@@ -703,6 +704,23 @@ export const DDM_HAI_GIAI_DOAN: FormulaModule = {
      * giá nằm ở giả định tăng trưởng dài hạn chứ không nằm ở mấy năm tăng nhanh mà người dùng vừa
      * ngồi ước lượng kỹ.
      */
+    /* Ngưỡng trần (23/12/2026): cổ tức ghép tăng trưởng g1 qua nhiều năm — xem `tran-ket-qua.ts`. */
+    if (vuotTran(pvStage1 + pvTerminal, '₫')) {
+      return fail(
+        '₫',
+        atField(
+          vuotQuyMo(tenTran('₫'), {
+            vi: 'Giảm tăng trưởng giai đoạn đầu hoặc số năm của giai đoạn ấy.',
+            en: 'Lower the first-stage growth or the number of years in that stage.',
+          }),
+          'growthStage1',
+          {
+            vi: 'Tăng trưởng giai đoạn đầu phải thấp hơn để kết quả không vượt 1 tỷ tỷ đồng.',
+            en: 'First-stage growth must be lower to keep the result under a billion billion dong.',
+          },
+        ),
+      );
+    }
     return ok(pvStage1 + pvTerminal, '₫', { extras: { pvStage1, pvTerminal } });
   },
   /*
@@ -2683,6 +2701,23 @@ export const GIA_TRI_TUONG_LAI: FormulaModule = {
 
     const presentValue = v('presentValue');
     const futureValue = presentValue * Math.pow(base, Math.round(v('years')));
+    /* Ngưỡng trần của kết quả ghép lãi (23/12/2026, sheet dòng 200) — xem `tran-ket-qua.ts`. */
+    if (vuotTran(futureValue, '₫')) {
+      return fail(
+        '₫',
+        atField(
+          vuotQuyMo(tenTran('₫'), {
+            vi: 'Giảm tỷ suất sinh lợi hoặc số năm.',
+            en: 'Lower the rate of return or the number of years.',
+          }),
+          'rate',
+          {
+            vi: 'Tỷ suất sinh lợi phải thấp hơn để kết quả không vượt 1 tỷ tỷ đồng.',
+            en: 'Rate of return must be lower to keep the result under a billion billion dong.',
+          },
+        ),
+      );
+    }
     /* Múi thứ hai của hình "Cơ cấu giá trị tương lai". */
     return ok(futureValue, '₫', { extras: { returnEarned: futureValue - presentValue } });
   },

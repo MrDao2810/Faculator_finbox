@@ -203,8 +203,9 @@ function tachNgay(text: string): { ngay: number; thang: number; nam: number } | 
 /**
  * Chữ in trong ô ngày khi ô KHÔNG đang được sửa.
  *
- * Điện thoại: chỉ ngày/tháng (20/10/2026). Chủ dự án: _"bên trên ghi năm rồi thì bên dưới trong bảng
- * chỉ cần ghi ngày tháng là tự biết → tiết kiệm không gian bảng"_. Từ 1024px (`duNam`): đủ
+ * Điện thoại: ngày/tháng/hai số cuối của năm ('15/09/26', 23/12/2026). Từ 20/10/2026 tới hôm ấy chỉ
+ * in ngày/tháng và năm đứng một lần trên lưới; QA (sheet "Issue Faculator" dòng 199) báo bảng trải hai
+ * năm thì không biết một dòng thuộc năm nào, và chủ dự án chọn dd/mm/yy, bỏ dòng năm. Từ 1024px (`duNam`): đủ
  * ngày/tháng/năm (21/10/2026) — chủ dự án: _"dữ liệu xuất hiện ở trong bảng ở web pc thì cần hiển thị
  * đầy đủ, ví dụ như ngày: cần hiện rõ ngày tháng năm"_. Cả hai cùng một lối viết dd/mm, nên ngày dán
  * kiểu ISO cũng in thành '08/09/2026' trên máy tính.
@@ -216,7 +217,9 @@ function ngayIn(text: string, duNam: boolean): string {
   const ngay = tachNgay(text);
   if (ngay === null) return text;
   const ngayThang = `${String(ngay.ngay).padStart(2, '0')}/${String(ngay.thang).padStart(2, '0')}`;
-  return duNam ? `${ngayThang}/${String(ngay.nam)}` : ngayThang;
+  return duNam
+    ? `${ngayThang}/${String(ngay.nam)}`
+    : `${ngayThang}/${String(ngay.nam % 100).padStart(2, '0')}`;
 }
 
 /**
@@ -661,26 +664,6 @@ export function PasteImportSheet({
   const canImport = result.rows.length > 0 && (badCount === 0 || skipBad);
   /** Quy ước số đang dùng để đọc ô: người dùng chốt, hoặc bộ đọc tự đoán. */
   const numberStyle = style ?? parsed.numberStyle;
-
-  /**
-   * Năm của chuỗi, in trên lưới thay cho phần năm của từng ô ngày (20/10/2026, bản vẽ của chủ dự án:
-   * "Năm 2025"). Đọc từ các phiên ĐÃ ĐỌC ĐƯỢC, nên một ô gõ nhầm năm 2062 không kéo dãn khoảng năm.
-   * Chuỗi trải hai năm trở lên thì in khoảng; không phiên nào ghi đủ năm thì không in gì.
-   */
-  const yearNote = useMemo(() => {
-    let tu = Number.POSITIVE_INFINITY;
-    let den = Number.NEGATIVE_INFINITY;
-    for (const row of result.rows) {
-      const ngay = tachNgay(row.date);
-      if (ngay === null) continue;
-      tu = Math.min(tu, ngay.nam);
-      den = Math.max(den, ngay.nam);
-    }
-    if (!Number.isFinite(tu)) return null;
-    return tu === den
-      ? t('paste.yearOne').replace('{nam}', String(tu))
-      : t('paste.yearRange').replace('{tu}', String(tu)).replace('{den}', String(den));
-  }, [result.rows, t]);
 
   /** Ô số đầu tiên đọc được, để bày hai cách đọc khi quy ước số còn mập mờ. */
   const styleSample = useMemo(() => {
@@ -1290,12 +1273,11 @@ export function PasteImportSheet({
       }
     >
       {/*
-        Thanh công cụ: năm của chuỗi bên trái, hai lối đưa dữ liệu vào bên phải. Nút "Cột 6/6" và
-        bảng chọn vai trò cột từng đứng ở chỗ dòng năm — bỏ 20/10/2026, xem docblock `DEFAULT_COLUMNS`.
+        Thanh công cụ: hai lối đưa dữ liệu vào, dạt phải. Dòng năm của chuỗi ("Năm 2025") từng đứng bên
+        trái, bỏ 23/12/2026 khi ô ngày ở điện thoại in thêm năm (xem `ngayIn`); nút "Cột 6/6" đứng ở chỗ
+        ấy trước đó, bỏ 20/10/2026 (docblock `DEFAULT_COLUMNS`).
       */}
       <div className={styles.toolbar}>
-        {yearNote !== null && <p className={styles.yearNote}>{yearNote}</p>}
-
         <div className={styles.toolRight}>
           {/*
             Ô chọn file thật nằm dưới cái nhãn này: `<input type="file">` không tạo kiểu được,

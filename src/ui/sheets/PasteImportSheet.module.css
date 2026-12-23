@@ -85,17 +85,7 @@ dialog.wide > div {
   margin-bottom: var(--space-3);
 }
 
-/*
- * Dòng năm của chuỗi ("Năm 2025"), chỗ nút "Cột 6/6" từng đứng (20/10/2026). Bản vẽ đặt nó ngay trên
- * lưới, chữ nhỏ và mờ: nó là chú thích cho cột Ngày bên dưới, không phải một điều khiển.
- */
-.yearNote {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-}
-
-/* Không có dòng năm (lưới trắng, ngày thiếu năm) thì hai nút vẫn dạt phải. */
+/* Hai nút dạt phải. Dòng năm từng đứng bên trái, bỏ 23/12/2026 (xem `ngayIn`). */
 .toolRight {
   display: flex;
   align-items: center;

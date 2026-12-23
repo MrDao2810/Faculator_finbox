@@ -89,4 +89,28 @@ describe('AboutScreen', () => {
     expect(muc).toHaveLength(4);
     expect(new Set(muc).size).toBe(4);
   });
+
+  /*
+   * Sheet "Issue Faculator" dòng 194 (23/12/2026): khối "Kiến trúc client-only (zero backend)" bị
+   * QA báo là nội dung kỹ thuật khách không hiểu, chủ dự án chọn bỏ hẳn, và đổi "localStorage",
+   * "Market Config" ở các câu còn lại sang lời thường. Ca này chặn các chữ ấy quay lại trang.
+   */
+  it('không còn chữ kỹ thuật nội bộ trên trang', () => {
+    const { container } = dungMan();
+
+    const chu = container.textContent ?? '';
+    for (const tu of [
+      /client/i,
+      /backend/i,
+      /localStorage/,
+      /Market Config/,
+      /Formula Registry/,
+      /DataProvider/,
+      /SPA|PWA/,
+    ]) {
+      expect(chu).not.toMatch(tu);
+    }
+    expect(screen.queryByRole('heading', { name: /Kiến trúc/ })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Dữ liệu của bạn' })).toBeTruthy();
+  });
 });

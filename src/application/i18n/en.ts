@@ -588,8 +588,7 @@ export const en: Partial<Record<keyof typeof vi, string>> = {
   'paste.short.low': 'Low',
   'paste.short.close': 'Close',
   'paste.short.volume': 'Vol',
-  'paste.yearOne': 'Year {nam}',
-  'paste.yearRange': 'From {tu} to {den}',
+  /* `paste.yearOne` / `paste.yearRange` đã bỏ 23/12/2026 — xem bia mộ ở `vi.ts`. */
   'paste.reordered':
     'The data is newest first. It has been flipped so the series runs oldest to newest.',
   'paste.styleAsk': 'How should this number be read?',
@@ -708,7 +707,7 @@ export const en: Partial<Record<keyof typeof vi, string>> = {
     'Example: CAPM → Gordon model → Margin of safety. In Advanced mode, change a number in CAPM and the result flows into the formulas after it; you can still override the receiving field, and the source formula is never changed. In Basic mode each formula uses the figures you enter.',
   'aboutUs.can.fees': 'Vietnamese market fees and taxes',
   'aboutUs.can.feesNote':
-    'Trading fees, income tax and dividend tax follow the domestic rules, declared in one place in Market Config.',
+    'Trading fees, income tax and dividend tax follow the domestic rules, kept in one fee and tax table shared by every formula.',
   'aboutUs.can.data': 'Sample data and flexible input',
   /* Gộp "gõ" và "dán" thành một vế, ngôi thứ ba — xem chú thích ở `vi.ts`. */
   'aboutUs.can.dataNote': 'Load a sample data set by ticker, or use the user’s own figures.',
@@ -716,24 +715,15 @@ export const en: Partial<Record<keyof typeof vi, string>> = {
   'aboutUs.can.portfolioNote':
     'Track the tickers held and their cost basis, with XIRR and related measures, with no sign-in needed.',
 
-  'aboutUs.arch.title': 'Client-only architecture (zero backend)',
-  'aboutUs.arch.ui': 'Presentation layer',
-  'aboutUs.arch.uiNote': 'An SPA/PWA running in the browser, designed mobile-first.',
-  'aboutUs.arch.calc': 'Calculation layer',
-  'aboutUs.arch.calcNote': 'The formula engine and the dependency graph between steps.',
-  'aboutUs.arch.registry': 'Formula Registry',
-  'aboutUs.arch.registryNote': 'Definitions of formulas, variables, units and explanatory content.',
-  'aboutUs.arch.provider': 'DataProvider',
-  'aboutUs.arch.providerNote':
-    'Supplies price series and sample data, isolating the data source from the three layers above.',
+  /* `aboutUs.arch.*` đã bỏ 23/12/2026 — xem bia mộ ở `vi.ts`. */
 
   'aboutUs.yourData.title': 'Your data',
   'aboutUs.yourData.noAccount': 'No account, no server',
   'aboutUs.yourData.noAccountNote':
-    'The app runs entirely in the browser: there is no sign-up step and no account server. Your portfolio and display preferences live in the localStorage of this device, so clearing browser data or switching machines leaves them behind.',
+    'The app runs entirely in the browser: there is no sign-up step and no account server. Your portfolio and display preferences are kept in this browser’s storage on this device, so clearing browser data or switching machines leaves them behind.',
   'aboutUs.yourData.sources': 'Public reference sources',
   'aboutUs.yourData.sourcesNote':
-    'Every formula names its source - a textbook, an accounting standard or a legal document - so you can check it. Fee and tax constants come from Market Config: change them in one place and the whole system follows.',
+    'Every formula names its source - a textbook, an accounting standard or a legal document - so you can check it. Fees and tax rates sit in one shared table, so when a rule changes it is updated once and every formula follows.',
 
   'aboutUs.not.title': 'What Faculator is not',
   'aboutUs.not.broker': 'Not a brokerage',

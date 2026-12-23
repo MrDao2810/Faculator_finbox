@@ -127,6 +127,24 @@ const DANG_DOC: Readonly<Record<DangVe, DangDoc>> = {
   gauge: 'thangDo',
 };
 
+/**
+ * Chèn các dạng `them` chưa có vào danh sách `goc`, mỗi dạng đứng ngay sau dạng cuối cùng của `goc`
+ * đứng trước nó trong `THU_TU_DANG` (đầu danh sách nếu không có). Thứ tự của `goc` giữ nguyên.
+ */
+function chenDang(goc: ReadonlyArray<DangVe>, them: ReadonlyArray<DangVe>): DangVe[] {
+  const ra = [...goc];
+  for (const dang of them) {
+    if (ra.includes(dang)) continue;
+    const viTri = THU_TU_DANG.indexOf(dang);
+    let sau = -1;
+    ra.forEach((co, i) => {
+      if (THU_TU_DANG.indexOf(co) < viTri) sau = i;
+    });
+    ra.splice(sau + 1, 0, dang);
+  }
+  return ra;
+}
+
 /** Thứ tự in của các dạng — cùng thứ tự `dangVeCuaHinh()` liệt kê, để dạng giữ lại đứng đúng chỗ. */
 const THU_TU_DANG: ReadonlyArray<DangVe> = [
   'line',
@@ -252,7 +270,8 @@ export function ChartBody({
    * Những dạng hình đang mời, theo luật của `dangVeCuaHinh()` bên Domain (Cột chỉ khi một chuỗi,
    * Bậc thang chỉ ở trục rời rạc, Lãi/lỗ chỉ khi kết quả đổi dấu, Vành khuyên chỉ khi mọi
    * phần bóc tách đều cộng vào). Dạng không hợp thì VẮNG MẶT khỏi ô chọn chứ không bị làm mờ: một
-   * lựa chọn không bao giờ chọn được ở hình này thì bày ra chỉ để người dùng thử rồi thất vọng.
+   * lựa chọn không bao giờ chọn được ở hình này thì bày ra chỉ để người dùng thử rồi thất vọng. Ngoại
+   * lệ từ 23/12/2026: dạng mục này ĐÃ TỪNG mời thì ở lại — xem `dangDaThay` ngay dưới.
    *
    * Tính ở ĐÂY, trước nhánh `unavailable`, vì effect báo hình ngay dưới cần nó và hook thì không
    * được đứng sau một lệnh `return` sớm.
@@ -273,12 +292,43 @@ export function ChartBody({
    */
   const [dangDaVe, setDangDaVe] = useState<{ khoa: string; dang: DangVe } | null>(null);
   const khoaHinh = model.kind === 'unavailable' ? null : model.sweepKey;
+
+  /*
+   * Danh sách dạng CỐ ĐỊNH theo từng mục "Xem theo" (23/12/2026, sheet "Issue Faculator" dòng 198).
+   *
+   * QA trên Giá lý thuyết HĐTL: ở trục "Số ngày đến ngày đáo hạn", số ngày lớn quá 40 bước thì trục
+   * không còn khớp bước nguyên, "Bậc thang" biến khỏi ô chọn; số ngày nhỏ lại thì nó hiện lại. Chủ
+   * dự án chọn: mục nào đã từng mời một dạng thì dạng ấy ở lại trong ô chọn suốt lượt xem; chọn nó
+   * khi số liệu chưa cho vẽ thì hiện câu lý do (`matDang`), không vẽ dạng khác thay. Điều này đảo
+   * luật 21/10/2026 "dạng không vẽ được thì vắng mặt", ở mức một mục đã từng vẽ được dạng ấy.
+   *
+   * Nhớ trong state của khối, theo khoá mục; đổi công thức là dựng khối mới nên danh sách về trắng.
+   * Một dạng mục CHƯA từng mời trong lượt xem thì vẫn vắng: không có cách rẻ nào biết trước ở máy
+   * khách một mục có thể mời những dạng nào (bản đo đủ là `keHoachBieuDo()`, chạy lúc build).
+   */
+  const [dangDaThay, setDangDaThay] = useState<Readonly<Record<string, ReadonlyArray<DangVe>>>>({});
+  const daThayO = khoaHinh === null ? [] : (dangDaThay[khoaHinh] ?? []);
+  const chuoiDangMoi = dangMoi.join(',');
+  useEffect(() => {
+    if (khoaHinh === null || chuoiDangMoi === '') return;
+    const moi = chuoiDangMoi.split(',') as DangVe[];
+    setDangDaThay((cu) => {
+      const co = cu[khoaHinh] ?? [];
+      const them = moi.filter((dang) => !co.includes(dang));
+      return them.length === 0 ? cu : { ...cu, [khoaHinh]: [...co, ...them] };
+    });
+  }, [khoaHinh, chuoiDangMoi]);
+  /*
+   * Dạng in trong ô chọn: đúng thứ tự Domain đang mời (phần tử đầu là dạng mặc định, hình cơ cấu mở
+   * bằng Vành khuyên), cộng các dạng đã từng mời ở mục này, mỗi dạng chèn về chỗ của nó.
+   */
+  const dangTrongO = chenDang(dangMoi, daThayO);
+
   const matDang =
     model.kind !== 'unavailable' &&
     !dangMoi.includes(kind) &&
-    dangDaVe !== null &&
-    dangDaVe.khoa === khoaHinh &&
-    dangDaVe.dang === kind;
+    (daThayO.includes(kind) ||
+      (dangDaVe !== null && dangDaVe.khoa === khoaHinh && dangDaVe.dang === kind));
 
   /* Dạng THẬT SỰ đang vẽ — `kind` là ý muốn, còn đây là ý muốn đã lọc qua điều kiện. */
   const variant: DangVe =
@@ -380,7 +430,7 @@ export function ChartBody({
    * biểu đồ" giữ đúng dạng ấy (thêm vào danh sách mời đúng chỗ của nó), hình nhường chỗ cho lý do.
    */
   if (matDang) {
-    const giuDang = THU_TU_DANG.filter((dang) => dangMoi.includes(dang) || dang === kind);
+    const giuDang = chenDang(dangTrongO, [kind]);
     return (
       <ThongBaoHinh
         title={model.title}
@@ -474,7 +524,7 @@ export function ChartBody({
         value={model.sweepKey}
         onChange={chonTruc}
       />
-      <ChartKindSelect idBase={base} options={dangMoi} value={variant} onChange={chonDang} />
+      <ChartKindSelect idBase={base} options={dangTrongO} value={variant} onChange={chonDang} />
     </>
   );
 

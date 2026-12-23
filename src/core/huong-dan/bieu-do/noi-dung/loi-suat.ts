@@ -849,6 +849,15 @@ export const BIEU_DO_LOI_SUAT: Readonly<Record<string, BieuDoRieng>> = {
         ),
       },
       sellPrice: {
+        /*
+         * Bậc thang ở trục này xuất hiện từ 23/12/2026, khi lợi suất quy năm có ngưỡng trần (`tran-ket-qua.ts`):
+         * với một hai ngày nắm giữ, nửa trái nằm ở mức mất trắng còn nửa phải vượt ngưỡng nên không vẽ, và luật
+         * "kết quả tự đi thành bậc" của `dang-ve.ts` mời dạng này. Cùng loại ca hiếm như đoạn của Giá mua.
+         */
+        bac: d(
+          'Bậc thang theo ô Giá bán (Pban), từ một nửa đến gấp rưỡi mức giá bạn đang nhập, chỉ hiện ở một ca hiếm: khi số ngày nắm giữ chỉ một hai ngày, nửa trái của trục nằm ngang ở mức mất trắng còn nửa phải vượt quá mọi quy mô có thật nên không vẽ, và các mức tính được chỉ còn ít giá trị khác nhau. Khi ấy mỗi mức giữ nguyên thành một bậc nằm ngang rồi nhảy sang mức kế tiếp. Đường đi lên khi giá bán tăng, đây là phép thử nếu bạn bán ở giá khác, không phải diễn biến thị trường; hãy dùng dạng Đường hoặc Cột, hoặc nhập số ngày nắm giữ dài hơn.',
+          'Steps along the Sell price (Psell) field, from half to one and a half times the price you have entered, only appear in a rare case: when the holding lasts just a day or two, the left half of the axis sits level at a total loss while the right half goes beyond any real-world scale and is not drawn, so the computed levels take only a few distinct values. Each level is then held as a level step before jumping to the next. The line rises as the sell price rises; it is a what-if on selling at a different price, not market history. Use the Line or Bars form, or enter a longer holding period.',
+        ),
         duong: d(
           'Đường chạy từ trái sang phải theo ô Giá bán (Pban), từ một nửa đến gấp rưỡi mức giá bạn đang nhập; vạch đứt dọc có chấm tròn là đúng mức bạn nhập. Đây là phép thử nếu bán ở giá khác thì lợi suất quy ra cả năm là bao nhiêu, không phải diễn biến thị trường. Đường đi lên, và khi số ngày nắm giữ ngắn hơn một năm thì càng lúc càng dốc: mức lãi của một lần mua bán ngắn ngày bị nhân lặp lại cho cả năm, nên chênh lệch giá nhỏ cũng thổi thành con số rất lớn ở bên phải. Giữ lâu hơn một năm thì ngược lại, đường thoải dần.',
           'The line runs left to right along the Sell price (Psell) field, from half to one and a half times the price you have entered; the dashed vertical line with a dot marks your own price. It is a what-if on the yearly equivalent of selling at another price, not market history. The line rises, and with a holding period shorter than a year it keeps steepening: the gain of one short trade is compounded across a whole year, so even a small price gap is blown up into a very large figure on the right. Held for longer than a year it does the opposite and levels off.',

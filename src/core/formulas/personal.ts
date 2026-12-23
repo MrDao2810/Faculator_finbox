@@ -14,7 +14,8 @@
 
 import { ok } from '../calc-output';
 import type { CalcValues, ColumnData, ColumnView, FormulaModule } from '../calc/types';
-import { atField, divideByZero } from '../warnings';
+import { tenTran, vuotTran } from '../tran-ket-qua';
+import { atField, divideByZero, vuotQuyMo } from '../warnings';
 import {
   SOURCE_CORPORATE_FINANCE,
   SO_DU_TUNG_NAM,
@@ -1044,6 +1045,24 @@ export const LAI_KEP: FormulaModule = {
     }
     const growth = Math.pow(1 + v('rate') / 100 / perYear, perYear * v('years'));
     const amount = v('principal') * growth;
+    /* Ngưỡng trần của kết quả ghép lãi (23/12/2026) — xem `tran-ket-qua.ts`. */
+    if (vuotTran(amount, '₫')) {
+      return {
+        value: null,
+        unit: '₫',
+        warning: atField(
+          vuotQuyMo(tenTran('₫'), {
+            vi: 'Giảm lãi suất hoặc thời gian gửi.',
+            en: 'Lower the interest rate or the time.',
+          }),
+          'rate',
+          {
+            vi: 'Lãi suất phải thấp hơn để kết quả không vượt 1 tỷ tỷ đồng.',
+            en: 'Interest rate must be lower to keep the result under a billion billion dong.',
+          },
+        ),
+      };
+    }
     return ok(amount, '₫', { extras: { interest: amount - v('principal') } });
   },
   /*

@@ -88,7 +88,7 @@ describe('PasteImportSheet — dòng dán mang ngày là phiên MỚI, ngày đ�
     // Phiên đã có giữ nguyên số; dòng vừa dán đứng ngay dưới nó.
     expect(giaTri('Giá đóng cửa, Dòng 1')).toBe('111');
     expect(giaTri('Giá đóng cửa, Dòng 2')).toBe('205');
-    expect(giaTri('Ngày, Dòng 2')).toBe('15/09');
+    expect(giaTri('Ngày, Dòng 2')).toBe('15/09/26');
 
     // Báo ngay trong tấm, trước khi Nạp — như cột kiểm tra của bảng WF-05 báo khi "Thêm dòng".
     expect(screen.getByText('1 dòng trùng ngày')).toBeTruthy();
@@ -113,8 +113,8 @@ describe('PasteImportSheet — dòng dán mang ngày là phiên MỚI, ngày đ�
     dan('Ngày, Dòng 1', dong('16/09/2026'));
 
     // Bày mới trước: 16/09 lên đầu, 15/09 xuống dòng 2 với đúng số cũ.
-    expect(giaTri('Ngày, Dòng 1')).toBe('16/09');
-    expect(giaTri('Ngày, Dòng 2')).toBe('15/09');
+    expect(giaTri('Ngày, Dòng 1')).toBe('16/09/26');
+    expect(giaTri('Ngày, Dòng 2')).toBe('15/09/26');
     expect(giaTri('Giá đóng cửa, Dòng 2')).toBe('111');
     expect(screen.queryByText(/dòng trùng ngày/)).toBeNull();
 
@@ -134,7 +134,7 @@ describe('PasteImportSheet — dòng dán mang ngày là phiên MỚI, ngày đ�
     moTam();
     dan('Ngày, Dòng 1', dong('11/09/2026'));
 
-    expect(giaTri('Ngày, Dòng 1')).toBe('15/09');
+    expect(giaTri('Ngày, Dòng 1')).toBe('15/09/26');
     expect(giaTri('Giá đóng cửa, Dòng 1')).toBe('111');
     expect(screen.getByText('1 dòng trùng ngày')).toBeTruthy();
     // Không còn câu "không đọc được thứ tự phiên", vốn chỉ sai nguyên nhân.
@@ -210,8 +210,8 @@ describe('PasteImportSheet — mẩu dán không mang ngày vẫn điền theo �
 
     expect(giaTri('Giá đóng cửa, Dòng 1')).toBe('110');
     expect(giaTri('Giá đóng cửa, Dòng 2')).toBe('107');
-    expect(giaTri('Ngày, Dòng 1')).toBe('15/09');
-    expect(giaTri('Ngày, Dòng 2')).toBe('14/09');
+    expect(giaTri('Ngày, Dòng 1')).toBe('15/09/26');
+    expect(giaTri('Ngày, Dòng 2')).toBe('14/09/26');
 
     await userEvent.click(nutNap(6));
     expect(daNap(onImport).slice(-2)).toEqual(['14/09/2026 · 107', '15/09/2026 · 110']);

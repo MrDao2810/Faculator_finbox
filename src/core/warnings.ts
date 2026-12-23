@@ -82,6 +82,22 @@ export function meaningless(reason: Bilingual, fix?: Bilingual): CalcWarning {
 }
 
 /**
+ * Kết quả ghép lãi vượt ngưỡng trần (23/12/2026) — xem `tran-ket-qua.ts`. Câu nguyên nhân nêu ngưỡng
+ * bằng chữ ("1 tỷ tỷ đồng"), câu gợi ý do từng công thức truyền vào vì mỗi công thức có ô gây ra khác.
+ *
+ * @param ten cách gọi ngưỡng, từ `tenTran(unit)`
+ */
+export function vuotQuyMo(ten: Bilingual, fix: Bilingual): CalcWarning {
+  return meaningless(
+    {
+      vi: `Kết quả vượt ${ten.vi}, lớn hơn mọi quy mô có thật nên không còn ý nghĩa.`,
+      en: `The result exceeds ${ten.en}, beyond any real-world scale, so it no longer means anything.`,
+    },
+    fix,
+  );
+}
+
+/**
  * Thiếu dữ liệu chuỗi.
  * Ví dụ WF-15: Beta cần ít nhất 60 phiên giá.
  *

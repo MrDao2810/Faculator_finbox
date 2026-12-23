@@ -147,7 +147,7 @@ describe('DataTableScreen — bảng phải đọc ra là bảng nhập được
 
     // Rời ô thì in gọn ngày/tháng (năm in một lần trên bảng); chạm lại là thấy đủ ngày đã ghép dấu.
     const sau = screen.getByLabelText('Dòng 1 · Ngày') as HTMLInputElement;
-    expect(sau.value).toBe('07/09');
+    expect(sau.value).toBe('07/09/26');
     fireEvent.focus(sau);
     expect(sau.value).toBe('07/09/2026');
   });
@@ -187,7 +187,7 @@ describe('DataTableScreen — cột Ngày chỉ in ngày/tháng/năm', () => {
 
     // Ngày 3 tháng 10 — không phải '2026-10-03', càng không phải '10/03/2026'. Ô in gọn ngày/tháng,
     // chạm vào là đủ năm.
-    expect(oNgay.value).toBe('03/10');
+    expect(oNgay.value).toBe('03/10/26');
     fireEvent.focus(oNgay);
     expect(oNgay.value).toBe('03/10/2026');
     await waitFor(() => {
@@ -206,7 +206,7 @@ describe('DataTableScreen — cột Ngày chỉ in ngày/tháng/năm', () => {
 
     await userEvent.tab();
 
-    expect((screen.getByLabelText('Dòng 1 · Ngày') as HTMLInputElement).value).toBe('03/10');
+    expect((screen.getByLabelText('Dòng 1 · Ngày') as HTMLInputElement).value).toBe('03/10/26');
     expect(ngayDaLuu()).toEqual(['03/10/2026']);
   });
 
@@ -241,7 +241,7 @@ describe('DataTableScreen — cột Ngày chỉ in ngày/tháng/năm', () => {
      */
     const oNgay = (await screen.findByLabelText('Dòng 1 · Ngày')) as HTMLInputElement;
     expect(oNgay.value).toBe('');
-    expect((screen.getByLabelText('Dòng 2 · Ngày') as HTMLInputElement).value).toBe('03/10');
+    expect((screen.getByLabelText('Dòng 2 · Ngày') as HTMLInputElement).value).toBe('03/10/26');
     expect(ngayDaLuu()).toEqual(['02/10/2026', '03/10/2026', '']);
     await userEvent.type(oNgay, '2026-10-03');
     expect(oNgay.value).toBe('2026-10-03');
@@ -299,8 +299,8 @@ const BA_PHIEN: ReadonlyArray<SeriesRow> = [
 ];
 
 /**
- * Giá trị của các ô Ngày, theo đúng thứ tự chúng nằm trên màn. Ô không đang sửa in gọn ngày/tháng
- * (20/10/2026), nên ngày đủ năm đọc ra là '03/01'; ngày đủ năm nằm ở `ngayDaLuu()`.
+ * Giá trị của các ô Ngày, theo đúng thứ tự chúng nằm trên màn. Ô không đang sửa in gọn dd/mm/yy
+ * (23/12/2026; trước đó dd/mm), nên ngày đủ năm đọc ra là '03/01/25'; ngày đủ năm nằm ở `ngayDaLuu()`.
  */
 function ngayTrenMan(): string[] {
   return screen.getAllByLabelText(/^Dòng \d+ · Ngày$/).map((el) => (el as HTMLInputElement).value);
@@ -320,7 +320,7 @@ describe('DataTableScreen — ngày mới nhất lên đầu, nhưng chỉ ở p
     moMan();
     await screen.findByLabelText('Dòng 1 · Ngày');
 
-    expect(ngayTrenMan()).toEqual(['03/01', '02/01', '01/01']);
+    expect(ngayTrenMan()).toEqual(['03/01/25', '02/01/25', '01/01/25']);
   });
 
   /* Vế đắt nhất: phần LƯU vẫn theo thời gian, vì cả nhóm công thức rủi ro đọc nó như chuỗi. */
@@ -337,7 +337,7 @@ describe('DataTableScreen — ngày mới nhất lên đầu, nhưng chỉ ở p
     moMan();
     await screen.findByLabelText('Dòng 1 · Ngày');
 
-    expect(ngayTrenMan()).toEqual(['03/01', '02/01', '01/01']);
+    expect(ngayTrenMan()).toEqual(['03/01/25', '02/01/25', '01/01/25']);
   });
 
   it('số dòng đếm theo thứ tự NHÌN THẤY — dòng 1 là dòng trên cùng', async () => {
@@ -345,7 +345,7 @@ describe('DataTableScreen — ngày mới nhất lên đầu, nhưng chỉ ở p
     moMan();
 
     const dongMot = await screen.findByLabelText('Dòng 1 · Ngày');
-    expect((dongMot as HTMLInputElement).value).toBe('03/01');
+    expect((dongMot as HTMLInputElement).value).toBe('03/01/25');
   });
 });
 
@@ -404,7 +404,7 @@ describe('DataTableScreen — dòng mới thêm nằm trên đầu, xếp lại 
 
     fireEvent.click(screen.getByRole('button', { name: /Thêm dòng/ }));
 
-    expect(ngayTrenMan()).toEqual(['', '03/01', '02/01', '01/01']);
+    expect(ngayTrenMan()).toEqual(['', '03/01/25', '02/01/25', '01/01/25']);
   });
 
   it('đang gõ ngày thì dòng ĐỨNG YÊN, chưa bị xếp đi chỗ khác', async () => {
@@ -422,7 +422,7 @@ describe('DataTableScreen — dòng mới thêm nằm trên đầu, xếp lại 
 
     expect(ngayTrenMan()[0]).toBe('2025-01-02');
     expect(ngayTrenMan()).toHaveLength(4);
-    expect(ngayTrenMan()[1]).toBe('03/01');
+    expect(ngayTrenMan()[1]).toBe('03/01/25');
   });
 
   it('tiêu điểm rời khỏi dòng thì mới xếp lại theo ngày', async () => {
@@ -438,7 +438,7 @@ describe('DataTableScreen — dòng mới thêm nằm trên đầu, xếp lại 
     fireEvent.focusOut(oNgay, { relatedTarget: document.body });
 
     // Hai phiên cùng ngày 02/01 nằm cạnh nhau, và phiên mới nhất vẫn trên cùng.
-    expect(ngayTrenMan()).toEqual(['03/01', '02/01', '02/01', '01/01']);
+    expect(ngayTrenMan()).toEqual(['03/01/25', '02/01/25', '02/01/25', '01/01/25']);
     expect(ngayDaLuu()).toEqual(['01/01/2025', '02/01/2025', '02/01/2025', '03/01/2025']);
   });
 
@@ -457,7 +457,7 @@ describe('DataTableScreen — dòng mới thêm nằm trên đầu, xếp lại 
 
     // Enter bỏ tiêu điểm khỏi ô: ngày về một lối viết và dòng được xếp vào đúng chỗ.
     expect(document.activeElement).not.toBe(oNgay);
-    expect(ngayTrenMan()).toEqual(['03/01', '02/01', '02/01', '01/01']);
+    expect(ngayTrenMan()).toEqual(['03/01/25', '02/01/25', '02/01/25', '01/01/25']);
   });
 
   it('dòng mới chưa có ngày thì ở nguyên đầu bảng kể cả sau khi rời tiêu điểm', async () => {
@@ -776,7 +776,7 @@ describe('DataTableScreen — bảng theo khuôn lưới "Bảng dữ liệu"', 
     expect(
       bang().getByRole('button', { name: 'Ngày' }).closest('th')?.getAttribute('aria-sort'),
     ).toBe('descending');
-    expect(ngayTrenMan()).toEqual(['05/01', '02/01', '31/12', '30/12']);
+    expect(ngayTrenMan()).toEqual(['05/01/26', '02/01/26', '31/12/25', '30/12/25']);
   });
 
   /*
@@ -833,7 +833,7 @@ describe('DataTableScreen — bảng theo khuôn lưới "Bảng dữ liệu"', 
     expect(nut.closest('th')?.getAttribute('aria-sort')).toBe('ascending');
 
     await userEvent.click(nut);
-    expect(ngayTrenMan()).toEqual(['05/01', '02/01', '31/12', '30/12']);
+    expect(ngayTrenMan()).toEqual(['05/01/26', '02/01/26', '31/12/25', '30/12/25']);
     expect(nut.closest('th')?.hasAttribute('aria-sort')).toBe(false);
   });
 
@@ -852,11 +852,11 @@ describe('DataTableScreen — bảng theo khuôn lưới "Bảng dữ liệu"', 
     const nut = bang().getByRole('button', { name: 'Ngày' });
 
     await userEvent.click(nut);
-    expect(ngayTrenMan()).toEqual(['30/12', '31/12', '02/01', '05/01']);
+    expect(ngayTrenMan()).toEqual(['30/12/25', '31/12/25', '02/01/26', '05/01/26']);
     expect(nut.closest('th')?.getAttribute('aria-sort')).toBe('ascending');
 
     await userEvent.click(nut);
-    expect(ngayTrenMan()).toEqual(['05/01', '02/01', '31/12', '30/12']);
+    expect(ngayTrenMan()).toEqual(['05/01/26', '02/01/26', '31/12/25', '30/12/25']);
   });
 
   /*

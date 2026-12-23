@@ -44,14 +44,6 @@ const CAPABILITIES: ReadonlyArray<{ name: MessageKey; note: MessageKey }> = [
   { name: 'aboutUs.can.portfolio', note: 'aboutUs.can.portfolioNote' },
 ];
 
-/** Bốn tầng, đúng thứ tự từ trên xuống của kiến trúc. Số thứ tự do `<ol>` mang nghĩa. */
-const LAYERS: ReadonlyArray<{ name: MessageKey; note: MessageKey }> = [
-  { name: 'aboutUs.arch.ui', note: 'aboutUs.arch.uiNote' },
-  { name: 'aboutUs.arch.calc', note: 'aboutUs.arch.calcNote' },
-  { name: 'aboutUs.arch.registry', note: 'aboutUs.arch.registryNote' },
-  { name: 'aboutUs.arch.provider', note: 'aboutUs.arch.providerNote' },
-];
-
 /** Hai thẻ nói dữ liệu nằm ở đâu và số liệu lấy từ đâu. */
 const DATA_NOTES: ReadonlyArray<{ name: MessageKey; note: MessageKey }> = [
   { name: 'aboutUs.yourData.noAccount', note: 'aboutUs.yourData.noAccountNote' },
@@ -193,53 +185,29 @@ export function AboutScreen() {
         </ul>
       </section>
 
-      {/* ── Hai cột: kiến trúc bên trái, dữ liệu bên phải ─────────────────────────────────── */}
-      <div className={styles.twoCol}>
-        <section className={styles.block} aria-labelledby="about-arch">
-          <h2 className={styles.blockTitle} id="about-arch">
-            <T k="aboutUs.arch.title" />
-          </h2>
-          <ol className={styles.steps}>
-            {LAYERS.map((layer, index) => (
-              <li key={layer.name} className={styles.step}>
-                {/*
-                 * Số thứ tự vẽ tay và `aria-hidden`: `<ol>` đã mang nghĩa thứ tự cho trình đọc
-                 * màn hình, nên đọc thêm "1" nữa là lặp. Ở đây nó thuần là hình.
-                 */}
-                <span className={styles.stepNum} aria-hidden="true">
-                  {index + 1}
-                </span>
-                <span className={styles.stepText}>
-                  <span className={styles.cardTitle}>
-                    <T k={layer.name} />
-                  </span>
-                  <span className={styles.cardNote}>
-                    <T k={layer.note} />
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className={styles.block} aria-labelledby="about-data">
-          <h2 className={styles.blockTitle} id="about-data">
-            <T k="aboutUs.yourData.title" />
-          </h2>
-          <ul className={styles.stack}>
-            {DATA_NOTES.map((item) => (
-              <li key={item.name} className={styles.card}>
-                <h3 className={styles.cardTitle}>
-                  <T k={item.name} />
-                </h3>
-                <p className={styles.cardNote}>
-                  <T k={item.note} />
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      {/*
+       * ── Dữ liệu của bạn ──────────────────────────────────────────────────────────────────
+       *
+       * Từng là cột phải của cặp "kiến trúc / dữ liệu"; cột kiến trúc bỏ 23/12/2026 (bia mộ ở
+       * `vi.ts`, khoá `aboutUs.arch.*`), nên khối này chiếm cả hàng và hai thẻ đứng cạnh nhau.
+       */}
+      <section className={styles.block} aria-labelledby="about-data">
+        <h2 className={styles.blockTitle} id="about-data">
+          <T k="aboutUs.yourData.title" />
+        </h2>
+        <ul className={styles.dataGrid}>
+          {DATA_NOTES.map((item) => (
+            <li key={item.name} className={styles.card}>
+              <h3 className={styles.cardTitle}>
+                <T k={item.name} />
+              </h3>
+              <p className={styles.cardNote}>
+                <T k={item.note} />
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {/* ── Không phải là gì ──────────────────────────────────────────────────────────────── */}
       <section className={styles.block} aria-labelledby="about-not">

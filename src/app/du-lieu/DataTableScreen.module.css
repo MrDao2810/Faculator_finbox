@@ -184,12 +184,6 @@
   min-width: 0;
 }
 
-.yearNote {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-}
-
 /* ── Cột kiểm tra dữ liệu ─────────────────────────────────────────────────── */
 
 .checkCard {

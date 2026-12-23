@@ -17,7 +17,8 @@
 import { ok } from '../calc-output';
 import type { FormulaModule } from '../calc/types';
 import type { Bilingual, CalcWarning, VariableSpec } from '../types';
-import { atField, divideByZero, meaningless } from '../warnings';
+import { tenTran, vuotTran } from '../tran-ket-qua';
+import { atField, divideByZero, meaningless, vuotQuyMo } from '../warnings';
 import { clampRepeatCount } from '../registry/repeat';
 import type { FormulaSource } from '../registry/types';
 import { SOURCE_CFA, numberVar, sliderVar } from './shared';
@@ -230,7 +231,26 @@ export const LOI_SUAT_NAM_HOA: FormulaModule = {
       };
     }
 
-    return ok((Math.pow(1 + r / 100, m) - 1) * 100, '%');
+    const namHoa = (Math.pow(1 + r / 100, m) - 1) * 100;
+    /* Ngưỡng trần (23/12/2026): lợi suất ghép qua nhiều kỳ — xem `tran-ket-qua.ts`. */
+    if (vuotTran(namHoa, '%')) {
+      return {
+        value: null,
+        unit: '%',
+        warning: atField(
+          vuotQuyMo(tenTran('%'), {
+            vi: 'Giảm lợi suất một kỳ hoặc số kỳ trong năm.',
+            en: 'Lower the return per period or the number of periods per year.',
+          }),
+          'periodReturn',
+          {
+            vi: 'Lợi suất một kỳ phải thấp hơn để kết quả không vượt 1 tỷ %.',
+            en: 'Return per period must be lower to keep the result under a billion %.',
+          },
+        ),
+      };
+    }
+    return ok(namHoa, '%');
   },
 };
 
@@ -780,6 +800,24 @@ export const TONG_LOI_SUAT_TAI_DAU_TU: FormulaModule = {
 
     const perYear = (1 + g / 100) * (1 + v('dividendYield') / 100);
     const total = (Math.pow(perYear, years) - 1) * 100;
+    /* Ngưỡng trần (23/12/2026): lợi suất ghép qua nhiều năm — xem `tran-ket-qua.ts`. */
+    if (vuotTran(total, '%')) {
+      return {
+        value: null,
+        unit: '%',
+        warning: atField(
+          vuotQuyMo(tenTran('%'), {
+            vi: 'Giảm mức tăng giá bình quân hoặc số năm nắm giữ.',
+            en: 'Lower the average price growth or the years held.',
+          }),
+          'priceGrowth',
+          {
+            vi: 'Tăng giá bình quân phải thấp hơn để kết quả không vượt 1 tỷ %.',
+            en: 'Average price growth must be lower to keep the result under a billion %.',
+          },
+        ),
+      };
+    }
     /*
      * Hai múi của hình "Cơ cấu tổng lợi suất": phần giá tự nó tăng (bỏ cổ tức đi thì còn), rồi phần
      * THÊM nhờ tái đầu tư. Tách một phép nhân thành phép cộng thì kết quả phụ thuộc thứ tự tách; tách
@@ -1804,18 +1842,29 @@ export const LOI_SUAT_QUY_NAM_THEO_NGAY: FormulaModule = {
      * dùng sửa được: quãng ngày quá ngắn so với mức chênh giá.
      */
     const quyNam = Math.pow(v('sellPrice') / buy, 365 / days);
-    if (!Number.isFinite(quyNam)) {
+    /*
+     * Từ 23/12/2026 nhánh này cũng bắt kết quả hữu hạn nhưng vượt ngưỡng trần của `tran-ket-qua.ts`
+     * (1 tỷ %), và gắn ô Số ngày nắm giữ: trước đó chỉ Infinity mới vào đây, còn 2e30 % thì được in ra.
+     */
+    if (!Number.isFinite(quyNam) || vuotTran((quyNam - 1) * 100, '%')) {
       return {
         value: null,
         unit: '%',
-        warning: meaningless(
+        warning: atField(
+          meaningless(
+            {
+              vi: 'Số ngày nắm giữ quá ngắn so với mức chênh lệch giá, nên phép quy năm vượt quá dải số đọc được.',
+              en: 'The holding period is too short for this price gap, so annualizing overflows the readable number range.',
+            },
+            {
+              vi: 'Kiểm tra lại giá mua và giá bán, hoặc nhập số ngày nắm giữ dài hơn.',
+              en: 'Check the buy and sell prices, or enter a longer holding period.',
+            },
+          ),
+          'days',
           {
-            vi: 'Số ngày nắm giữ quá ngắn so với mức chênh lệch giá, nên phép quy năm vượt quá dải số đọc được.',
-            en: 'The holding period is too short for this price gap, so annualizing overflows the readable number range.',
-          },
-          {
-            vi: 'Kiểm tra lại giá mua và giá bán, hoặc nhập số ngày nắm giữ dài hơn.',
-            en: 'Check the buy and sell prices, or enter a longer holding period.',
+            vi: 'Số ngày nắm giữ phải dài hơn so với mức chênh giá này.',
+            en: 'Days held must be longer for this price gap.',
           },
         ),
       };

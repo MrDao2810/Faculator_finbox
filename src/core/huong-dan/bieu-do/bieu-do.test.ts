@@ -303,8 +303,11 @@ describe.skipIf(CHI.length > 0)('kế hoạch đọc đúng thứ màn tính d�
        *
        * trucBac 71 → 70 ngày 06/11/2026: Số năm của CAGR thành ô số nấc 0,01 năm, đoạn Bậc thang của nó
        * bỏ đi vì giữa hai mức luôn còn số năm lẻ để tính.
+       *
+       * trucBac 71 → 72 ngày 23/12/2026: lợi suất quy năm có ngưỡng trần (`tran-ket-qua.ts`), nên với
+       * một hai ngày nắm giữ trục Giá bán còn ít mức tính được và được mời dạng Bậc thang (đoạn mới).
        */
-      trucBac: 71,
+      trucBac: 72,
       trucLaiLo: 64,
       lapLaiLo: 1,
       thoiGianLaiLo: 17,

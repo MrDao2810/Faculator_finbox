@@ -1070,6 +1070,10 @@ const KHONG_DUNG_COT: Readonly<Record<LoiCot, Bilingual>> = {
     vi: 'Mọi kỳ đều bằng 0 nên không có cột nào để vẽ.',
     en: 'Every period is 0, so there are no columns to draw.',
   },
+  'qua-lon': {
+    vi: 'Có kỳ vượt mọi quy mô có thật nên không còn là con số để đọc trên cột.',
+    en: 'A period goes beyond any real-world scale, so it is no longer a figure a column can show.',
+  },
   khac: {
     vi: 'Số liệu hiện tại không dựng được thành cột.',
     en: 'The current figures cannot be drawn as columns.',

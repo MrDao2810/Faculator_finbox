@@ -1750,11 +1750,11 @@ export const vi = {
   'paste.short.close': 'Đóng',
   'paste.short.volume': 'KL',
   /*
-   * Dòng năm trên lưới (20/10/2026). Ô ngày chỉ in ngày/tháng cho gọn bảng; năm của cả chuỗi đứng ở đây.
-   * Chuỗi trải hai năm thì in khoảng, vì "Năm 2025" sẽ sai với nửa bảng.
+   * Bia mộ 23/12/2026: `paste.yearOne` ("Năm {nam}") và `paste.yearRange` ("Từ năm {tu} tới {den}")
+   * đã bỏ. Từ 20/10/2026 ô ngày ở điện thoại chỉ in ngày/tháng và năm đứng một lần trên lưới; QA
+   * (sheet "Issue Faculator" dòng 199) báo bảng trải hai năm thì không biết dòng nào thuộc năm nào.
+   * Chủ dự án chọn in dd/mm/yy trong ô và bỏ dòng năm. Đừng dựng lại dòng ấy.
    */
-  'paste.yearOne': 'Năm {nam}',
-  'paste.yearRange': 'Từ năm {tu} tới {den}',
   /*
    * Mộ chí: `paste.validRows` ("phiên đọc được"), `paste.rangeFrom` ("từ"), `paste.rangeTo` ("tới") —
    * câu "250 phiên đọc được, từ 12/09/2025 tới 15/09/2026" ở thanh dưới lưới. Chủ dự án bảo xoá ngày
@@ -2035,7 +2035,7 @@ export const vi = {
     'Ví dụ CAPM → Mô hình Gordon → Biên an toàn: ở chế độ Nâng cao, sửa số ở CAPM thì kết quả tự chảy sang các công thức sau; bạn vẫn ghi đè được ô nhận số, và công thức nguồn không bị đổi theo. Ở chế độ Cơ bản mỗi công thức tính bằng số bạn nhập.',
   'aboutUs.can.fees': 'Phí và thuế thị trường Việt Nam',
   'aboutUs.can.feesNote':
-    'Phí giao dịch, thuế thu nhập và thuế cổ tức theo quy định trong nước, khai một chỗ ở Market Config.',
+    'Phí giao dịch, thuế thu nhập và thuế cổ tức theo quy định trong nước, gom vào một bảng phí và thuế dùng chung cho mọi công thức.',
   'aboutUs.can.data': 'Dữ liệu mẫu và nhập liệu linh hoạt',
   /*
    * "sử dụng số liệu riêng của người dùng" gộp cả hai lối nhập mà bản cũ kể tên ("tự gõ và dán").
@@ -2051,24 +2051,22 @@ export const vi = {
   'aboutUs.can.portfolioNote':
     'Theo dõi các mã đang nắm giữ kèm giá vốn, hỗ trợ XIRR và các phép tính liên quan mà người dùng không cần đăng nhập.',
 
-  'aboutUs.arch.title': 'Kiến trúc client-only (zero backend)',
-  'aboutUs.arch.ui': 'Tầng trình bày',
-  'aboutUs.arch.uiNote': 'SPA/PWA chạy trong trình duyệt, thiết kế mobile-first.',
-  'aboutUs.arch.calc': 'Tầng tính toán',
-  'aboutUs.arch.calcNote': 'Bộ máy công thức và đồ thị phụ thuộc giữa các bước.',
-  'aboutUs.arch.registry': 'Formula Registry',
-  'aboutUs.arch.registryNote': 'Định nghĩa công thức, biến, đơn vị và nội dung giải thích.',
-  'aboutUs.arch.provider': 'DataProvider',
-  'aboutUs.arch.providerNote':
-    'Cấp chuỗi giá và số liệu mẫu, cô lập nguồn dữ liệu khỏi ba tầng trên.',
+  /*
+   * Bia mộ 23/12/2026 (sheet "Issue Faculator" dòng 194): khối "Kiến trúc client-only (zero
+   * backend)" và chín khoá `aboutUs.arch.*` của nó đã bỏ. QA: _"Không nên hiện nội dung kỹ thuật,
+   * vì cơ bản khách cũng không hiểu client và backend là gì"_. Bốn thẻ (Tầng trình bày, Tầng tính
+   * toán, Formula Registry, DataProvider) là sơ đồ nội bộ, người đọc không làm gì được với nó;
+   * chủ dự án chọn bỏ hẳn thay vì viết lại. Cùng đợt, "localStorage" và "Market Config" trong các
+   * câu còn lại đổi sang lời thường. Đừng dựng lại khối kiến trúc trên màn này.
+   */
 
   'aboutUs.yourData.title': 'Dữ liệu của bạn',
   'aboutUs.yourData.noAccount': 'Không tài khoản, không máy chủ',
   'aboutUs.yourData.noAccountNote':
-    'Sản phẩm chạy trọn trong trình duyệt: không có bước đăng ký, không có máy chủ tài khoản. Danh mục và tuỳ chọn hiển thị nằm trong localStorage của chính thiết bị, nên xoá dữ liệu trình duyệt hoặc đổi máy thì chúng không đi theo.',
+    'Sản phẩm chạy trọn trong trình duyệt: không có bước đăng ký, không có máy chủ tài khoản. Danh mục và tuỳ chọn hiển thị được lưu trong bộ nhớ của trình duyệt trên chính máy này, nên xoá dữ liệu trình duyệt hoặc đổi máy thì chúng không đi theo.',
   'aboutUs.yourData.sources': 'Nguồn tham khảo công khai',
   'aboutUs.yourData.sourcesNote':
-    'Mỗi công thức ghi rõ nguồn - giáo trình, chuẩn mực kế toán hoặc văn bản pháp luật - để bạn kiểm chứng. Hằng số phí và thuế lấy từ Market Config, sửa một chỗ áp dụng toàn hệ thống.',
+    'Mỗi công thức ghi rõ nguồn - giáo trình, chuẩn mực kế toán hoặc văn bản pháp luật - để bạn kiểm chứng. Mức phí và thuế nằm trong một bảng dùng chung, nên khi quy định đổi chỉ cần cập nhật một lần là mọi công thức theo.',
 
   'aboutUs.not.title': 'Faculator không phải là gì?',
   'aboutUs.not.broker': 'Không phải sàn giao dịch',

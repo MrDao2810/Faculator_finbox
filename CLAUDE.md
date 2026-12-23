@@ -1253,7 +1253,11 @@ button with its panel. What the grid is now, and what is easy to break:
   "A file and a paste…" below). The button's accessible name is the FULL label ("Giá mở
   cửa"; "Khối lượng (KL)" because "KL" is not inside it), so tests still find headers by full name. Extra
   columns do not sort.
-- **Below 1024px a date cell shows only dd/mm while not being edited** (`ngayIn`), and the year sits once above
+- **Below 1024px a date cell shows dd/mm/yy while not being edited** (`ngayIn`, '15/09/26', since 23/12/2026; sheet
+  "Issue Faculator" row 199: a table spanning two years left the reader unable to tell a row's year, and the owner
+  chose dd/mm/yy over full dates). The year line above the grid is GONE in both tables (tombstone `paste.yearOne`
+  in `vi.ts`); tests reading a phone date cell get "15/07/26". What follows is the history of 20/10/2026: the cell
+  printed only dd/mm and the year sat once above
   the grid (`paste.yearOne` "Năm 2026", `paste.yearRange` "Từ năm 2025 tới 2026", from the rows that parsed). The
   owner: _"bên trên ghi năm rồi thì bên dưới trong bảng chỉ cần ghi ngày tháng là tự biết"_. The cell's VALUE
   keeps the year: focusing it shows the full date, and import is unchanged. Tests reading a date cell get "15/07"
@@ -2029,6 +2033,15 @@ sang dạng biểu đồ khác để đối phó chứ, select là để phân b
   snapping to the step grid); its notice says the axis range is too wide and suggests lowering the axis figure, not
   that the data is wrong. Snapping long period axes to the grid would cure it but moves 248 guide axes' "một nửa …
   gấp rưỡi" ranges; not done.
+- **Since 23/12/2026 the form list of an entry is STABLE** (sheet "Issue Faculator" row 198, QA on `gia-ly-thuyet-vn30f`:
+  Bậc thang vanished from the select when "Số ngày đến đáo hạn" passed 40 steps, then came back). `ChartBody` keeps
+  `dangDaThay`, per "Xem theo" key, every form that entry has offered during this view; the select prints those plus
+  what is offered now (`chenDang` keeps the Domain's order, default first, and slots a remembered form back into
+  place). Picking a remembered form that does not draw now shows its `lyDoKhongVeDang()` notice (`matDang`). This
+  reverses the 21/10/2026 "a form that cannot draw is absent" rule for forms the entry already offered. Known cost: a
+  form the entry has NOT offered yet in this view is still absent (opening straight at 400 days shows no Bậc thang);
+  knowing every form an entry could offer needs `keHoachBieuDo()`'s probes, which run at build time only. Two cases
+  in `charts.test.tsx` pin both halves.
 - Unknown keys (an advanced variable after switching to Basic) still fall back to the default: that entry no longer
   exists at this level.
 
@@ -4255,6 +4268,27 @@ English, the owner reviews it**. What that produced, and what is easy to break:
   the rule yet; a new formula's English name must be checked against its Vietnamese one by hand.
 
 ## Notes
+
+- **Compounding results have a ceiling: 10^18 ₫ for money, 10^9 % for a percentage** (23/12/2026, sheet "Issue
+  Faculator" row 200: QA typed ~94,65 %/year for 84 years into FV, got ~10^33 ₫, a 40-digit substitution strip and
+  y-axis labels cut at the left edge). `src/core/tran-ket-qua.ts` (`vuotTran()`, `tranCuaDonVi()`, `tenTran()`) and
+  `vuotQuyMo()` in `warnings.ts`. Eight formulas raise a user's number to a power and call it: `lai-kep`,
+  `gia-tri-tuong-lai`, `gui-quay-vong`, `ddm-hai-giai-doan`, `tong-loi-suat-tai-dau-tu`, `loi-suat-quy-nam-theo-ngay`,
+  `cagr`, `loi-suat-nam-hoa`; past the ceiling each fails MEANINGLESS with a red line under the field that drives it
+  (rate, growth, days or years). The chart then hatches the levels past the ceiling, and `kiemCot()` refuses a column
+  view with any period past it (`LoiCot` 'qua-lon'). With the ceiling the longest y label is ~13 characters, inside
+  `LineChart`'s measured left margin (cap 80 units), so no chart code changed. `tran-ket-qua.test.ts` pushes every
+  field and pair of fields of all 111 to the ends of their range and fails on any printed result past the ceiling.
+  **Not covered, an owner decision:** four RATIO formulas (`roi`, `hpr`, `bien-loi-nhuan-gop`, `bien-an-toan`) pass
+  10^9 % only when a denominator is typed absurdly small (cost 0,1 ₫); pinned in `TY_SO_NGOAI_LE`. Knock-on: on
+  `loi-suat-quy-nam-theo-ngay` with one or two days held, the Giá bán axis is flat at −100 % then cut, which the
+  "result runs in steps" rule of `dang-ve.ts` reads as Bậc thang; it got a guide paragraph like the Giá mua one
+  (`trucBac` 71 → 72). Tightening that rule was tried and dropped: it also removed real staircases (22 → 20).
+- **The About page carries no architecture block** (23/12/2026, sheet row 194: _"Không nên hiện nội dung kỹ thuật, vì
+  cơ bản khách cũng không hiểu client và backend là gì"_). The "Kiến trúc client-only (zero backend)" column and its
+  nine `aboutUs.arch.*` keys are gone (tombstone in `vi.ts`), "Dữ liệu của bạn" takes the full row (two cards side by
+  side from 1024px, `.dataGrid`), and "localStorage" / "Market Config" in the remaining sentences became plain words.
+  `AboutScreen.test.tsx` fails on client, backend, localStorage, Market Config, Formula Registry, DataProvider, SPA, PWA.
 
 - **An input field with `min ≥ 0` refuses the minus sign, and an out-of-range figure never reaches the result**
   (16/11/2026). The owner typed `-10000000` into `lai-kep`'s "Số tiền gốc (P)": under it read "! min 0" (_"không

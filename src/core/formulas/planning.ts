@@ -19,7 +19,8 @@ import { lamTronLen } from '../lam-tron';
 import { clampRepeatCount } from '../registry/repeat';
 import type { FormulaSource } from '../registry/types';
 import type { VariableSpec } from '../types';
-import { atField, divideByZero, meaningless } from '../warnings';
+import { tenTran, vuotTran } from '../tran-ket-qua';
+import { atField, divideByZero, meaningless, vuotQuyMo } from '../warnings';
 import {
   SOURCE_CORPORATE_FINANCE,
   SOURCE_PIT_LAW,
@@ -650,6 +651,24 @@ export const GUI_QUAY_VONG: FormulaModule = {
     const finalShort =
       principal * Math.pow(1 + ((v('shortRate') / 100) * shortMonths) / 12, cycles);
     const finalLong = principal * (1 + ((v('longRate') / 100) * totalMonths) / 12);
+    /* Ngưỡng trần (23/12/2026): lãi kỳ ngắn nhập gốc qua nhiều vòng — xem `tran-ket-qua.ts`. */
+    if (vuotTran(finalShort, '₫')) {
+      return {
+        value: null,
+        unit: '₫',
+        warning: atField(
+          vuotQuyMo(tenTran('₫'), {
+            vi: 'Giảm lãi suất kỳ ngắn hoặc tổng thời gian.',
+            en: 'Lower the short-term rate or the total time.',
+          }),
+          'shortRate',
+          {
+            vi: 'Lãi suất kỳ ngắn phải thấp hơn để kết quả không vượt 1 tỷ tỷ đồng.',
+            en: 'Short-term rate must be lower to keep the result under a billion billion dong.',
+          },
+        ),
+      };
+    }
 
     return ok(finalShort - finalLong, '₫', {
       extras: { finalShort, finalLong, cycles },

@@ -1172,6 +1172,47 @@ describe('Biểu đồ độ nhạy — FR-06 ở tầng vẽ', () => {
     expect(screen.getByRole('figure')).not.toBeNull();
     expect(screen.getByLabelText<HTMLSelectElement>('Loại biểu đồ').value).toBe('signArea');
   });
+
+  /*
+   * Sheet "Issue Faculator" dòng 198 (23/12/2026), đúng thao tác QA trên Giá lý thuyết HĐTL: trục "Số
+   * ngày đến đáo hạn" quá 40 bước thì không khớp bước nguyên, Bậc thang thôi được mời — trước đó nó
+   * biến khỏi ô chọn rồi hiện lại. Nay mục đã từng mời dạng nào thì dạng ấy ở lại suốt lượt xem.
+   */
+  const cacDangTrongO = () =>
+    [...screen.getByLabelText<HTMLSelectElement>('Loại biểu đồ').options].map((o) => o.text);
+
+  it('Bậc thang không biến khỏi ô chọn khi số ngày lớn quá; chọn nó thì báo lý do', async () => {
+    const formula = moduleOf('gia-ly-thuyet-vn30f');
+    const goc = defaultInputs(formula.spec);
+    const { doiSo } = veVoi('gia-ly-thuyet-vn30f', goc);
+
+    await userEvent.selectOptions(screen.getByLabelText('Xem theo'), 'Số ngày đến đáo hạn (d)');
+    expect(cacDangTrongO()).toContain('Bậc thang');
+
+    // 400 ngày: trục 200 tới 600 ngày, quá 40 bước — dạng vẫn ở lại, hình vẫn là Đường.
+    doiSo({ ...goc, days: 400 });
+    expect(cacDangTrongO()).toContain('Bậc thang');
+    expect(screen.getByRole('figure')).not.toBeNull();
+
+    await userEvent.selectOptions(screen.getByLabelText('Loại biểu đồ'), 'Bậc thang');
+    expect(screen.queryByRole('figure')).toBeNull();
+    expect(screen.getByLabelText<HTMLSelectElement>('Loại biểu đồ').value).toBe('step');
+    expect(screen.getByRole('status').textContent ?? '').toContain('Chưa vẽ được dạng “Bậc thang”');
+
+    // Số ngày nhỏ lại: Bậc thang vẽ được, ô chọn vẫn đứng ở đó.
+    doiSo(goc);
+    expect(screen.getByRole('figure')).not.toBeNull();
+    expect(screen.getByLabelText<HTMLSelectElement>('Loại biểu đồ').value).toBe('step');
+  });
+
+  /* Cái giá đã biết: mục CHƯA từng mời một dạng trong lượt xem thì dạng ấy vẫn vắng. */
+  it('mở thẳng ở số ngày lớn: Bậc thang chưa từng được mời nên chưa có trong ô chọn', async () => {
+    const formula = moduleOf('gia-ly-thuyet-vn30f');
+    veVoi('gia-ly-thuyet-vn30f', { ...defaultInputs(formula.spec), days: 400 });
+
+    await userEvent.selectOptions(screen.getByLabelText('Xem theo'), 'Số ngày đến đáo hạn (d)');
+    expect(cacDangTrongO()).not.toContain('Bậc thang');
+  });
 });
 
 describe('Đường theo thời gian — nạp mã rồi thì vẽ theo số liệu của mã', () => {

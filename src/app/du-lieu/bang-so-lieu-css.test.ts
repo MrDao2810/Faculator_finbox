@@ -95,7 +95,6 @@ describe('bảng số liệu /du-lieu/ — khuôn lưới "Bảng dữ liệu"',
       ['.tdSoft .cell', '.tdSoft .cell'],
       ["td[data-xu-huong='tang'] .cell", "td[data-xu-huong='tang'] .cell"],
       ["td[data-xu-huong='giam'] .cell", "td[data-xu-huong='giam'] .cell"],
-      ['.yearNote', '.yearNote'],
     ];
     for (const [a, b] of cap) {
       const ben = khaiBao(luat(a));

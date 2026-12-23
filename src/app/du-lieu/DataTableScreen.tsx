@@ -127,7 +127,8 @@ const LE_CUA_SO = 16;
 
 /**
  * Chữ in trong ô ngày khi ô KHÔNG đang được sửa — cùng luật với `ngayIn` của lưới popup. Điện thoại:
- * chỉ ngày/tháng, năm in một lần trên bảng (`yearNote`). Từ 1024px (`duNam`, 21/10/2026): đủ
+ * ngày/tháng/hai số cuối của năm ('15/09/26', 23/12/2026, sheet "Issue Faculator" dòng 199; trước đó
+ * chỉ ngày/tháng). Từ 1024px (`duNam`, 21/10/2026): đủ
  * ngày/tháng/năm — chủ dự án: _"dữ liệu xuất hiện ở trong bảng ở web pc thì cần hiển thị đầy đủ, ví dụ
  * như ngày: cần hiện rõ ngày tháng năm"_. Ô không mang ngày đủ năm ('15/07', số thứ tự phiên '1') in
  * đúng như đang có.
@@ -136,7 +137,9 @@ function ngayIn(text: string, duNam: boolean): string {
   const ngay = parseSeriesDate(text);
   if (ngay === null || ngay.year === null) return text;
   const ngayThang = `${String(ngay.day).padStart(2, '0')}/${String(ngay.month).padStart(2, '0')}`;
-  return duNam ? `${ngayThang}/${String(ngay.year)}` : ngayThang;
+  return duNam
+    ? `${ngayThang}/${String(ngay.year)}`
+    : `${ngayThang}/${String(ngay.year % 100).padStart(2, '0')}`;
 }
 
 type ChieuSapXep = 'giam' | 'tang';
@@ -893,7 +896,7 @@ export function DataTableScreen() {
     setHoiXoa(false);
   }, []);
 
-  // Dòng "Từ năm … tới …" trên đầu bảng đã bỏ (17/11/2026); mộ chí `paste.yearOne/yearRange` vẫn dùng ở popup.
+  // Dòng "Từ năm … tới …" trên đầu bảng đã bỏ (17/11/2026); dòng năm của popup theo sau 23/12/2026 (ô ngày in dd/mm/yy).
 
   /**
    * Bề ngang từng cột, tính bằng `ch` theo chữ DÀI NHẤT cột ấy đang in — cùng cách với lưới popup.
